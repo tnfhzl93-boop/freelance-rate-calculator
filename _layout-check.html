@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Temporary layout check</title>
+<style>
+  body{font:14px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;padding:12px;background:#fff;color:#111}
+  textarea{width:100%;height:150px;font:12.5px/1.5 ui-monospace,monospace}
+  .row{display:flex;gap:12px;margin-top:12px;align-items:flex-start;overflow:auto}
+  iframe{border:1px solid #ccc;width:390px;height:760px;flex:0 0 auto}
+  b{color:#0f766e}
+</style>
+</head>
+<body>
+<h1>Temporary layout check (not indexed)</h1>
+<p>390px viewport — <b id="w">…</b></p>
+<p>overflow — <b id="o">…</b></p>
+<textarea id="paste" placeholder="paste here to inspect the clipboard"></textarea>
+<div class="row">
+  <iframe id="f1" src="/freelance-rate-calculator/tools/fee-calculator/"></iframe>
+  <iframe id="f2" src="/freelance-rate-calculator/tools/ai-cost-calculator/"></iframe>
+</div>
+<script>
+function check() {
+  var out = [];
+  ["f1", "f2"].forEach(function (id) {
+    var d = document.getElementById(id).contentDocument;
+    var de = d.documentElement;
+    var wide = [];
+    var all = d.querySelectorAll("body *");
+    for (var i = 0; i < all.length; i++) {
+      var r = all[i].getBoundingClientRect();
+      if (r.right > de.clientWidth + 0.5 || r.left < -0.5) {
+        wide.push(all[i].tagName.toLowerCase() + "." + (all[i].className || "") + " right=" + Math.round(r.right));
+      }
+    }
+    out.push({ id: id, client: de.clientWidth, scroll: de.scrollWidth, wide: wide.slice(0, 8) });
+  });
+  document.getElementById("w").textContent = out.map(function (o) { return o.id + " " + o.client + "px"; }).join(" · ");
+  document.getElementById("o").textContent = out.map(function (o) {
+    return o.id + " " + (o.scroll > o.client ? "OVERFLOW " + (o.scroll - o.client) + "px " + JSON.stringify(o.wide) : "ok");
+  }).join(" · ");
+  return out;
+}
+window.addEventListener("load", function () { setTimeout(check, 1500); });
+</script>
+</body>
+</html>

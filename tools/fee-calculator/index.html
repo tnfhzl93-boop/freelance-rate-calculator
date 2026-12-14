@@ -811,9 +811,13 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
     var bestVal = vals[order[0]];
 
     var html = "";
+    var actual = forward ? last.net : last.gross;
     for (var k = 0; k < order.length; k++) {
       var idx = order[k], r = lastRows[idx], v = vals[idx];
-      var isBest = k === 0, isNow = r.key === state.plat;
+      var isBest = k === 0;
+      /* "now" only when this platform's standard row is the sum actually on screen —
+         a custom Upwork rate, Offsite Ads or Discover sale is compared at the standard rate */
+      var isNow = r.key === state.plat && Math.abs(v - actual) < 0.011;
       var cls = "net-badge" + (isBest ? " best" : "") + (isNow ? " cur" : "");
       var delta;
       if (isBest) delta = forward ? "keeps most" : "cheapest";
@@ -845,9 +849,14 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
     if (state.plat === "paypal" && el.ppType.value === "ach") {
       return "That total includes " + money(p.f) + " for the PayPal invoice paid by bank transfer — 1%, capped at $10 an invoice, against 3.49% + $0.49 on a card. Day-to-day card payments can keep going through the same invoice.";
     }
+    if (state.mode === "reverse") {
+      return "That total includes the " + money(p.f) + " " + labelFor(state.plat) + " charges to process the payment (" + p.pct +
+        " of the invoice), so the full " + money(p.n) + " of the work reaches me. If your finance team would rather skip that, a plain bank transfer of " +
+        money(p.n) + " does the same job — either is fine by me.";
+    }
     return "That total includes the " + money(p.f) + " " + labelFor(state.plat) + " charges to process the payment (" + p.pct +
-      " of the invoice), so the full " + money(p.n) + " of the work reaches me. If your finance team would rather skip that, a plain bank transfer of " +
-      money(p.n) + " does the same job — either is fine by me.";
+      " of the invoice), so " + money(p.n) + " of it reaches me. If your finance team would rather not pay that fee, a bank transfer of " +
+      money(p.n) + " leaves me in the same place — either works.";
   }
 
   function marketplaceFeeLine() {
