@@ -1250,7 +1250,8 @@ hourly rate      = gross to invoice ÷ billable hours
       if (raw === null || raw === "") return false;
       var n = parseFloat(String(raw).replace(/,/g, ""));
       if (!isFinite(n) || n < 0) return false;
-      if (lo !== undefined) n = Math.min(hi, Math.max(lo, n));
+      if (lo !== undefined && hi !== undefined) n = Math.min(hi, Math.max(lo, n));
+      else if (lo !== undefined) n = Math.max(lo, n);
       node.value = String(n);
       got = true;
       return true;

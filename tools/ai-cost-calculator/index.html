@@ -875,7 +875,8 @@ monthly cost = cost per request × requests per day × days per month
       if (raw === null || raw === "") return;
       var n = parseFloat(String(raw).replace(/,/g, ""));
       if (!isFinite(n)) return;
-      if (lo !== undefined) n = Math.min(hi, Math.max(lo, n));
+      if (lo !== undefined && hi !== undefined) n = Math.min(hi, Math.max(lo, n));
+      else if (lo !== undefined) n = Math.max(lo, n);
       node.value = String(n);
       got = true;
     }
