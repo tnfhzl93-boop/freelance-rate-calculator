@@ -96,6 +96,12 @@
   .bar-fill{display:block;height:100%;border-radius:6px;transition:width .3s ease}
   .bar-fill.a{background:#0f766e}.bar-fill.b{background:#f59e0b}.bar-fill.c{background:#94a3b8}
   .bar-row .val{width:96px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;flex:0 0 auto}
+  @media (max-width:520px){
+    .bar-row{flex-wrap:wrap;row-gap:4px}
+    .bar-row .name{width:auto}
+    .bar-row .val{width:auto;margin-left:auto}
+    .bar-row .bar-track{flex:1 0 100%;order:3}
+  }
   .actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
   button.btn{
     appearance:none;border:1px solid #d7dae0;background:#fff;color:var(--ink);border-radius:9px;padding:10px 14px;
