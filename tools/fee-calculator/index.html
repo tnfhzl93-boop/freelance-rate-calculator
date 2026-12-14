@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freelance &amp; Payment Fee Calculator — PayPal, Stripe, Etsy, Upwork, Fiverr, Gumroad | Ratecraft</title>
+<meta name="description" content="Work out what a platform fee really costs you — forward (what you keep from an invoice) and reverse (what to charge to keep a target amount). PayPal, Stripe, Etsy, Upwork, Fiverr and Gumroad side by side. No sign-up, nothing stored.">
+<link rel="canonical" href="https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/fee-calculator/">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0f766e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ratecraft">
+<meta property="og:url" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/fee-calculator/">
+<meta property="og:title" content="Freelance &amp; Payment Fee Calculator">
+<meta property="og:description" content="What you keep after PayPal, Stripe, Etsy, Upwork, Fiverr or Gumroad takes its cut — and what to charge so the fee is not your income.">
+<meta property="og:image" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Freelance &amp; Payment Fee Calculator">
+<meta name="twitter:description" content="Forward and reverse fee maths for six payment platforms, in one screen.">
+<meta name="twitter:image" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-image.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='45' font-family='Helvetica,Arial,sans-serif' font-size='38' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/tool.css">
+<style>
+  .opt{display:none}
+  .opt.on{display:block}
+  .split-bar{display:flex;height:12px;border-radius:7px;overflow:hidden;background:#eef0ee;margin:2px 0 6px}
+  .split-bar span{display:block;height:100%}
+  .split-bar .keep{background:#0f766e}
+  .split-bar .cut{background:#94a3b8}
+  .split-legend{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:16px}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../../"><span class="mark">R</span> Ratecraft</a>
+    <nav class="toc" aria-label="Site">
+      <a href="../../">Rate Calculator</a>
+      <a href="./" aria-current="page">Fee Calculator</a>
+      <a href="../ai-cost-calculator/">AI Cost Calculator</a>
+      <a href="../../articles/">Guides</a>
+      <a href="../../about/">About</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb" style="font-size:13px;color:var(--muted);padding:22px 0 0"><a href="../../" style="color:var(--muted);text-decoration:none">Home</a> <span style="margin:0 6px;color:#b9bec7">/</span> <span>Fee calculator</span></nav>
+
+    <div class="hero">
+      <span class="eyebrow">Free tool · No sign-up</span>
+      <h1>Freelance &amp; payment fee calculator</h1>
+      <p class="lede">A 20% platform cut is not 20% of your income. Work the fee through either way — what you keep from an invoice, or what to charge so a target amount actually lands in your account — then see the same job on six platforms at once.</p>
+      <p class="hero-meta">USD, US account rates. Fees checked December 2026 against each provider's own pricing page. Nothing you type is sent anywhere.</p>
+    </div>
+
+    <div class="tool" id="calculator">
+      <!-- ───────── INPUT ───────── -->
+      <form class="card card-pad" id="fee-form" novalidate>
+        <div class="preset-box">
+          <p class="p-title">Where the money passes through</p>
+          <div class="chips" id="plat-chips" role="group" aria-label="Platform">
+            <button type="button" class="chip" data-plat="paypal" aria-pressed="true">PayPal</button>
+            <button type="button" class="chip" data-plat="stripe" aria-pressed="false">Stripe</button>
+            <button type="button" class="chip" data-plat="etsy" aria-pressed="false">Etsy</button>
+            <button type="button" class="chip" data-plat="upwork" aria-pressed="false">Upwork</button>
+            <button type="button" class="chip" data-plat="fiverr" aria-pressed="false">Fiverr</button>
+            <button type="button" class="chip" data-plat="gumroad" aria-pressed="false">Gumroad</button>
+            <button type="button" class="chip" data-plat="custom" aria-pressed="false">Custom %</button>
+          </div>
+          <p class="preset-note" id="plat-note">PayPal Checkout, US commercial rate — 3.49% + $0.49.</p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Direction">
+          <button type="button" role="tab" id="tab-forward" aria-selected="true" aria-controls="panel-amount" data-mode="forward">What do I keep?</button>
+          <button type="button" role="tab" id="tab-reverse" aria-selected="false" aria-controls="panel-amount" data-mode="reverse">What should I charge?</button>
+        </div>
+
+        <div id="panel-amount">
+          <div class="field">
+            <div class="label-row"><label for="amount" id="amount-label">What you charge the client</label></div>
+            <div class="input-group">
+              <span class="prefix">$</span>
+              <input type="number" id="amount" name="amount" inputmode="decimal" min="0" step="10" value="1000">
+            </div>
+            <p class="hint" id="amount-hint">The invoice total the client pays, before the platform takes anything.</p>
+          </div>
+        </div>
+
+        <!-- per-platform options -->
+        <div id="opts">
+          <div class="opt on" data-plat="paypal">
+            <div class="field">
+              <div class="label-row"><label for="pp-type">Payment type</label></div>
+              <select id="pp-type">
+                <option value="checkout" selected>PayPal Checkout — 3.49% + $0.49</option>
+                <option value="card">Card or Apple Pay through PayPal — 2.99% + $0.49</option>
+                <option value="gos">Money for goods and services — 2.99%, no fixed fee</option>
+              </select>
+            </div>
+            <label class="check-row" for="pp-intl">
+              <input type="checkbox" id="pp-intl">
+              <span>Buyer pays from another country<span class="hint">Adds 1.5% for cross-border commercial payments.</span></span>
+            </label>
+          </div>
+
+          <div class="opt" data-plat="stripe">
+            <label class="check-row" for="st-intl">
+              <input type="checkbox" id="st-intl">
+              <span>Card issued outside the US<span class="hint">Stripe adds 1.5% on top of 2.9% + 30¢.</span></span>
+            </label>
+            <label class="check-row" for="st-conv">
+              <input type="checkbox" id="st-conv">
+              <span>The charge needs currency conversion<span class="hint">Another 1%. A foreign card paid in a foreign currency costs 2.9 + 1.5 + 1 = 5.4% + 30¢.</span></span>
+            </label>
+          </div>
+
+          <div class="opt" data-plat="etsy">
+            <div class="field">
+              <div class="label-row"><label for="et-ads">Offsite Ads fee</label></div>
+              <select id="et-ads">
+                <option value="0" selected>No offsite ad on this order — 0%</option>
+                <option value="15">15% — shop under $10,000 in the last year</option>
+                <option value="12">12% — shop at or above $10,000</option>
+              </select>
+              <p class="hint">Charged on the order total when a buyer arrives from an Etsy ad; capped at $100 per order. It stacks on the 6.5% transaction fee.</p>
+            </div>
+            <label class="check-row" for="et-list">
+              <input type="checkbox" id="et-list" checked>
+              <span>Count the $0.20 listing fee<span class="hint">Paid on every listing and every renewal, sold or not. Here it is charged once per order.</span></span>
+            </label>
+          </div>
+
+          <div class="opt" data-plat="upwork">
+            <div class="field">
+              <div class="label-row"><label for="uw-fee">Your contract's freelancer service fee</label></div>
+              <div class="input-group">
+                <input type="number" id="uw-fee" inputmode="decimal" min="0" max="15" step="0.5" value="10">
+                <span class="suffix">%</span>
+              </div>
+              <p class="hint">Upwork sets this per contract between 0% and 15% and shows it to you before you accept. 10% is the common figure and the one used in the comparison table.</p>
+            </div>
+          </div>
+
+          <div class="opt" data-plat="fiverr">
+            <p class="hint" style="margin-top:0">Fiverr keeps a flat 20% of every order, including extras and tips. Buyers pay a separate service fee on top, so it does not touch your payout.</p>
+          </div>
+
+          <div class="opt" data-plat="gumroad">
+            <label class="check-row" for="gr-discover">
+              <input type="checkbox" id="gr-discover">
+              <span>The sale came through Gumroad Discover<span class="hint">Discover sales are a flat 30% including card processing, instead of 10% + $0.50 plus processing.</span></span>
+            </label>
+          </div>
+
+          <div class="opt" data-plat="custom">
+            <div class="grid2">
+              <div class="field">
+                <div class="label-row"><label for="cu-pct">Percentage fee</label></div>
+                <div class="input-group">
+                  <input type="number" id="cu-pct" inputmode="decimal" min="0" max="90" step="0.1" value="5">
+                  <span class="suffix">%</span>
+                </div>
+              </div>
+              <div class="field">
+                <div class="label-row"><label for="cu-fix">Fixed fee</label></div>
+                <div class="input-group">
+                  <span class="prefix">$</span>
+                  <input type="number" id="cu-fix" inputmode="decimal" min="0" step="0.01" value="0.30">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details class="adv" id="advanced">
+          <summary><span><span class="sum-tag">Optional</span>Fees on top of the platform's</span></summary>
+          <div class="adv-body">
+            <div class="grid2">
+              <div class="field">
+                <div class="label-row"><label for="x-pct">Another percentage</label></div>
+                <div class="input-group">
+                  <input type="number" id="x-pct" inputmode="decimal" min="0" max="90" step="0.1" value="0">
+                  <span class="suffix">%</span>
+                </div>
+                <p class="hint">An agency cut, a reseller's commission, a currency spread.</p>
+              </div>
+              <div class="field">
+                <div class="label-row"><label for="x-fix">Another fixed cost</label></div>
+                <div class="input-group">
+                  <span class="prefix">$</span>
+                  <input type="number" id="x-fix" inputmode="decimal" min="0" step="0.01" value="0">
+                </div>
+                <p class="hint">A withdrawal fee, packaging, postage.</p>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="copy-btn">Copy the numbers</button>
+          <button type="reset" class="btn" id="reset-btn">Reset</button>
+        </div>
+        <p class="sr-status" id="copy-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <!-- ───────── RESULT ───────── -->
+      <aside class="card card-pad result" aria-live="polite">
+        <div class="result-head"><h2 id="result-label">You keep</h2></div>
+        <p class="big"><span id="out-main">—</span></p>
+        <p class="sub" id="out-sub">Enter an amount to see the split.</p>
+
+        <div class="split-bar" aria-hidden="true">
+          <span class="keep" id="split-keep" style="width:96%"></span>
+          <span class="cut" id="split-cut" style="width:4%"></span>
+        </div>
+        <div class="split-legend"><span id="legend-keep">You keep 96.1%</span><span id="legend-cut">Fees 3.9%</span></div>
+
+        <dl class="mini-grid">
+          <div class="mini"><dt>You charge</dt><dd id="out-gross">—</dd></div>
+          <div class="mini"><dt>Total fees</dt><dd id="out-fee">—</dd></div>
+          <div class="mini"><dt>Effective fee</dt><dd id="out-eff">—</dd></div>
+          <div class="mini"><dt>Markup to cover it</dt><dd id="out-markup">—</dd></div>
+        </dl>
+
+        <h2 style="font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0 0 6px">Line by line</h2>
+        <ul class="fee-list" id="fee-lines"></ul>
+
+        <p class="note" id="out-note">Fees are estimates from published US rates. Your invoice may also carry tax the platform collects, which is not your money and is not modelled here.</p>
+      </aside>
+    </div>
+
+    <!--
+      ADSENSE SLOT 1 (below the tool).
+      Paste the responsive ad unit here after approval, e.g.
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    -->
+
+    <section id="compare" class="prose">
+      <h2>The same money on every platform</h2>
+      <p id="compare-lede">Every platform below is costed on the same invoice with its standard rate — no optional extras, no offsite ads, Upwork at 10%. This is the row that decides where a job is worth taking.</p>
+      <div class="table-wrap">
+        <table class="compare" id="compare-table">
+          <thead>
+            <tr><th>Platform</th><th>You charge</th><th>Fees</th><th>You keep</th><th>Fee rate</th></tr>
+          </thead>
+          <tbody id="compare-body"></tbody>
+        </table>
+      </div>
+      <p class="src-note">Effective fee rate = total fees ÷ the amount charged. It is the number to quote when someone asks what a platform "costs".</p>
+    </section>
+
+    <section id="how" class="prose">
+      <h2>How the fee maths works</h2>
+      <p>A platform charges its percentage on what the client pays, not on what reaches you. That single detail is why the fee always costs more than its headline number, and why the reverse direction needs a division rather than a subtraction.</p>
+
+      <h3>The two formulas</h3>
+      <div class="formula">
+forward &nbsp;— net = gross − (gross × rate + fixed)<br>
+reverse &nbsp;— gross = (net + fixed) ÷ (1 − rate)<br>
+markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
+      </div>
+
+      <h3>A worked example</h3>
+      <p>A $1,000 invoice through PayPal Checkout at 3.49% + $0.49 loses $35.39, so you keep <strong>$964.61</strong> — an effective 3.54%, because the fixed fee is a bigger share of a small invoice than of a large one. Now reverse it: to keep $1,000 after that fee you must charge ($1,000 + $0.49) ÷ 0.9651 = <strong>$1,036.65</strong>. Charging $1,035 — the "just add 3.49%" answer — leaves you $3.58 short, every time.</p>
+      <p>Fiverr shows the effect at full size. Its 20% is taken from the order, so $1,000 becomes $800. To keep $1,000 you charge $1,250, not $1,200. The markup is 25%, which is 20 ÷ 80 — the fee expressed against the money you actually keep instead of the money the client pays.</p>
+
+      <h3>Fixed fees hurt small invoices</h3>
+      <p>The 30 or 49 cents is nothing on a $5,000 project and brutal on a $5 download: 2.9% + 30¢ on $5 is 8.9%, and on $1 it is 32.9%. If you sell cheap items, the per-order fixed fee is the number to model, not the percentage. That is also why a marketplace's minimum order size quietly decides your margin.</p>
+
+      <div class="callout"><strong>Fees are not the only cost of a platform.</strong> Withdrawal fees, currency conversion, promotion and the unpaid hours spent bidding are real money too. Put them in the optional fields above so the number on screen is the one that hits your bank account, not the one on the invoice.</div>
+    </section>
+
+    <section id="rates" class="prose">
+      <h2>The published rates this tool uses</h2>
+      <p>Read from each provider's own fee page in December 2026. Standard accounts, US, USD, no negotiated or high-volume pricing. Where a provider has several rates, the one named is the one modelled.</p>
+      <div class="table-wrap">
+        <table class="roles">
+          <thead><tr><th>Platform</th><th>Modelled fee</th><th>Applies to</th><th>Worth knowing</th></tr></thead>
+          <tbody>
+            <tr><td>PayPal</td><td>3.49% + $0.49</td><td>Checkout, domestic commercial</td><td>Cards 2.99% + $0.49; goods &amp; services 2.99% with no fixed fee; +1.5% international</td></tr>
+            <tr><td>Stripe</td><td>2.9% + $0.30</td><td>Domestic cards, online</td><td>+1.5% international card, +1% if conversion is needed, +0.5% manually keyed</td></tr>
+            <tr><td>Etsy</td><td>6.5% + 3% + $0.25 + $0.20</td><td>Transaction, processing, listing</td><td>Offsite Ads add 15% (12% above $10k), capped at $100 an order</td></tr>
+            <tr><td>Upwork</td><td>0–15%, 10% modelled</td><td>Freelancer service fee, per contract</td><td>Set per contract since 2025 and fixed for its life; Connects are a separate cost</td></tr>
+            <tr><td>Fiverr</td><td>20%</td><td>Every order, extras and tips</td><td>All-in; withdrawal fees and FX sit outside it</td></tr>
+            <tr><td>Gumroad</td><td>10% + $0.50 + 2.9% + $0.30</td><td>Direct sales by card</td><td>Discover sales are a flat 30% including processing</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="src-note">List prices only. Country, currency, account type, volume and the payment method your customer picks all move the figure — check your own dashboard before you price a job around it.</p>
+
+      <div class="disclaimer"><strong>Independent, unofficial estimator.</strong> Ratecraft is not affiliated with, endorsed by or sponsored by PayPal, Stripe, Etsy, Upwork, Fiverr or Gumroad, and uses no third-party logos or trademarks in its interface. Rates shown are the published list rates as of <strong>December 2026</strong>; platforms change them, sometimes by country. Verify on the provider's official pricing page before you rely on any number here.</div>
+    </section>
+
+    <section id="mistakes" class="prose">
+      <h2>Three mistakes the reverse mode exists to fix</h2>
+      <div class="cols">
+        <div>
+          <h3>Adding the fee to the price</h3>
+          <p>At 3%, adding 3% leaves you 0.09% short; at 20%, adding 20% leaves you 4% short. Small on one invoice, a month's rent over a year.</p>
+          <h3>Comparing headline percentages</h3>
+          <p>A 10% marketplace fee plus a 2.9% processor is not 12.9% of what you keep. Convert every option to an effective rate on the same invoice first.</p>
+        </div>
+        <div>
+          <h3>Forgetting the fixed fee on cheap work</h3>
+          <p>Two platforms can differ by two points of percentage and still reverse order below $20. Model the actual order value, not a round number.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="prose">
+      <h2>Frequently asked questions</h2>
+
+      <details class="faq"><summary>How do I calculate a platform fee?</summary>
+        <p>Multiply the amount the client pays by the percentage and add the fixed fee: $500 at 2.9% + 30¢ costs $14.50 + $0.30 = $14.80, leaving $485.20. To go the other way — "I need $500 to land" — divide instead: ($500 + $0.30) ÷ 0.971 = $515.14. The calculator above does both, with every fee line itemised.</p>
+      </details>
+
+      <details class="faq"><summary>Why does a 20% fee need a 25% markup?</summary>
+        <p>Because the fee comes off the gross while the markup is measured against the net. At 20%, you keep 80 cents of every dollar, so covering one dollar of lost income takes $1.25 of price. In general the markup is rate ÷ (1 − rate): 3% needs 3.09%, 10% needs 11.1%, 20% needs 25%, 30% needs 42.9%.</p>
+      </details>
+
+      <details class="faq"><summary>What does PayPal charge in 2026?</summary>
+        <p>On a US business account, 3.49% + $0.49 for PayPal Checkout, Guest Checkout and Venmo; 2.99% + $0.49 for standard card payments; 2.99% with no fixed fee for money sent for goods and services. Cross-border commercial payments add 1.5%. Rates vary by country, so a UK or EU account sees different numbers on the same page.</p>
+      </details>
+
+      <details class="faq"><summary>What does Stripe charge, and when do the add-ons apply?</summary>
+        <p>2.9% + 30¢ per successful domestic card payment online. Add 1.5% when the card is issued outside the US, 1% when the charge has to be converted into your payout currency, and 0.5% when a card is keyed in by hand. An international card that also needs conversion costs 5.4% + 30¢ — nearly double the headline rate.</p>
+      </details>
+
+      <details class="faq"><summary>What does Etsy actually take?</summary>
+        <p>A 6.5% transaction fee on the item plus shipping and gift wrap, a 3% + $0.25 payment processing fee on the whole order in the US, $0.20 per listing, and a 2.5% currency conversion fee if you list in a currency other than your bank's. Offsite Ads add 15% of an attributed order (12% once a shop has passed $10,000 in a year), capped at $100 per order — that one can dwarf the transaction fee on a large sale.</p>
+      </details>
+
+      <details class="faq"><summary>Is Upwork's fee still 10%?</summary>
+        <p>Not universally. Since 2025 Upwork sets the freelancer service fee per contract anywhere between 0% and 15%, shows it to you before you accept the offer, and keeps it fixed for that contract's life. Contracts written earlier sit at a flat 10%. Enter your own rate in the Upwork panel; the comparison table uses 10% as a stand-in.</p>
+      </details>
+
+      <details class="faq"><summary>Should I raise my price or absorb the fee?</summary>
+        <p>Absorb it only when the platform brings you work you could not get otherwise, and even then price for it. The cleanest habit is to set your rate as the amount you need to net, then gross it up by platform. Clients compare the number on the quote, not your take-home, so the markup is invisible to them — while absorbing the fee is invisible only until you do the year's accounts.</p>
+      </details>
+
+      <details class="faq"><summary>Do these numbers include tax?</summary>
+        <p>No. Sales tax, VAT and marketplace-collected tax pass through the platform and are not yours to keep, so they are left out entirely. Income tax and social contributions are a separate reserve — the <a href="../../">rate calculator</a> models those alongside your costs and billable hours.</p>
+      </details>
+
+      <details class="faq"><summary>Are the rates on this page current?</summary>
+        <p>They were read from each provider's official pricing page in December 2026 and are shown on the page so you can check them. Platforms change fees with little notice and often by country; treat a rate older than a few months as a lead, not a fact.</p>
+      </details>
+
+      <details class="faq"><summary>Is anything I type saved?</summary>
+        <p>No. The arithmetic runs in your browser. No account, no server, no upload, no calculator cookie — reload the page and your entries are gone.</p>
+      </details>
+    </section>
+
+    <section id="related" class="prose">
+      <h2>Keep going</h2>
+      <div class="guides">
+        <a class="guide" href="../../">
+          <span class="k">Tool</span>
+          <h3>Freelance hourly rate calculator</h3>
+          <p>The rate that covers costs, tax, time off and a platform fee — plus a quote you can send.</p>
+        </a>
+        <a class="guide" href="../ai-cost-calculator/">
+          <span class="k">Tool</span>
+          <h3>AI API cost calculator</h3>
+          <p>What GPT, Claude and Gemini charge per request, per day and per month at your volume.</p>
+        </a>
+        <a class="guide" href="../../articles/upwork-fiverr-fees-hourly-rate/">
+          <span class="k">Marketplaces</span>
+          <h3>Upwork and Fiverr fees and your rate</h3>
+          <p>Why the fee needs a 25% markup at 20%, and how to build it into a quote.</p>
+        </a>
+        <a class="guide" href="../../articles/hourly-vs-project-pricing/">
+          <span class="k">Pricing</span>
+          <h3>Hourly rate vs project price</h3>
+          <p>Converting between the two without quietly working for less.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- ADSENSE SLOT 2 (bottom of page). Paste the second responsive unit here. -->
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>© <span id="year">2026</span> Ratecraft · Freelance fee calculator</div>
+    <nav aria-label="Site">
+      <a href="../../">Rate Calculator</a>
+      <a href="./">Fee Calculator</a>
+      <a href="../ai-cost-calculator/">AI Cost Calculator</a>
+      <a href="../../articles/">Guides</a>
+      <a href="../../about/">About</a>
+      <a href="../../privacy/">Privacy</a>
+    </nav>
+  </div>
+  <div class="wrap" style="margin-top:10px"><div>Independent estimator, not financial or tax advice. Rates checked December 2026 — verify with each provider. Figures stay in your browser.</div></div>
+</footer>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/fee-calculator/#app",
+      "name": "Freelance & Payment Fee Calculator",
+      "url": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/fee-calculator/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Calculate what you keep after PayPal, Stripe, Etsy, Upwork, Fiverr or Gumroad fees, or reverse the maths to find what to charge so a target amount arrives in your account.",
+      "featureList": [
+        "Forward fee calculation: invoice amount to net payout",
+        "Reverse fee calculation: net target to invoice amount",
+        "PayPal, Stripe, Etsy, Upwork, Fiverr, Gumroad and a custom percentage",
+        "International card, currency conversion, listing and Offsite Ads options",
+        "Side-by-side comparison of all six platforms",
+        "Effective fee rate and markup to cover it",
+        "Copy-ready fee summary"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/" },
+        { "@type": "ListItem", "position": 2, "name": "Fee calculator", "item": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/fee-calculator/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/fee-calculator/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I calculate a platform fee?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Multiply the amount the client pays by the percentage and add the fixed fee. To work backwards from a target payout, divide instead: gross equals net plus fixed, divided by one minus the rate." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does a 20% fee need a 25% markup?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The fee comes off the gross while the markup is measured against the net, so you keep 80 cents of every dollar and need 1.25 dollars of price to recover one dollar. The general markup is rate divided by one minus the rate." }
+        },
+        {
+          "@type": "Question",
+          "name": "What does PayPal charge on business payments?",
+          "acceptedAnswer": { "@type": "Answer", "text": "On US business accounts, 3.49% plus 0.49 dollars for PayPal Checkout, 2.99% plus 0.49 dollars for standard card payments, and 2.99% with no fixed fee for money sent for goods and services. Cross-border commercial payments add 1.5%." }
+        },
+        {
+          "@type": "Question",
+          "name": "What does Stripe charge online?",
+          "acceptedAnswer": { "@type": "Answer", "text": "2.9% plus 30 cents per successful domestic card payment, plus 1.5% for cards issued abroad, 1% when currency conversion is required and 0.5% for manually keyed cards." }
+        },
+        {
+          "@type": "Question",
+          "name": "What does Etsy take from a sale?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A 6.5% transaction fee, a 3% plus 25 cent payment processing fee in the US, 0.20 dollars per listing and 2.5% currency conversion where applicable. Offsite Ads add 15% or 12% of an attributed order, capped at 100 dollars per order." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Upwork's freelancer fee still 10%?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Upwork sets the freelancer service fee per contract between 0% and 15% and shows it before you accept, fixed for the contract's life. Contracts from before the change sit at a flat 10%." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var state = { plat: "paypal", mode: "forward" };
+
+  var PLAT_INFO = {
+    paypal: "PayPal Checkout, US commercial rate — 3.49% + $0.49.",
+    stripe: "Stripe, domestic online cards — 2.9% + $0.30.",
+    etsy: "Etsy — 6.5% transaction + 3% + $0.25 processing + $0.20 listing.",
+    upwork: "Upwork — freelancer service fee set per contract, 0–15%.",
+    fiverr: "Fiverr — flat 20% of every order.",
+    gumroad: "Gumroad direct sale — 10% + $0.50 plus 2.9% + $0.30 processing.",
+    custom: "Your own percentage and fixed fee."
+  };
+
+  var el = {
+    form: document.getElementById("fee-form"),
+    chips: document.getElementById("plat-chips"),
+    platNote: document.getElementById("plat-note"),
+    tabF: document.getElementById("tab-forward"),
+    tabR: document.getElementById("tab-reverse"),
+    amount: document.getElementById("amount"),
+    amountLabel: document.getElementById("amount-label"),
+    amountHint: document.getElementById("amount-hint"),
+    ppType: document.getElementById("pp-type"),
+    ppIntl: document.getElementById("pp-intl"),
+    stIntl: document.getElementById("st-intl"),
+    stConv: document.getElementById("st-conv"),
+    etAds: document.getElementById("et-ads"),
+    etList: document.getElementById("et-list"),
+    uwFee: document.getElementById("uw-fee"),
+    grDisc: document.getElementById("gr-discover"),
+    cuPct: document.getElementById("cu-pct"),
+    cuFix: document.getElementById("cu-fix"),
+    xPct: document.getElementById("x-pct"),
+    xFix: document.getElementById("x-fix"),
+    opts: document.getElementById("opts"),
+    resultLabel: document.getElementById("result-label"),
+    outMain: document.getElementById("out-main"),
+    outSub: document.getElementById("out-sub"),
+    outGross: document.getElementById("out-gross"),
+    outFee: document.getElementById("out-fee"),
+    outEff: document.getElementById("out-eff"),
+    outMarkup: document.getElementById("out-markup"),
+    lines: document.getElementById("fee-lines"),
+    splitKeep: document.getElementById("split-keep"),
+    splitCut: document.getElementById("split-cut"),
+    legendKeep: document.getElementById("legend-keep"),
+    legendCut: document.getElementById("legend-cut"),
+    outNote: document.getElementById("out-note"),
+    compareBody: document.getElementById("compare-body"),
+    compareHead: document.getElementById("compare-table").querySelector("thead tr"),
+    copyBtn: document.getElementById("copy-btn"),
+    copyStatus: document.getElementById("copy-status")
+  };
+
+  function num(node, fallback) {
+    var v = parseFloat(String(node.value).replace(/,/g, ""));
+    if (!isFinite(v) || v < 0) return fallback;
+    return v;
+  }
+
+  function money(v) {
+    if (!isFinite(v)) v = 0;
+    return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function pctText(v) {
+    var r = Math.round(v * 100) / 100;
+    return (Math.abs(r - Math.round(r)) < 0.005 ? String(Math.round(r)) : r.toFixed(2)) + "%";
+  }
+
+  /* fee lines for a platform, as published. Each line: {label, note, pct, fixed, cap} */
+  function linesFor(plat, options) {
+    var L = [];
+    var xPct = num(el.xPct, 0);
+    var xFix = num(el.xFix, 0);
+
+    if (plat === "paypal") {
+      var t = el.ppType.value;
+      if (t === "card") {
+        L.push({ label: "PayPal card payment", note: "2.99% + $0.49", pct: 2.99, fixed: 0.49 });
+      } else if (t === "gos") {
+        L.push({ label: "PayPal goods and services", note: "2.99%, no fixed fee", pct: 2.99, fixed: 0 });
+      } else {
+        L.push({ label: "PayPal Checkout", note: "3.49% + $0.49", pct: 3.49, fixed: 0.49 });
+      }
+      if (el.ppIntl.checked) L.push({ label: "International surcharge", note: "+1.5% cross-border", pct: 1.5, fixed: 0 });
+    }
+
+    if (plat === "stripe") {
+      var sp = 2.9, sf = 0.30, sn = "2.9% + $0.30";
+      if (el.stIntl.checked) { sp += 1.5; sn += " + 1.5%"; }
+      if (el.stConv.checked) { sp += 1; sn += " + 1%"; }
+      L.push({ label: "Stripe processing", note: sn, pct: sp, fixed: sf });
+    }
+
+    if (plat === "etsy") {
+      L.push({ label: "Etsy transaction fee", note: "6.5% of order total", pct: 6.5, fixed: 0 });
+      L.push({ label: "Etsy payment processing (US)", note: "3% + $0.25 per order", pct: 3, fixed: 0.25 });
+      if (el.etList.checked) L.push({ label: "Listing fee", note: "$0.20 per listing or renewal", pct: 0, fixed: 0.20 });
+      var ads = parseFloat(el.etAds.value) || 0;
+      if (ads > 0) L.push({ label: "Offsite Ads", note: pctText(ads) + " of the order, capped at $100", pct: ads, fixed: 0, cap: 100 });
+    }
+
+    if (plat === "upwork") {
+      var uw = Math.min(15, Math.max(0, num(el.uwFee, 10)));
+      L.push({ label: "Upwork service fee", note: pctText(uw) + " of the contract value", pct: uw, fixed: 0 });
+    }
+
+    if (plat === "fiverr") {
+      L.push({ label: "Fiverr commission", note: "20% of the order", pct: 20, fixed: 0 });
+    }
+
+    if (plat === "gumroad") {
+      if (el.grDisc.checked) {
+        L.push({ label: "Gumroad Discover sale", note: "flat 30%, processing included", pct: 30, fixed: 0 });
+      } else {
+        L.push({ label: "Gumroad platform fee", note: "10% + $0.50", pct: 10, fixed: 0.50 });
+        L.push({ label: "Card processing", note: "2.9% + $0.30", pct: 2.9, fixed: 0.30 });
+      }
+    }
+
+    if (plat === "custom") {
+      var cp = num(el.cuPct, 0), cf = num(el.cuFix, 0);
+      L.push({ label: "Your fee", note: pctText(cp) + (cf > 0 ? " + " + money(cf) : ""), pct: cp, fixed: cf });
+    }
+
+    if (xPct > 0) L.push({ label: "Extra percentage", note: "from the optional fields", pct: xPct, fixed: 0 });
+    if (xFix > 0) L.push({ label: "Extra fixed cost", note: "from the optional fields", pct: 0, fixed: xFix });
+
+    return L;
+  }
+
+  function feeBreakdown(gross, lines) {
+    var out = [], total = 0;
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i];
+      var amt = gross * (l.pct / 100) + (l.fixed || 0);
+      if (l.cap && amt > l.cap) amt = l.cap;
+      if (amt < 0) amt = 0;
+      out.push({ label: l.label, note: l.note, amt: amt });
+      total += amt;
+    }
+    return { lines: out, total: total };
+  }
+
+  /* reverse: find the invoice whose fee leaves exactly `net` — fixed-point iteration
+     so per-order caps (Offsite Ads) are handled correctly */
+  function grossFor(net, lines) {
+    var g = net;
+    for (var i = 0; i < 60; i++) {
+      var next = net + feeBreakdown(g, lines).total;
+      if (Math.abs(next - g) < 0.0001) { g = next; break; }
+      g = next;
+    }
+    return g;
+  }
+
+  function compute() {
+    var lines = linesFor(state.plat, {});
+    var amount = num(el.amount, 0);
+    var gross, net, br;
+
+    if (state.mode === "forward") {
+      gross = amount;
+      br = feeBreakdown(gross, lines);
+      net = gross - br.total;
+    } else {
+      net = amount;
+      gross = grossFor(net, lines);
+      br = feeBreakdown(gross, lines);
+      net = gross - br.total;
+    }
+
+    var eff = gross > 0 ? (br.total / gross) * 100 : 0;
+    var markup = net > 0 ? (br.total / net) * 100 : 0;
+
+    el.resultLabel.textContent = state.mode === "forward" ? "You keep" : "You must charge";
+    el.outMain.textContent = money(state.mode === "forward" ? net : gross);
+    el.outSub.textContent = state.mode === "forward"
+      ? "from a " + money(gross) + " invoice on " + labelFor(state.plat)
+      : "to put " + money(net) + " in your account through " + labelFor(state.plat);
+
+    el.outGross.textContent = money(gross);
+    el.outFee.textContent = money(br.total);
+    el.outEff.textContent = gross > 0 ? pctText(eff) : "—";
+    el.outMarkup.textContent = net > 0 ? "+" + pctText(markup) : "—";
+
+    var keepPct = gross > 0 ? Math.max(0, Math.min(100, (net / gross) * 100)) : 0;
+    el.splitKeep.style.width = keepPct + "%";
+    el.splitCut.style.width = (100 - keepPct) + "%";
+    el.legendKeep.textContent = "You keep " + keepPct.toFixed(1) + "%";
+    el.legendCut.textContent = "Fees " + (100 - keepPct).toFixed(1) + "%";
+
+    var html = "";
+    for (var i = 0; i < br.lines.length; i++) {
+      var l = br.lines[i];
+      html += '<li><span class="lbl">' + l.label + "<small>" + l.note + '</small></span><span class="amt">' + money(l.amt) + "</span></li>";
+    }
+    html += '<li class="total"><span class="lbl">Total fees</span><span class="amt">' + money(br.total) + "</span></li>";
+    el.lines.innerHTML = html;
+
+    el.outNote.textContent = state.mode === "forward"
+      ? "Of " + money(gross) + " invoiced, the platform keeps " + money(br.total) + " — " + pctText(eff) + " of the invoice, or " + pctText(markup) + " of what you keep."
+      : "Charge " + money(gross) + " to keep " + money(net) + ". The fee is " + pctText(eff) + " of that invoice, so the price has to carry " + pctText(markup) + " more than your target.";
+
+    renderCompare(amount);
+  }
+
+  function labelFor(key) {
+    var map = { paypal: "PayPal", stripe: "Stripe", etsy: "Etsy", upwork: "Upwork", fiverr: "Fiverr", gumroad: "Gumroad", custom: "your custom fee" };
+    return map[key] || key;
+  }
+
+  /* comparison table: every platform at its standard rate, no optional extras */
+  var COMPARE = [
+    { key: "paypal", name: "PayPal Checkout", lines: [{ pct: 3.49, fixed: 0.49 }] },
+    { key: "stripe", name: "Stripe (domestic card)", lines: [{ pct: 2.9, fixed: 0.30 }] },
+    { key: "etsy", name: "Etsy (incl. listing)", lines: [{ pct: 6.5, fixed: 0 }, { pct: 3, fixed: 0.25 }, { pct: 0, fixed: 0.20 }] },
+    { key: "upwork", name: "Upwork (10% service fee)", lines: [{ pct: 10, fixed: 0 }] },
+    { key: "fiverr", name: "Fiverr", lines: [{ pct: 20, fixed: 0 }] },
+    { key: "gumroad", name: "Gumroad (direct)", lines: [{ pct: 10, fixed: 0.50 }, { pct: 2.9, fixed: 0.30 }] },
+    { key: "custom", name: "Your custom rate", lines: [{ pct: 5, fixed: 0 }] }
+  ];
+
+  var lastSummary = "";
+
+  function renderCompare(amount) {
+    var rows = [], best = null, bestFee = Infinity;
+
+    for (var i = 0; i < COMPARE.length; i++) {
+      var p = COMPARE[i];
+      var g = state.mode === "forward" ? amount : grossFor(amount, p.lines);
+      var br = feeBreakdown(g, p.lines);
+      var keep = g - br.total;
+      var eff = g > 0 ? (br.total / g) * 100 : 0;
+      rows.push({ name: p.name, gross: g, fee: br.total, keep: keep, eff: eff });
+      if (br.total < bestFee) { bestFee = br.total; best = i; }
+    }
+
+    var head = state.mode === "forward"
+      ? "<th>Platform</th><th>You charge</th><th>Fees</th><th>You keep</th><th>Fee rate</th>"
+      : "<th>Platform</th><th>You keep</th><th>Fees</th><th>You charge</th><th>Fee rate</th>";
+    el.compareHead.innerHTML = head;
+
+    var html = "";
+    for (var j = 0; j < rows.length; j++) {
+      var r = rows[j];
+      var cls = j === best ? ' class="best"' : "";
+      var tag = j === best ? '<span class="tag">Lowest</span>' : "";
+      html += "<tr" + cls + "><td>" + r.name + tag + "</td>" +
+        (state.mode === "forward"
+          ? "<td>" + money(r.gross) + "</td><td>" + money(r.fee) + "</td><td><strong>" + money(r.keep) + "</strong></td>"
+          : "<td>" + money(r.gross - r.fee) + "</td><td>" + money(r.fee) + "</td><td><strong>" + money(r.gross) + "</strong></td>") +
+        "<td>" + pctText(r.eff) + "</td></tr>";
+    }
+    el.compareBody.innerHTML = html;
+
+    // summary for the clipboard, built from the same numbers on screen
+    var lines = linesFor(state.plat, {});
+    var g2 = state.mode === "forward" ? amount : grossFor(amount, lines);
+    var br2 = feeBreakdown(g2, lines);
+    var net2 = g2 - br2.total;
+    lastSummary =
+      "Fee check — " + labelFor(state.plat) + "\n" +
+      "Invoice: " + money(g2) + "\n" +
+      "Total fees: " + money(br2.total) + "  (" + pctText(g2 > 0 ? br2.total / g2 * 100 : 0) + " of invoice)\n" +
+      "You keep: " + money(net2) + "\n" +
+      "To keep " + money(net2) + " you must charge: " + money(g2) + "\n" +
+      "Markup to cover the fee: +" + pctText(net2 > 0 ? br2.total / net2 * 100 : 0);
+  }
+
+  function setPlatform(key) {
+    state.plat = key;
+    el.platNote.textContent = PLAT_INFO[key] || "";
+    var chips = el.chips.querySelectorAll(".chip");
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].setAttribute("aria-pressed", String(chips[i].getAttribute("data-plat") === key));
+    }
+    var blocks = el.opts.querySelectorAll(".opt");
+    for (var j = 0; j < blocks.length; j++) {
+      blocks[j].classList.toggle("on", blocks[j].getAttribute("data-plat") === key);
+    }
+    compute();
+  }
+
+  function setMode(m) {
+    state.mode = m;
+    var f = m === "forward";
+    el.tabF.setAttribute("aria-selected", String(f));
+    el.tabR.setAttribute("aria-selected", String(!f));
+    el.amountLabel.textContent = f ? "What you charge the client" : "What you want to take home";
+    el.amountHint.textContent = f
+      ? "The invoice total the client pays, before the platform takes anything."
+      : "The amount that must reach your bank account after every fee.";
+    compute();
+  }
+
+  el.chips.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest(".chip") : null;
+    if (!btn) return;
+    setPlatform(btn.getAttribute("data-plat"));
+  });
+
+  el.tabF.addEventListener("click", function () { setMode("forward"); });
+  el.tabR.addEventListener("click", function () { setMode("reverse"); });
+
+  el.form.addEventListener("input", compute);
+  el.form.addEventListener("change", compute);
+  el.form.addEventListener("submit", function (e) { e.preventDefault(); });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    window.setTimeout(function () { setPlatform("paypal"); setMode("forward"); }, 0);
+  });
+
+  function copyText(text, statusEl, okMsg) {
+    function done() {
+      statusEl.textContent = okMsg || "Copied to clipboard.";
+      window.setTimeout(function () { statusEl.textContent = ""; }, 2600);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (err) { statusEl.textContent = "Press Ctrl/Cmd + C to copy."; }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  }
+
+  el.copyBtn.addEventListener("click", function () {
+    copyText(lastSummary, el.copyStatus, "Copied to clipboard.");
+  });
+
+  document.getElementById("year").textContent = String(new Date().getFullYear());
+
+  compute();
+})();
+</script>
+</body>
+</html>

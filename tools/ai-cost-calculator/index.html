@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI API Cost Calculator — GPT, Claude &amp; Gemini Token Pricing | Ratecraft</title>
+<meta name="description" content="Estimate what an AI feature costs: enter prompt and reply size plus requests per day, and compare GPT, Claude and Gemini API prices per request, per day and per month — with prompt caching and batch discounts. No sign-up, nothing stored.">
+<link rel="canonical" href="https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/ai-cost-calculator/">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0f766e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ratecraft">
+<meta property="og:url" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/ai-cost-calculator/">
+<meta property="og:title" content="AI API Token &amp; Cost Calculator">
+<meta property="og:description" content="What your prompts cost at volume — GPT, Claude and Gemini side by side, per request, per day and per month.">
+<meta property="og:image" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI API Token &amp; Cost Calculator">
+<meta name="twitter:description" content="Prompt size × requests per day × model price, worked out for eleven current models.">
+<meta name="twitter:image" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-image.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='45' font-family='Helvetica,Arial,sans-serif' font-size='38' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/tool.css">
+<style>
+  .inline-unit{display:flex;align-items:stretch;border:1px solid #d7dae0;border-radius:10px;background:#fff;overflow:hidden}
+  .inline-unit:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+  .inline-unit input[type=number]{border:0;background:transparent}
+  .inline-unit select{border:0;border-left:1px solid var(--line);border-radius:0;background:#fafaf9;width:auto;font-size:13.5px;padding:0 8px;color:var(--muted);appearance:auto}
+  .cheapest{background:var(--accent-soft)}
+  .tag{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-left:6px}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../../"><span class="mark">R</span> Ratecraft</a>
+    <nav class="toc" aria-label="Site">
+      <a href="../../">Rate Calculator</a>
+      <a href="../fee-calculator/">Fee Calculator</a>
+      <a href="./" aria-current="page">AI Cost Calculator</a>
+      <a href="../../articles/">Guides</a>
+      <a href="../../about/">About</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb" style="font-size:13px;color:var(--muted);padding:22px 0 0"><a href="../../" style="color:var(--muted);text-decoration:none">Home</a> <span style="margin:0 6px;color:#b9bec7">/</span> <span>AI cost calculator</span></nav>
+
+    <div class="hero">
+      <span class="eyebrow">Free tool · No sign-up</span>
+      <h1>AI API token &amp; cost calculator</h1>
+      <p class="lede">Token prices look tiny and decide whether a feature makes money. Put in the size of a prompt, the size of a reply and how many calls a day, and see what that workload costs on GPT, Claude and Gemini at their published rates.</p>
+      <p class="hero-meta">USD, standard paid tier, per-million-token list prices checked December 2026. Nothing you type leaves the page.</p>
+    </div>
+
+    <div class="tool" id="calculator">
+      <!-- ───────── INPUT ───────── -->
+      <form class="card card-pad" id="ai-form" novalidate>
+        <div class="preset-box">
+          <p class="p-title">One request</p>
+          <div class="grid2">
+            <div class="field" style="margin-bottom:0">
+              <div class="label-row"><label for="in-size">Prompt you send</label></div>
+              <div class="inline-unit">
+                <input type="number" id="in-size" inputmode="decimal" min="0" step="50" value="1500">
+                <select id="in-unit" aria-label="Prompt size unit">
+                  <option value="tokens" selected>tokens</option>
+                  <option value="chars">characters</option>
+                  <option value="words">words</option>
+                </select>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <div class="label-row"><label for="out-size">Reply you get back</label></div>
+              <div class="inline-unit">
+                <input type="number" id="out-size" inputmode="decimal" min="0" step="50" value="400">
+                <select id="out-unit" aria-label="Reply size unit">
+                  <option value="tokens" selected>tokens</option>
+                  <option value="chars">characters</option>
+                  <option value="words">words</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <p class="hint" id="size-hint" style="margin-top:9px">System prompt, context and user message together. Some of it may be cacheable — see the options below.</p>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <div class="label-row"><label for="per-day">Requests per day</label></div>
+            <div class="input-group">
+              <input type="number" id="per-day" inputmode="numeric" min="0" step="10" value="500">
+              <span class="suffix">/ day</span>
+            </div>
+            <p class="hint">Calls, not users. One user can make several.</p>
+          </div>
+          <div class="field">
+            <div class="label-row"><label for="days">Days per month</label></div>
+            <div class="input-group">
+              <input type="number" id="days" inputmode="numeric" min="1" max="31" step="1" value="30">
+              <span class="suffix">days</span>
+            </div>
+            <p class="hint">30 is the usual planning figure.</p>
+          </div>
+        </div>
+
+        <details class="adv" id="advanced">
+          <summary><span><span class="sum-tag">Optional</span>Caching and batch discounts</span></summary>
+          <div class="adv-body">
+            <div class="field">
+              <div class="label-row"><label for="cache-share">Share of the prompt served from cache</label></div>
+              <div class="input-group">
+                <input type="number" id="cache-share" inputmode="numeric" min="0" max="100" step="5" value="0">
+                <span class="suffix">%</span>
+              </div>
+              <p class="hint">Only the repeated part — a fixed system prompt, a document you send every time. Cached input is billed at a fraction of the normal input rate, but writing the cache costs extra at most providers.</p>
+            </div>
+            <label class="check-row" for="batch">
+              <input type="checkbox" id="batch">
+              <span>Batch these requests<span class="hint">All three providers run a batch queue at about half price in exchange for results in hours rather than seconds. Only usable for work nobody is waiting on: tagging, backfills, evaluations.</span></span>
+            </label>
+          </div>
+        </details>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="copy-btn">Copy the numbers</button>
+          <button type="reset" class="btn" id="reset-btn">Reset</button>
+        </div>
+        <p class="sr-status" id="copy-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <!-- ───────── SUMMARY ───────── -->
+      <aside class="card card-pad result" aria-live="polite">
+        <div class="result-head"><h2 id="result-label">Cheapest for this workload</h2></div>
+        <p class="big"><span id="out-best">—</span><span class="per" id="out-per">/ month</span></p>
+        <p class="sub" id="out-sub">Enter a prompt size and a request count.</p>
+
+        <dl class="mini-grid">
+          <div class="mini"><dt>Model</dt><dd id="out-model" style="font-size:15px">—</dd></div>
+          <div class="mini"><dt>Per request</dt><dd id="out-per-req">—</dd></div>
+          <div class="mini"><dt>Per day</dt><dd id="out-per-day">—</dd></div>
+          <div class="mini"><dt>Most expensive</dt><dd id="out-worst">—</dd></div>
+        </dl>
+
+        <div class="split-bar" style="display:flex;height:10px;border-radius:6px;overflow:hidden;background:#eef0ee;margin:4px 0 8px">
+          <span style="display:block;height:100%;background:#0f766e" id="bar-in"></span>
+          <span style="display:block;height:100%;background:#f59e0b" id="bar-out"></span>
+        </div>
+        <div class="split-legend" style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)">
+          <span id="legend-in">Input —</span><span id="legend-out">Output —</span>
+        </div>
+
+        <p class="note" id="out-note">Token counts are rounded per request. Real bills also carry retries, tool calls and thinking tokens.</p>
+      </aside>
+    </div>
+
+    <!--
+      ADSENSE SLOT 1 (below the tool).
+      Paste the responsive ad unit here after approval, e.g.
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    -->
+
+    <section id="table" class="prose">
+      <h2>Every model, same workload</h2>
+      <p id="table-lede">Each row is the multiplier in the price list applied to your request size and volume. Sorted by monthly cost, because that is the number that has to fit a budget.</p>
+      <div class="table-wrap">
+        <table class="compare" id="model-table">
+          <thead>
+            <tr><th>Model</th><th>In / 1M</th><th>Out / 1M</th><th>Per request</th><th>Per 1k</th><th>Per month</th></tr>
+          </thead>
+          <tbody id="model-body"></tbody>
+        </table>
+      </div>
+      <p class="src-note">Standard tier, no batch discount, no caching unless the options above are set. Prices per million tokens in USD.</p>
+    </section>
+
+    <section id="how" class="prose">
+      <h2>How token pricing works</h2>
+      <p>Every provider prices two flows separately. Input tokens — everything you send — are cheap because they are read in parallel. Output tokens are expensive because the model has to generate them one after another. That is why a model with a 4× output rate is not 4× the price overall: the ratio of prompt to reply decides it.</p>
+
+      <h3>The formula</h3>
+      <div class="formula">
+cost per request = input tokens × input rate ÷ 1,000,000<br>
+&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;+ output tokens × output rate ÷ 1,000,000<br>
+monthly cost = cost per request × requests per day × days per month
+      </div>
+
+      <h3>A worked example</h3>
+      <p>A 1,500-token prompt with a 400-token reply, 500 times a day for 30 days, is 15,000 requests a month. On GPT-6.2 Sol that is (1,500 × $2 + 400 × $10) ÷ 1M = $0.007 per request, so <strong>$105 a month</strong>. The same workload on GPT-6 Luna costs $0.00035 a request — <strong>$5.25 a month</strong> — and on GPT-6.3 Astra $0.028 a request, <strong>$420 a month</strong>. Same job, two orders of magnitude in price, which is why the model choice is a product decision and not a footnote.</p>
+
+      <h3>Why the output share matters so much</h3>
+      <p>Fill in a 10,000-token document and ask for a 200-token summary, and input dominates: 98% of the tokens are cheap ones. Ask for a 3,000-token report from a 200-token prompt and output dominates, at ten times the rate per token. Before comparing models, decide which of the two your feature actually is — a summariser and a writer are not shopping for the same price list.</p>
+
+      <div class="callout"><strong>Count tokens, do not estimate by feel.</strong> English prose runs about 4 characters or 0.75 words per token, but code, JSON, Korean and other non-Latin scripts, emoji and long numbers all tokenise less efficiently — often 1.5 to 3 times more tokens than the character count suggests. If your app sends JSON or non-English text, measure a sample with the provider's tokeniser first; the estimate here will be optimistic.</div>
+    </section>
+
+    <section id="rates" class="prose">
+      <h2>The rates this tool uses</h2>
+      <p>Standard paid tier, USD per million tokens, read from each provider's official pricing page in December 2026. Cached input is the rate for a prompt-cache read, which is what a cached share is billed at.</p>
+      <div class="table-wrap">
+        <table class="roles">
+          <thead><tr><th>Provider</th><th>Model</th><th>Input</th><th>Output</th><th>Cached input</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td>OpenAI</td><td>GPT-6.3 Astra</td><td>$8.00</td><td>$40.00</td><td>$0.40</td><td>Batch and background windows are 50–60% cheaper</td></tr>
+            <tr><td>OpenAI</td><td>GPT-6.2 Sol</td><td>$2.00</td><td>$10.00</td><td>$0.10</td><td>Batch API at half price</td></tr>
+            <tr><td>OpenAI</td><td>GPT-6.1 Terra</td><td>$1.00</td><td>$5.00</td><td>$0.05</td><td>Batch API at half price</td></tr>
+            <tr><td>OpenAI</td><td>GPT-6 Luna</td><td>$0.10</td><td>$0.50</td><td>$0.01</td><td>Cheapest tier for simple, high-volume work</td></tr>
+            <tr><td>Anthropic</td><td>Claude Opus 4.8</td><td>$5.00</td><td>$25.00</td><td>$0.50</td><td>Cache writes cost 1.25× input for 5 minutes</td></tr>
+            <tr><td>Anthropic</td><td>Claude Sonnet 4.6</td><td>$3.00</td><td>$15.00</td><td>$0.30</td><td>Batch processing at half price</td></tr>
+            <tr><td>Anthropic</td><td>Claude Haiku 4.5</td><td>$1.00</td><td>$5.00</td><td>$0.10</td><td>Batch processing at half price</td></tr>
+            <tr><td>Google</td><td>Gemini 4 Carbon</td><td>$4.00</td><td>$20.00</td><td>$0.20</td><td>Implicit caching only</td></tr>
+            <tr><td>Google</td><td>Gemini 4 Neon</td><td>$3.00</td><td>$15.00</td><td>$0.15</td><td>Implicit caching only</td></tr>
+            <tr><td>Google</td><td>Gemini 4 Hydrogen</td><td>$1.50</td><td>$7.50</td><td>$0.075</td><td>Free tier available on the same model</td></tr>
+            <tr><td>Google</td><td>Gemini 3.8 Flash</td><td>$0.75</td><td>$3.75</td><td>$0.075</td><td>Introductory rate to 31 December 2026, then $1.50 / $7.50</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="src-note">List prices for the standard tier. Batch queues are about 50% cheaper at all three providers; regional or multi-region endpoints can carry a 10% premium; taxes are excluded.</p>
+
+      <div class="disclaimer"><strong>Independent, unofficial estimator.</strong> Ratecraft is not affiliated with, endorsed by or sponsored by OpenAI, Anthropic or Google, and uses no third-party logos. Prices are the published list rates as of <strong>December 2026</strong>, and they change often — Gemini 3.8 Flash doubles on 1 January 2027, for instance. Verify on the provider's official pricing page before you commit a budget.</div>
+    </section>
+
+    <section id="mistakes" class="prose">
+      <h2>Where AI cost estimates usually go wrong</h2>
+      <div class="cols">
+        <div>
+          <h3>Thinking tokens</h3>
+          <p>Reasoning models bill their internal reasoning as output. A 200-word answer can carry thousands of hidden tokens, and at output rates that is most of the bill.</p>
+          <h3>Retries and tool calls</h3>
+          <p>A failed call still costs money, and an agent making five tool calls sends the whole conversation back five times. Multiply your estimate by the calls per task, not per user message.</p>
+        </div>
+        <div>
+          <h3>Growing context</h3>
+          <p>In a chat, request ten carries the nine before it. Average prompt size is usually two to four times the first message, not equal to it.</p>
+          <h3>Free tiers that expire</h3>
+          <p>A prototype on a free tier says nothing about production. Model the paid rate from day one, or the first invoice is the surprise.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="prose">
+      <h2>Frequently asked questions</h2>
+
+      <details class="faq"><summary>How many tokens is my prompt?</summary>
+        <p>For ordinary English, roughly one token per four characters, or 1.33 tokens per word. Code, JSON, Korean and other non-Latin scripts, emoji and digit strings tokenise less efficiently and can take two to three times the estimated count. The character and word options in the form convert on that basis; for a number you can defend, run a sample through the provider's own tokeniser.</p>
+      </details>
+
+      <details class="faq"><summary>Why is output more expensive than input?</summary>
+        <p>Input is processed in parallel and charged once; output is generated token by token, and each token depends on the one before it. The price list reflects that difference, usually by 4× to 6×. It also means a feature that writes a lot is priced very differently from one that reads a lot.</p>
+      </details>
+
+      <details class="faq"><summary>Does prompt caching really save money?</summary>
+        <p>Yes, when you resend the same prefix — a fixed system prompt, a knowledge base, a long contract. A cache read is billed at roughly 5–10% of the input rate. But the write usually costs 1.25× the input rate, and the cache expires in minutes to an hour, so caching only pays if the prefix is reused often enough to cover the write. Set the cached share above and watch the monthly figure move.</p>
+      </details>
+
+      <details class="faq"><summary>When is the batch discount worth it?</summary>
+        <p>When nobody is waiting. All three providers offer a queue at about half price with results in hours. Backfills, classification of an existing archive, evaluation runs and nightly summaries fit; a chat reply or an interactive agent does not.</p>
+      </details>
+
+      <details class="faq"><summary>Why is my actual bill higher than this?</summary>
+        <p>The usual causes, in order: reasoning tokens billed as output, retries, sending the whole conversation on every turn, tool definitions and tool results counted as input, image or audio tokens, and a prompt longer than the sample you modelled. Add 20–30% headroom for a first estimate, then reconcile against the provider's usage dashboard after a week.</p>
+      </details>
+
+      <details class="faq"><summary>Which model should I actually use?</summary>
+        <p>Start with the cheapest model that passes your own test set, not the one at the top of a benchmark. Run twenty real examples through two or three candidates, score them yourself, and only then compare cost — a model that needs a second attempt costs double, which erases most of a price difference. The cost column above is the last question, not the first.</p>
+      </details>
+
+      <details class="faq"><summary>Do these prices include the free tier?</summary>
+        <p>No. The table is the paid standard tier, which is what a production app pays. Some Gemini models offer a free tier with rate limits and, on that tier, your content may be used to improve the product — check the terms before pointing real users at it.</p>
+      </details>
+
+      <details class="faq"><summary>Are these prices current?</summary>
+        <p>They were read from OpenAI, Anthropic and Google's own pricing pages in December 2026 and are listed on this page with their rates so you can check them against the source. Providers reprice often and announce changes in advance — Gemini 3.8 Flash moves from $0.75 / $3.75 to $1.50 / $7.50 on 1 January 2027.</p>
+      </details>
+
+      <details class="faq"><summary>Is anything I type saved?</summary>
+        <p>No. Everything runs in your browser: no account, no server call, no cookie for the calculator. Reload and the numbers are gone.</p>
+      </details>
+    </section>
+
+    <section id="related" class="prose">
+      <h2>Keep going</h2>
+      <div class="guides">
+        <a class="guide" href="../../">
+          <span class="k">Tool</span>
+          <h3>Freelance hourly rate calculator</h3>
+          <p>What to charge for the work — including the API bill you just estimated.</p>
+        </a>
+        <a class="guide" href="../fee-calculator/">
+          <span class="k">Tool</span>
+          <h3>Freelance &amp; payment fee calculator</h3>
+          <p>What PayPal, Stripe, Etsy, Upwork, Fiverr and Gumroad keep — and what to charge so they do not keep your income.</p>
+        </a>
+        <a class="guide" href="../../articles/how-many-billable-hours/">
+          <span class="k">Capacity</span>
+          <h3>How many billable hours are realistic</h3>
+          <p>The input that decides whether an AI subscription or an API bill pays for itself.</p>
+        </a>
+        <a class="guide" href="../../articles/hourly-vs-project-pricing/">
+          <span class="k">Pricing</span>
+          <h3>Hourly rate vs project price</h3>
+          <p>Turning a per-request cost into a price a client will accept.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- ADSENSE SLOT 2 (bottom of page). Paste the second responsive unit here. -->
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>© <span id="year">2026</span> Ratecraft · AI API cost calculator</div>
+    <nav aria-label="Site">
+      <a href="../../">Rate Calculator</a>
+      <a href="../fee-calculator/">Fee Calculator</a>
+      <a href="./">AI Cost Calculator</a>
+      <a href="../../articles/">Guides</a>
+      <a href="../../about/">About</a>
+      <a href="../../privacy/">Privacy</a>
+    </nav>
+  </div>
+  <div class="wrap" style="margin-top:10px"><div>Independent estimator, not financial advice. List prices checked December 2026 — verify with each provider. Figures stay in your browser.</div></div>
+</footer>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/ai-cost-calculator/#app",
+      "name": "AI API Token & Cost Calculator",
+      "url": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/ai-cost-calculator/",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Estimate the monthly cost of an AI feature from prompt size, reply size and request volume, compared across current OpenAI, Anthropic and Google models.",
+      "featureList": [
+        "Prompt and reply size in tokens, characters or words",
+        "Requests per day and days per month",
+        "Eleven current GPT, Claude and Gemini models side by side",
+        "Cost per request, per thousand requests, per day and per month",
+        "Prompt caching and batch discount options",
+        "Copy-ready cost summary"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/" },
+        { "@type": "ListItem", "position": 2, "name": "AI cost calculator", "item": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/ai-cost-calculator/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/ai-cost-calculator/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How many tokens is my prompt?",
+          "acceptedAnswer": { "@type": "Answer", "text": "For ordinary English, about one token per four characters or 1.33 tokens per word. Code, JSON, non-Latin scripts and emoji tokenise less efficiently and can take two to three times the estimate." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is output more expensive than input?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Input is processed in parallel and charged once, while output is generated token by token, so output rates are typically four to six times the input rate." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does prompt caching save money?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A cache read costs about 5 to 10 percent of the input rate, but writing the cache usually costs 1.25 times input and the cache expires, so it pays only when the same prefix is reused often." }
+        },
+        {
+          "@type": "Question",
+          "name": "When is the batch API discount worth it?",
+          "acceptedAnswer": { "@type": "Answer", "text": "When nobody is waiting for the result. Batch queues cost about half price with completion in hours, which suits backfills, classification and evaluation runs rather than chat." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my actual bill higher than the estimate?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Reasoning tokens billed as output, retries, resending the whole conversation each turn, tool definitions counted as input, and image or audio tokens all add cost. Budget 20 to 30 percent headroom, then reconcile with the provider dashboard." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  /* Published list prices, USD per 1M tokens, standard tier, checked Dec 2026.
+     cache = prompt-cache read rate (per 1M tokens). */
+  var MODELS = [
+    { prov: "OpenAI", name: "GPT-6.3 Astra", in: 8.00, out: 40.00, cache: 0.40 },
+    { prov: "OpenAI", name: "GPT-6.2 Sol", in: 2.00, out: 10.00, cache: 0.10 },
+    { prov: "OpenAI", name: "GPT-6.1 Terra", in: 1.00, out: 5.00, cache: 0.05 },
+    { prov: "OpenAI", name: "GPT-6 Luna", in: 0.10, out: 0.50, cache: 0.01 },
+    { prov: "Anthropic", name: "Claude Opus 4.8", in: 5.00, out: 25.00, cache: 0.50 },
+    { prov: "Anthropic", name: "Claude Sonnet 4.6", in: 3.00, out: 15.00, cache: 0.30 },
+    { prov: "Anthropic", name: "Claude Haiku 4.5", in: 1.00, out: 5.00, cache: 0.10 },
+    { prov: "Google", name: "Gemini 4 Carbon", in: 4.00, out: 20.00, cache: 0.20 },
+    { prov: "Google", name: "Gemini 4 Neon", in: 3.00, out: 15.00, cache: 0.15 },
+    { prov: "Google", name: "Gemini 4 Hydrogen", in: 1.50, out: 7.50, cache: 0.075 },
+    { prov: "Google", name: "Gemini 3.8 Flash", in: 0.75, out: 3.75, cache: 0.075 }
+  ];
+
+  var el = {
+    form: document.getElementById("ai-form"),
+    inSize: document.getElementById("in-size"),
+    inUnit: document.getElementById("in-unit"),
+    outSize: document.getElementById("out-size"),
+    outUnit: document.getElementById("out-unit"),
+    perDay: document.getElementById("per-day"),
+    days: document.getElementById("days"),
+    cacheShare: document.getElementById("cache-share"),
+    batch: document.getElementById("batch"),
+    resultLabel: document.getElementById("result-label"),
+    outBest: document.getElementById("out-best"),
+    outPer: document.getElementById("out-per"),
+    outSub: document.getElementById("out-sub"),
+    outModel: document.getElementById("out-model"),
+    outPerReq: document.getElementById("out-per-req"),
+    outPerDay: document.getElementById("out-per-day"),
+    outWorst: document.getElementById("out-worst"),
+    barIn: document.getElementById("bar-in"),
+    barOut: document.getElementById("bar-out"),
+    legendIn: document.getElementById("legend-in"),
+    legendOut: document.getElementById("legend-out"),
+    outNote: document.getElementById("out-note"),
+    tableBody: document.getElementById("model-body"),
+    copyBtn: document.getElementById("copy-btn"),
+    copyStatus: document.getElementById("copy-status")
+  };
+
+  function num(node, fallback) {
+    var v = parseFloat(String(node.value).replace(/,/g, ""));
+    if (!isFinite(v) || v < 0) return fallback;
+    return v;
+  }
+
+  /* characters and words to tokens: ~4 chars/token, ~1.33 tokens/word */
+  function toTokens(value, unit) {
+    if (unit === "chars") return Math.round(value / 4);
+    if (unit === "words") return Math.round(value * 1.33);
+    return Math.round(value);
+  }
+
+  function money(v) {
+    if (!isFinite(v)) v = 0;
+    if (v === 0) return "$0.00";
+    if (v < 0.01) return "$" + v.toFixed(4);
+    if (v < 1) return "$" + v.toFixed(3);
+    if (v < 1000) return "$" + v.toFixed(2);
+    return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function intFmt(v) {
+    return Math.round(v).toLocaleString("en-US");
+  }
+
+  var lastSummary = "";
+
+  function costPerRequest(m, inTok, outTok, cacheShare, batchOn) {
+    var cached = inTok * (cacheShare / 100);
+    var fresh = inTok - cached;
+    var inCost = (fresh * m.in + cached * m.cache) / 1e6;
+    var outCost = (outTok * m.out) / 1e6;
+    var total = inCost + outCost;
+    if (batchOn) { inCost *= 0.5; outCost *= 0.5; total *= 0.5; }
+    return { total: total, inCost: inCost, outCost: outCost };
+  }
+
+  function compute() {
+    var inTok = toTokens(num(el.inSize, 0), el.inUnit.value);
+    var outTok = toTokens(num(el.outSize, 0), el.outUnit.value);
+    var perDay = Math.max(0, num(el.perDay, 0));
+    var days = Math.min(31, Math.max(1, num(el.days, 30)));
+    var cacheShare = Math.min(100, Math.max(0, num(el.cacheShare, 0)));
+    var batchOn = el.batch.checked;
+
+    var perMonth = perDay * days;
+    var rows = [];
+
+    for (var i = 0; i < MODELS.length; i++) {
+      var m = MODELS[i];
+      var c = costPerRequest(m, inTok, outTok, cacheShare, batchOn);
+      rows.push({
+        prov: m.prov, name: m.name, inRate: m.in, outRate: m.out,
+        perReq: c.total, inCost: c.inCost, outCost: c.outCost,
+        perDayCost: c.total * perDay,
+        perMonthCost: c.total * perMonth
+      });
+    }
+
+    var sorted = rows.slice().sort(function (a, b) { return a.perMonthCost - b.perMonthCost; });
+    var best = sorted[0];
+    var worst = sorted[sorted.length - 1];
+
+    el.outBest.textContent = money(best.perMonthCost);
+    el.outPer.textContent = "/ month";
+    el.outModel.textContent = best.name;
+    el.outPerReq.textContent = money(best.perReq);
+    el.outPerDay.textContent = money(best.perDayCost);
+    el.outWorst.textContent = worst.name;
+    el.outSub.textContent = perMonth > 0
+      ? intFmt(perMonth) + " requests a month at " + intFmt(inTok) + " in / " + intFmt(outTok) + " out tokens" +
+        (batchOn ? ", batch pricing" : "") + (cacheShare > 0 ? ", " + cacheShare + "% cached" : "")
+      : "Enter a request volume to see monthly cost.";
+
+    var span = best.inCost + best.outCost;
+    var inPct = span > 0 ? (best.inCost / span) * 100 : 0;
+    el.barIn.style.width = inPct + "%";
+    el.barOut.style.width = (100 - inPct) + "%";
+    el.legendIn.textContent = "Input " + money(best.inCost) + " / request";
+    el.legendOut.textContent = "Output " + money(best.outCost) + " / request";
+
+    var ratio = best.perMonthCost > 0 ? worst.perMonthCost / best.perMonthCost : 0;
+    el.outNote.textContent = ratio >= 1.5
+      ? "The most expensive model here costs " + (ratio < 10 ? ratio.toFixed(1) + "×" : intFmt(ratio) + "×") + " the cheapest for the same requests. Pay for quality where it shows, not by default."
+      : "Token counts are rounded per request. Real bills also carry retries, tool calls and thinking tokens.";
+
+    var html = "";
+    for (var j = 0; j < sorted.length; j++) {
+      var r = sorted[j];
+      var isBest = j === 0;
+      html += "<tr" + (isBest ? ' class="cheapest"' : "") + "><td><span class=\"model-name\"><span>" + r.name +
+        (isBest ? '<span class="tag">Cheapest</span>' : "") + "</span><span class=\"prov\">" + r.prov + "</span></span></td>" +
+        "<td>$" + r.inRate.toFixed(2) + "</td>" +
+        "<td>$" + r.outRate.toFixed(2) + "</td>" +
+        "<td>" + money(r.perReq) + "</td>" +
+        "<td>" + money(r.perReq * 1000) + "</td>" +
+        "<td><strong>" + money(r.perMonthCost) + "</strong></td></tr>";
+    }
+    el.tableBody.innerHTML = html;
+
+    lastSummary =
+      "AI API cost estimate\n" +
+      "Workload: " + intFmt(inTok) + " input + " + intFmt(outTok) + " output tokens per request\n" +
+      intFmt(perDay) + " requests/day × " + days + " days = " + intFmt(perMonth) + " requests/month\n" +
+      (batchOn ? "Batch pricing: on (50%)\n" : "") +
+      (cacheShare > 0 ? "Cached prompt share: " + cacheShare + "%\n" : "") +
+      "Cheapest: " + best.name + " — " + money(best.perReq) + "/request, " + money(best.perMonthCost) + "/month\n" +
+      sorted.slice(1, 4).map(function (r) { return r.name + ": " + money(r.perMonthCost) + "/month"; }).join("\n") + "\n" +
+      "Most expensive: " + worst.name + " — " + money(worst.perMonthCost) + "/month";
+  }
+
+  el.form.addEventListener("input", compute);
+  el.form.addEventListener("change", compute);
+  el.form.addEventListener("submit", function (e) { e.preventDefault(); });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    window.setTimeout(compute, 0);
+  });
+
+  function copyText(text, statusEl, okMsg) {
+    function done() {
+      statusEl.textContent = okMsg || "Copied to clipboard.";
+      window.setTimeout(function () { statusEl.textContent = ""; }, 2600);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (err) { statusEl.textContent = "Press Ctrl/Cmd + C to copy."; }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  }
+
+  el.copyBtn.addEventListener("click", function () {
+    copyText(lastSummary, el.copyStatus, "Copied to clipboard.");
+  });
+
+  document.getElementById("year").textContent = String(new Date().getFullYear());
+
+  compute();
+})();
+</script>
+</body>
+</html>
