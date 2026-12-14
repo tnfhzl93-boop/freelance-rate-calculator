@@ -459,6 +459,7 @@ monthly cost = cost per request × requests per day × days per month
   function money(v) {
     if (!isFinite(v)) v = 0;
     if (v === 0) return "$0.00";
+    if (v < 0.001) return "$" + v.toFixed(5);
     if (v < 0.01) return "$" + v.toFixed(4);
     if (v < 1) return "$" + v.toFixed(3);
     if (v < 1000) return "$" + v.toFixed(2);
