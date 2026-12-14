@@ -236,6 +236,7 @@
 
         <div class="actions">
           <button type="button" class="btn primary" id="copy-btn">Copy the numbers</button>
+          <button type="button" class="btn" id="copy-link-btn">Copy link to this calculation</button>
           <button type="reset" class="btn" id="reset-btn">Reset</button>
         </div>
         <p class="sr-status" id="copy-status" role="status" aria-live="polite"></p>
@@ -433,6 +434,16 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
           <h3>AI API cost calculator</h3>
           <p>What GPT, Claude and Gemini charge per request, per day and per month at your volume.</p>
         </a>
+        <a class="guide" href="../../articles/paypal-vs-stripe-vs-gumroad-fees-2026/">
+          <span class="k">Fees</span>
+          <h3>PayPal vs Stripe vs Gumroad vs Etsy</h3>
+          <p>The same invoice on four rails at $10 to $5,000, with the exact break-even between them.</p>
+        </a>
+        <a class="guide" href="../../articles/etsy-offsite-ads-fee-guide/">
+          <span class="k">Etsy</span>
+          <h3>Etsy fees and the Offsite Ads $100 cap</h3>
+          <p>Where the ad percentage stops growing, and what a $667 order really costs.</p>
+        </a>
         <a class="guide" href="../../articles/upwork-fiverr-fees-hourly-rate/">
           <span class="k">Marketplaces</span>
           <h3>Upwork and Fiverr fees and your rate</h3>
@@ -488,6 +499,7 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
         "Payout badges: the same invoice on every platform at a glance",
         "Effective fee rate and markup to cover it",
         "Copy-ready invoice note and line item for the client",
+        "Shareable link that reopens the exact platform, amount and options",
         "Copy-ready fee summary"
       ]
     },
@@ -613,7 +625,8 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
     invText: document.getElementById("invoice-text"),
     invCopy: document.getElementById("copy-invoice-btn"),
     invLineCopy: document.getElementById("copy-line-btn"),
-    invStatus: document.getElementById("invoice-status")
+    invStatus: document.getElementById("invoice-status"),
+    copyLinkBtn: document.getElementById("copy-link-btn")
   };
 
   function num(node, fallback) {
@@ -986,6 +999,7 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
     renderCompare(amount);
     renderBadges();
     updateInvoice();
+    syncUrl();
   }
 
   function setPlatform(key) {
@@ -1019,6 +1033,115 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
     el.uwFeeField.style.display = direct ? "none" : "";
   }
 
+  /* ── shareable link: the calculation currently on screen ── */
+
+  function v(node) {
+    var n = parseFloat(String(node.value).replace(/,/g, ""));
+    if (!isFinite(n) || n < 0) return "0";
+    return String(Math.round(n * 100) / 100);
+  }
+
+  function shareParams() {
+    var p = new URLSearchParams();
+    p.set("plat", state.plat);
+    p.set("mode", state.mode);
+    p.set("amt", v(el.amount));
+    if (state.plat === "paypal") {
+      p.set("pp", el.ppType.value);
+      if (el.ppIntl.checked) p.set("ppi", "1");
+    }
+    if (state.plat === "stripe") {
+      if (el.stIntl.checked) p.set("si", "1");
+      if (el.stConv.checked) p.set("sc", "1");
+    }
+    if (state.plat === "etsy") {
+      p.set("eads", el.etAds.value);
+      if (!el.etList.checked) p.set("elist", "0");
+    }
+    if (state.plat === "upwork") {
+      p.set("uw", el.uwType.value);
+      if (el.uwType.value === "standard") p.set("uwf", v(el.uwFee));
+    }
+    if (state.plat === "gumroad") {
+      if (el.grDisc.checked) p.set("gd", "1");
+      if (el.grVol.checked) p.set("gv", "1");
+    }
+    if (state.plat === "custom") {
+      p.set("cp", v(el.cuPct));
+      p.set("cf", v(el.cuFix));
+    }
+    if (num(el.xPct, 0) > 0) p.set("xp", v(el.xPct));
+    if (num(el.xFix, 0) > 0) p.set("xf", v(el.xFix));
+    return p.toString();
+  }
+
+  function shareUrl() {
+    return window.location.origin + window.location.pathname + "?" + shareParams();
+  }
+
+  var urlReady = false, urlTimer = null;
+  function syncUrl() {
+    if (!urlReady) return;
+    window.clearTimeout(urlTimer);
+    urlTimer = window.setTimeout(function () {
+      try { window.history.replaceState(null, "", window.location.pathname + "?" + shareParams()); }
+      catch (e) { /* history unavailable: the copy button still works */ }
+    }, 400);
+  }
+
+  function applyParams() {
+    var q;
+    try { q = new URLSearchParams(window.location.search); } catch (e) { return false; }
+    var got = false;
+
+    function setNum(node, key, lo, hi) {
+      var raw = q.get(key);
+      if (raw === null || raw === "") return;
+      var n = parseFloat(String(raw).replace(/,/g, ""));
+      if (!isFinite(n)) return;
+      if (lo !== undefined) n = Math.min(hi, Math.max(lo, n));
+      node.value = String(n);
+      got = true;
+    }
+    function setFlag(node, key) {
+      var flag = q.get(key);
+      if (flag === "1") { node.checked = true; got = true; }
+      else if (flag === "0") { node.checked = false; got = true; }
+    }
+
+    setNum(el.amount, "amt", 0);
+    var pp = q.get("pp");
+    if (pp && el.ppType.querySelector('option[value="' + pp + '"]')) { el.ppType.value = pp; got = true; }
+    setFlag(el.ppIntl, "ppi");
+    setFlag(el.stIntl, "si");
+    setFlag(el.stConv, "sc");
+    var eads = q.get("eads");
+    if (eads !== null && el.etAds.querySelector('option[value="' + eads + '"]')) { el.etAds.value = eads; got = true; }
+    setFlag(el.etList, "elist");
+    var uw = q.get("uw");
+    if (uw && el.uwType.querySelector('option[value="' + uw + '"]')) { el.uwType.value = uw; got = true; }
+    setNum(el.uwFee, "uwf", 0, 15);
+    setFlag(el.grDisc, "gd");
+    setFlag(el.grVol, "gv");
+    setNum(el.cuPct, "cp", 0, 90);
+    setNum(el.cuFix, "cf", 0);
+    setNum(el.xPct, "xp", 0, 90);
+    setNum(el.xFix, "xf", 0);
+
+    var plat = q.get("plat");
+    var nextPlat = (plat && PLAT_INFO[plat]) ? plat : state.plat;
+    var modeParam = q.get("mode");
+    var nextMode = modeParam === "reverse" ? "reverse" : "forward";
+    if (plat && PLAT_INFO[plat]) got = true;
+    if (modeParam === "reverse" || modeParam === "forward") got = true;
+    if (!got) return false;
+
+    syncUpwork();
+    setPlatform(nextPlat);
+    setMode(nextMode);
+    return true;
+  }
+
   el.chips.addEventListener("click", function (e) {
     var btn = e.target.closest ? e.target.closest(".chip") : null;
     if (!btn) return;
@@ -1044,7 +1167,13 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
   el.invWork.addEventListener("input", updateInvoice);
 
   document.getElementById("reset-btn").addEventListener("click", function () {
-    window.setTimeout(function () { setPlatform("paypal"); setMode("forward"); }, 0);
+    window.setTimeout(function () {
+      urlReady = false;
+      setPlatform("paypal");
+      setMode("forward");
+      try { window.history.replaceState(null, "", window.location.pathname); } catch (e) { /* ignore */ }
+      urlReady = true;
+    }, 0);
   });
 
   function copyText(text, statusEl, okMsg) {
@@ -1072,6 +1201,10 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
     copyText(lastSummary, el.copyStatus, "Copied to clipboard.");
   });
 
+  el.copyLinkBtn.addEventListener("click", function () {
+    copyText(shareUrl(), el.copyStatus, "Link copied — it reopens this exact calculation.");
+  });
+
   el.invCopy.addEventListener("click", function () {
     copyText(lastInvoice, el.invStatus, "Invoice note copied — paste it into your email or invoice.");
   });
@@ -1084,6 +1217,14 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
 
   syncUpwork();
   compute();
+
+  /* deep link: /tools/fee-calculator/?plat=etsy&mode=forward&amt=100&eads=15 */
+  var hadParams = applyParams();
+  urlReady = true;
+  if (hadParams) {
+    var calc = document.getElementById("calculator");
+    if (calc && calc.scrollIntoView) calc.scrollIntoView({ block: "start" });
+  }
 })();
 </script>
 </body>

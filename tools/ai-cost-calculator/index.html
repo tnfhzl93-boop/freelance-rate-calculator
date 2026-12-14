@@ -166,6 +166,7 @@
         <div class="actions">
           <button type="button" class="btn primary" id="copy-btn">Copy the summary</button>
           <button type="button" class="btn" id="copy-table-btn">Copy as a table</button>
+          <button type="button" class="btn" id="copy-link-btn">Copy link to this calculation</button>
           <button type="reset" class="btn" id="reset-btn">Reset</button>
         </div>
         <p class="sr-status" id="copy-status" role="status" aria-live="polite"></p>
@@ -357,6 +358,16 @@ monthly cost = cost per request × requests per day × days per month
           <h3>Freelance &amp; payment fee calculator</h3>
           <p>What PayPal, Stripe, Etsy, Upwork, Fiverr and Gumroad keep — and what to charge so they do not keep your income.</p>
         </a>
+        <a class="guide" href="../../articles/openai-vs-anthropic-vs-gemini-api-pricing/">
+          <span class="k">AI costs</span>
+          <h3>OpenAI vs Anthropic vs Gemini API pricing</h3>
+          <p>Thirteen models on one workload: the cheapest month is $22.50, the dearest $1,800.</p>
+        </a>
+        <a class="guide" href="../../articles/gemini-flash-2027-price-increase-guide/">
+          <span class="k">AI costs</span>
+          <h3>Gemini 3.8 Flash doubles on 1 January 2027</h3>
+          <p>The full before-and-after rate card, who gets repriced, and what to move to.</p>
+        </a>
         <a class="guide" href="../../articles/how-many-billable-hours/">
           <span class="k">Capacity</span>
           <h3>How many billable hours are realistic</h3>
@@ -412,6 +423,7 @@ monthly cost = cost per request × requests per day × days per month
         "Reverse budget mode: how many calls a day a monthly budget buys",
         "Comparison copied as Markdown for a planning doc",
         "Gemini 3.8 Flash priced at the 1 January 2027 rate with one toggle",
+        "Shareable link that reopens the exact workload",
         "Copy-ready cost summary"
       ]
     },
@@ -532,6 +544,7 @@ monthly cost = cost per request × requests per day × days per month
     tableBody: document.getElementById("model-body"),
     copyBtn: document.getElementById("copy-btn"),
     copyTableBtn: document.getElementById("copy-table-btn"),
+    copyLinkBtn: document.getElementById("copy-link-btn"),
     copyStatus: document.getElementById("copy-status"),
     janToggle: document.getElementById("jan-toggle"),
     janTitle: document.getElementById("jan-title"),
@@ -688,6 +701,7 @@ monthly cost = cost per request × requests per day × days per month
 
     renderTable(sorted);
     buildCopy(inTok, outTok, perDay, days, budget, cacheShare, batchOn, sorted, budgetMode);
+    syncUrl();
   }
 
   /* Gemini 3.8 Flash is the cheapest row today but not after 1 January — say so before someone budgets on it */
@@ -813,6 +827,87 @@ monthly cost = cost per request × requests per day × days per month
     compute();
   }
 
+  /* ── shareable link: the workload currently on screen ── */
+
+  function v(node) {
+    var n = parseFloat(String(node.value).replace(/,/g, ""));
+    if (!isFinite(n) || n < 0) return "0";
+    return String(Math.round(n * 100) / 100);
+  }
+
+  function shareParams() {
+    var p = new URLSearchParams();
+    p.set("mode", state.mode);
+    p.set("in", v(els.inSize));
+    p.set("iu", els.inUnit.value);
+    p.set("out", v(els.outSize));
+    p.set("ou", els.outUnit.value);
+    if (state.mode === "budget") p.set("budget", v(els.budget));
+    else p.set("pd", v(els.perDay));
+    p.set("days", v(els.days));
+    if (num(els.cacheShare, 0) > 0) p.set("cache", v(els.cacheShare));
+    if (els.batch.checked) p.set("batch", "1");
+    if (state.jan) p.set("jan", "1");
+    return p.toString();
+  }
+
+  function shareUrl() {
+    return window.location.origin + window.location.pathname + "?" + shareParams();
+  }
+
+  var urlReady = false, urlTimer = null;
+  function syncUrl() {
+    if (!urlReady) return;
+    window.clearTimeout(urlTimer);
+    urlTimer = window.setTimeout(function () {
+      try { window.history.replaceState(null, "", window.location.pathname + "?" + shareParams()); }
+      catch (e) { /* history unavailable: the copy button still works */ }
+    }, 400);
+  }
+
+  function applyParams() {
+    var q;
+    try { q = new URLSearchParams(window.location.search); } catch (e) { return false; }
+    var got = false;
+
+    function setNum(node, key, lo, hi) {
+      var raw = q.get(key);
+      if (raw === null || raw === "") return;
+      var n = parseFloat(String(raw).replace(/,/g, ""));
+      if (!isFinite(n)) return;
+      if (lo !== undefined) n = Math.min(hi, Math.max(lo, n));
+      node.value = String(n);
+      got = true;
+    }
+    function setUnit(node, key) {
+      var u = q.get(key);
+      if (u === "tokens" || u === "chars" || u === "words") { node.value = u; got = true; }
+    }
+
+    setNum(els.inSize, "in", 0);
+    setUnit(els.inUnit, "iu");
+    setNum(els.outSize, "out", 0);
+    setUnit(els.outUnit, "ou");
+    setNum(els.perDay, "pd", 0);
+    setNum(els.budget, "budget", 0);
+    setNum(els.days, "days", 1, 31);
+    setNum(els.cacheShare, "cache", 0, 100);
+    var batchFlag = q.get("batch");
+    if (batchFlag === "1") { els.batch.checked = true; got = true; }
+    else if (batchFlag === "0") { els.batch.checked = false; got = true; }
+    var janFlag = q.get("jan");
+    if (janFlag === "1") { state.jan = true; els.janToggle.checked = true; got = true; }
+    else if (janFlag === "0") { state.jan = false; els.janToggle.checked = false; got = true; }
+
+    var modeParam = q.get("mode");
+    if (modeParam === "cost" || modeParam === "budget") got = true;
+    if (!got) return false;
+
+    syncBudgetChips();
+    setMode(modeParam === "budget" ? "budget" : "cost");
+    return true;
+  }
+
   function syncBudgetChips() {
     var v = String(num(els.budget, 0));
     var chips = els.budgetChips.querySelectorAll(".chip");
@@ -845,10 +940,13 @@ monthly cost = cost per request × requests per day × days per month
 
   document.getElementById("reset-btn").addEventListener("click", function () {
     window.setTimeout(function () {
+      urlReady = false;
       els.janToggle.checked = false;
       state.jan = false;
       setMode("cost");
       syncBudgetChips();
+      try { window.history.replaceState(null, "", window.location.pathname); } catch (e) { /* ignore */ }
+      urlReady = true;
     }, 0);
   });
 
@@ -881,6 +979,10 @@ monthly cost = cost per request × requests per day × days per month
     copyText(lastTable, els.copyStatus, "Table copied as Markdown — paste it into Notion, Docs or a slide.");
   });
 
+  els.copyLinkBtn.addEventListener("click", function () {
+    copyText(shareUrl(), els.copyStatus, "Link copied — it reopens this exact workload.");
+  });
+
   document.getElementById("year").textContent = String(new Date().getFullYear());
 
   /* the January countdown in the notice */
@@ -897,6 +999,14 @@ monthly cost = cost per request × requests per day × days per month
 
   syncBudgetChips();
   compute();
+
+  /* deep link: /tools/ai-cost-calculator/?mode=cost&in=1500&out=400&pd=500&days=30&jan=1 */
+  var hadParams = applyParams();
+  urlReady = true;
+  if (hadParams) {
+    var calc = document.getElementById("calculator");
+    if (calc && calc.scrollIntoView) calc.scrollIntoView({ block: "start" });
+  }
 })();
 </script>
 </body>

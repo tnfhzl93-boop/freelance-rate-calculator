@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Temporary layout check</title>
+<style>
+  body{font:14px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;padding:12px;background:#fff;color:#111}
+  pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,monospace;background:#f6f7f5;border:1px solid #ddd;padding:10px;border-radius:8px}
+  .row{display:flex;gap:12px;margin-top:12px;align-items:flex-start;overflow:auto}
+  iframe{border:1px solid #ccc;width:390px;height:820px;flex:0 0 auto}
+</style>
+</head>
+<body>
+<h1>Temporary layout check (not indexed)</h1>
+<pre id="out">running…</pre>
+<div class="row">
+  <iframe id="p1" src="/freelance-rate-calculator/?mode=find&amp;cur=EUR&amp;goal=80000&amp;exp=15000&amp;h=20&amp;w=44&amp;tax=30&amp;pto=15&amp;health=5000&amp;ret=4000&amp;pfee=10"></iframe>
+  <iframe id="p2" src="/freelance-rate-calculator/?mode=check&amp;rate=75&amp;h=30&amp;w=48&amp;exp=9000&amp;tax=27"></iframe>
+  <iframe id="p3" src="/freelance-rate-calculator/?role=uiux"></iframe>
+  <iframe id="p4" src="/freelance-rate-calculator/tools/fee-calculator/?plat=etsy&amp;mode=forward&amp;amt=100&amp;eads=15"></iframe>
+  <iframe id="p5" src="/freelance-rate-calculator/tools/fee-calculator/?plat=fiverr&amp;mode=reverse&amp;amt=750"></iframe>
+  <iframe id="p6" src="/freelance-rate-calculator/tools/ai-cost-calculator/?mode=cost&amp;in=1500&amp;out=400&amp;pd=500&amp;days=30&amp;jan=1"></iframe>
+  <iframe id="p7" src="/freelance-rate-calculator/tools/ai-cost-calculator/?mode=budget&amp;in=2000&amp;out=500&amp;budget=250&amp;days=30&amp;cache=50&amp;batch=1"></iframe>
+  <iframe id="p8" src="/freelance-rate-calculator/articles/paypal-vs-stripe-vs-gumroad-fees-2026/"></iframe>
+  <iframe id="p9" src="/freelance-rate-calculator/articles/etsy-offsite-ads-fee-guide/"></iframe>
+  <iframe id="p10" src="/freelance-rate-calculator/articles/openai-vs-anthropic-vs-gemini-api-pricing/"></iframe>
+  <iframe id="p11" src="/freelance-rate-calculator/articles/gemini-flash-2027-price-increase-guide/"></iframe>
+  <iframe id="p12" src="/freelance-rate-calculator/articles/"></iframe>
+  <iframe id="p13" src="/freelance-rate-calculator/about/"></iframe>
+</div>
+<script>
+function txt(d, sel) {
+  var el = d.querySelector(sel);
+  return el ? el.textContent.trim().replace(/\s+/g, " ") : "(missing)";
+}
+function pressed(d, sel) {
+  var el = d.querySelector(sel + ' [aria-pressed="true"]');
+  return el ? el.textContent.trim() : "(none)";
+}
+function selected(d, sel) {
+  var el = d.querySelector(sel);
+  return el ? el.value : "(missing)";
+}
+function report() {
+  var lines = [], failures = 0;
+  var ids = ["p1","p2","p3","p4","p5","p6","p7","p8","p9","p10","p11","p12","p13"];
+  ids.forEach(function (id) {
+    var f = document.getElementById(id);
+    var d, de;
+    try { d = f.contentDocument; de = d.documentElement; } catch (e) { lines.push(id + ": inaccessible"); return; }
+    if (!d || !de) { lines.push(id + ": no document"); return; }
+    var wide = [];
+    var all = d.querySelectorAll("body *");
+    for (var i = 0; i < all.length; i++) {
+      var r = all[i].getBoundingClientRect();
+      if (r.width > 0 && (r.right > de.clientWidth + 1.5 || r.left < -1.5)) {
+        var cs = d.defaultView.getComputedStyle(all[i]);
+        if (cs.overflowX === "auto" || cs.overflowX === "scroll") continue;
+        wide.push(all[i].tagName.toLowerCase() + "." + String(all[i].className).split(" ")[0] + " r=" + Math.round(r.right) + " w=" + Math.round(r.width));
+      }
+    }
+    var over = de.scrollWidth - de.clientWidth;
+    if (over > 0) failures++;
+    lines.push(id + "  client=" + de.clientWidth + "  scroll=" + de.scrollWidth +
+      "  over=" + (over > 0 ? "OVERFLOW +" + over : "0") +
+      (wide.length ? "  wide: " + wide.slice(0, 5).join(" | ") : ""));
+  });
+
+  // rate calculator, find mode
+  var d1 = document.getElementById("p1").contentDocument;
+  lines.push("p1 → rate " + txt(d1, "#out-rate") + " | day " + txt(d1, "#out-day") +
+    " | revenue " + txt(d1, "#out-revenue") + " | hours " + txt(d1, "#out-total-hours") +
+    " | currency " + selected(d1, "#currency") + " | goal " + d1.querySelector("#goal").value +
+    " | fee row hidden=" + d1.querySelector("#row-fee").classList.contains("hidden") +
+    " | advanced open=" + d1.querySelector("#advanced").open);
+  // rate calculator, check mode
+  var d2 = document.getElementById("p2").contentDocument;
+  lines.push("p2 → mode check, tab selected=" + d2.querySelector("#tab-check").getAttribute("aria-selected") +
+    " | keep " + txt(d2, "#out-rate") + " | rate field " + d2.querySelector("#rate").value +
+    " | panel hidden=" + d2.querySelector("#panel-check").classList.contains("hidden"));
+  // role preset
+  var d3 = document.getElementById("p3").contentDocument;
+  lines.push("p3 → preset pressed=" + pressed(d3, "#preset-chips") + " | goal " + d3.querySelector("#goal").value +
+    " | rate " + txt(d3, "#out-rate"));
+  // fee calculator etsy forward
+  var d4 = document.getElementById("p4").contentDocument;
+  lines.push("p4 → chip=" + pressed(d4, "#plat-chips") + " | main " + txt(d4, "#out-main") +
+    " | fees " + txt(d4, "#out-fee") + " | eff " + txt(d4, "#out-eff") +
+    " | ads select " + selected(d4, "#et-ads") + " | amount " + d4.querySelector("#amount").value);
+  // fee calculator fiverr reverse
+  var d5 = document.getElementById("p5").contentDocument;
+  lines.push("p5 → chip=" + pressed(d5, "#plat-chips") + " | reverse tab=" + d5.querySelector("#tab-reverse").getAttribute("aria-selected") +
+    " | charge " + txt(d5, "#out-main") + " | label " + txt(d5, "#result-label") + " | amount " + d5.querySelector("#amount").value);
+  // ai calculator cost at january rates
+  var d6 = document.getElementById("p6").contentDocument;
+  lines.push("p6 → best " + txt(d6, "#out-best") + " " + txt(d6, "#out-per") + " | model " + txt(d6, "#out-model") +
+    " | per req " + txt(d6, "#out-per-req") + " | jan=" + d6.querySelector("#jan-toggle").checked +
+    " | in " + d6.querySelector("#in-size").value);
+  // ai calculator budget
+  var d7 = document.getElementById("p7").contentDocument;
+  lines.push("p7 → budget tab=" + d7.querySelector("#tab-budget").getAttribute("aria-selected") +
+    " | best " + txt(d7, "#out-best") + " " + txt(d7, "#out-per") + " | per req " + txt(d7, "#out-per-req") +
+    " | budget " + d7.querySelector("#budget").value + " | cache " + d7.querySelector("#cache-share").value +
+    " | batch=" + d7.querySelector("#batch").checked);
+  // article checks
+  [["p8","paypal"],["p9","etsy"],["p10","ai"],["p11","gemini"],["p12","hub"],["p13","about"]].forEach(function (pair) {
+    var d = document.getElementById(pair[0]).contentDocument;
+    var jump = d.querySelector(".jumpbox a");
+    lines.push(pair[0] + " (" + pair[1] + ") → h1: " + txt(d, "h1").slice(0, 48) +
+      " | jump link: " + (jump ? jump.getAttribute("href") : "MISSING") +
+      " | tables " + d.querySelectorAll("table").length + " | faq " + d.querySelectorAll("details.faq").length);
+  });
+
+  document.getElementById("out").textContent = lines.join("\n");
+  document.title = (failures === 0 ? "ALL OK" : failures + " OVERFLOW") + " — layout check";
+  return lines;
+}
+window.addEventListener("load", function () { setTimeout(report, 2500); });
+</script>
+</body>
+</html>

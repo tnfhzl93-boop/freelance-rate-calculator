@@ -17,8 +17,25 @@ email that quotes it.
 | Client quote | client name, estimated project hours | copy-ready quote email with hourly, day rate and project range |
 
 Features: six role presets (UI/UX, web dev, copywriting, video, marketing, photography), five
-currencies (USD, EUR, GBP, CAD, AUD), deep links (`/?role=uiux`), WebApplication + FAQPage
+currencies (USD, EUR, GBP, CAD, AUD), shareable calculation links, WebApplication + FAQPage
 structured data, responsive layout down to 320px, zero network requests after load.
+
+## Shareable calculation links
+
+All three calculators mirror their input into the query string and offer a "Copy link to this
+calculation" button, so a result can be posted to Reddit, Discord, Slack or X and reopen exactly.
+
+| Page | Example |
+|---|---|
+| Rate calculator | `/?mode=find&cur=USD&goal=72000&exp=14000&h=24&w=48&tax=28&pto=10&health=4800&ret=6000` |
+| Rate calculator (check) | `/?mode=check&rate=65&h=25&w=46&exp=12000&tax=25` |
+| Fee calculator | `/tools/fee-calculator/?plat=etsy&mode=forward&amt=100&eads=15` |
+| AI cost calculator | `/tools/ai-cost-calculator/?mode=cost&in=1500&out=400&pd=500&days=30&jan=1` |
+
+Keys — rate: `mode` (find/check), `cur`, `goal`, `exp`, `h`, `w`, `tax`, `rate`, `pto`, `health`,
+`ret`, `pfee`, plus the older `role` preset link. Fee: `plat`, `mode` (forward/reverse), `amt`,
+`pp`, `ppi`, `si`, `sc`, `eads`, `elist`, `uw`, `uwf`, `gd`, `gv`, `cp`, `cf`, `xp`, `xf`.
+AI: `mode` (cost/budget), `in`, `iu`, `out`, `ou`, `pd`, `budget`, `days`, `cache`, `batch`, `jan`.
 
 ## Structure
 
@@ -35,9 +52,9 @@ tools/fee-calculator/index.html   platform fee maths both ways, payout badges, i
 about/index.html               who runs it, what it does not do, contact
 privacy/index.html             privacy and cookie policy (AdSense-ready)
 articles/index.html            guide hub
-articles/<slug>/index.html     8 long-form guides, Article + BreadcrumbList JSON-LD
+articles/<slug>/index.html     12 long-form guides, Article + BreadcrumbList JSON-LD
 robots.txt                     allows everything, points at the sitemap
-sitemap.xml                    12 URLs
+sitemap.xml                    16 URLs
 ```
 
 ## Editing

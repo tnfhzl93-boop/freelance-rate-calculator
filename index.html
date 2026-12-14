@@ -414,6 +414,7 @@
 
         <div class="actions">
           <button type="button" class="btn primary" id="copy-btn">Copy my numbers</button>
+          <button type="button" class="btn" id="link-btn">Copy link to this calculation</button>
           <button type="reset" class="btn" id="reset-btn">Reset</button>
         </div>
         <p class="sr-status" id="copy-status" role="status" aria-live="polite"></p>
@@ -624,6 +625,16 @@ hourly rate      = gross to invoice ÷ billable hours
           <h3>Upwork and Fiverr fees</h3>
           <p>Why a 20% fee needs a 25% markup, and how to price so the fee is not your income.</p>
         </a>
+        <a class="guide" href="articles/paypal-vs-stripe-vs-gumroad-fees-2026/">
+          <span class="k">Fees</span>
+          <h3>PayPal vs Stripe vs Gumroad vs Etsy</h3>
+          <p>The same invoice on four rails at $10 to $5,000, with the exact break-even between them.</p>
+        </a>
+        <a class="guide" href="articles/etsy-offsite-ads-fee-guide/">
+          <span class="k">Etsy</span>
+          <h3>Etsy fees and the Offsite Ads $100 cap</h3>
+          <p>Where the 15% ad fee stops growing, and what a $667 order really costs.</p>
+        </a>
         <a class="guide" href="articles/how-many-billable-hours/">
           <span class="k">Capacity</span>
           <h3>How many billable hours are realistic</h3>
@@ -633,6 +644,16 @@ hourly rate      = gross to invoice ÷ billable hours
           <span class="k">Retainers</span>
           <h3>Turning an hourly rate into a retainer</h3>
           <p>Monthly pricing that keeps the maths honest when the month is quiet.</p>
+        </a>
+        <a class="guide" href="articles/openai-vs-anthropic-vs-gemini-api-pricing/">
+          <span class="k">AI costs</span>
+          <h3>OpenAI vs Anthropic vs Gemini API pricing</h3>
+          <p>Thirteen models on one workload: $22.50 a month at the cheapest, $1,800 at the dearest.</p>
+        </a>
+        <a class="guide" href="articles/gemini-flash-2027-price-increase-guide/">
+          <span class="k">AI costs</span>
+          <h3>Gemini 3.8 Flash doubles on 1 January 2027</h3>
+          <p>The full before-and-after rate card, and what to move to before the date.</p>
         </a>
       </div>
     </section>
@@ -728,8 +749,17 @@ hourly rate      = gross to invoice ÷ billable hours
         "Upwork and Fiverr platform fee reverse calculation",
         "Copy-ready client quote email",
         "Check an existing rate against a take-home goal",
+        "Shareable link that reopens the exact calculation",
         "Five currencies"
       ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/#website",
+      "name": "Ratecraft",
+      "url": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/",
+      "description": "Free freelance rate, payment fee and AI API cost calculators, with guides on pricing, platform fees and token costs.",
+      "inLanguage": "en"
     },
     {
       "@type": "FAQPage",
@@ -833,6 +863,7 @@ hourly rate      = gross to invoice ÷ billable hours
     valD: document.getElementById("val-d"),
     rowFee: document.getElementById("row-fee"),
     copyBtn: document.getElementById("copy-btn"),
+    linkBtn: document.getElementById("link-btn"),
     copyStatus: document.getElementById("copy-status"),
     advanced: document.getElementById("advanced"),
     chips: document.getElementById("preset-chips"),
@@ -1021,6 +1052,7 @@ hourly rate      = gross to invoice ÷ billable hours
     }
 
     updateQuote();
+    syncUrl();
   }
 
   function updateQuote() {
@@ -1148,16 +1180,125 @@ hourly rate      = gross to invoice ÷ billable hours
   document.getElementById("reset-btn").addEventListener("click", function () {
     // let the native reset run first, then recompute
     window.setTimeout(function () {
+      urlReady = false;
       els.hoursRange.value = els.hours.value || "25";
       currency = els.currency.value;
       syncSymbols();
       clearPresets();
       compute();
+      try { window.history.replaceState(null, "", window.location.pathname); } catch (e) { /* ignore */ }
+      urlReady = true;
     }, 0);
   });
 
   els.clientName.addEventListener("input", updateQuote);
   els.projHours.addEventListener("input", updateQuote);
+
+  /* ── shareable link: the numbers currently on screen ── */
+
+  function v(node) {
+    var n = parseFloat(String(node.value).replace(/,/g, ""));
+    if (!isFinite(n) || n < 0) return "0";
+    return String(Math.round(n * 100) / 100);
+  }
+
+  function shareParams() {
+    var p = new URLSearchParams();
+    p.set("mode", mode);
+    p.set("cur", currency);
+    if (mode === "find") {
+      p.set("goal", v(els.goal));
+      p.set("exp", v(els.expenses));
+      p.set("h", v(els.hours));
+      p.set("w", v(els.weeks));
+      p.set("tax", v(els.tax));
+    } else {
+      p.set("rate", v(els.rate));
+      p.set("h", v(els.hours2));
+      p.set("w", v(els.weeks2));
+      p.set("exp", v(els.expenses2));
+      p.set("tax", v(els.tax2));
+    }
+    if (num(els.pto, 0) > 0) p.set("pto", v(els.pto));
+    if (num(els.health, 0) > 0) p.set("health", v(els.health));
+    if (num(els.retire, 0) > 0) p.set("ret", v(els.retire));
+    if (num(els.fee, 0) > 0) p.set("pfee", v(els.fee));
+    return p.toString();
+  }
+
+  function shareUrl() {
+    return window.location.origin + window.location.pathname + "?" + shareParams();
+  }
+
+  var urlReady = false, urlTimer = null;
+  function syncUrl() {
+    if (!urlReady) return;
+    window.clearTimeout(urlTimer);
+    urlTimer = window.setTimeout(function () {
+      try { window.history.replaceState(null, "", window.location.pathname + "?" + shareParams()); }
+      catch (e) { /* history unavailable: the copy button still works */ }
+    }, 400);
+  }
+
+  function applyParams() {
+    var q;
+    try { q = new URLSearchParams(window.location.search); } catch (e) { return false; }
+    var got = false;
+
+    function setNum(node, key, lo, hi) {
+      var raw = q.get(key);
+      if (raw === null || raw === "") return false;
+      var n = parseFloat(String(raw).replace(/,/g, ""));
+      if (!isFinite(n) || n < 0) return false;
+      if (lo !== undefined) n = Math.min(hi, Math.max(lo, n));
+      node.value = String(n);
+      got = true;
+      return true;
+    }
+
+    var role = q.get("role");
+    if (role && PRESETS[role]) { applyPreset(role); got = true; }
+
+    var cur = q.get("cur");
+    if (cur && symbols[cur]) {
+      currency = cur;
+      els.currency.value = cur;
+      syncSymbols();
+      got = true;
+    }
+
+    var modeParam = q.get("mode");
+    var nextMode = modeParam === "check" ? "check" : "find";
+    if (modeParam === "find" || modeParam === "check") got = true;
+
+    if (nextMode === "find") {
+      setNum(els.goal, "goal", 0);
+      setNum(els.expenses, "exp", 0);
+      setNum(els.hours, "h", 0, 80);
+      setNum(els.weeks, "w", 0, 52);
+      setNum(els.tax, "tax", 0, 60);
+      if (num(els.hours, 0) > 0) els.hoursRange.value = String(clamp(num(els.hours, 25), 5, 50));
+    } else {
+      setNum(els.rate, "rate", 0);
+      setNum(els.hours2, "h", 0, 80);
+      setNum(els.weeks2, "w", 0, 52);
+      setNum(els.expenses2, "exp", 0);
+      setNum(els.tax2, "tax", 0, 60);
+    }
+
+    setNum(els.pto, "pto", 0, 60);
+    setNum(els.health, "health", 0);
+    setNum(els.retire, "ret", 0);
+    setNum(els.fee, "pfee", 0, 50);
+
+    if (!got) return false;
+
+    if (num(els.pto, 0) > 0 || num(els.health, 0) > 0 || num(els.retire, 0) > 0 || num(els.fee, 0) > 0) {
+      els.advanced.open = true;
+    }
+    setMode(nextMode);
+    return true;
+  }
 
   function copyText(text, statusEl, okMsg) {
     function done() {
@@ -1188,6 +1329,10 @@ hourly rate      = gross to invoice ÷ billable hours
     copyText(lastSummary, els.copyStatus, "Copied to clipboard.");
   });
 
+  els.linkBtn.addEventListener("click", function () {
+    copyText(shareUrl(), els.copyStatus, "Link copied — it reopens these exact numbers.");
+  });
+
   els.copyQuoteBtn.addEventListener("click", function () {
     copyText(els.quoteText.textContent, els.quoteStatus, "Quote copied — paste it into your email.");
   });
@@ -1201,15 +1346,14 @@ hourly rate      = gross to invoice ÷ billable hours
   syncSymbols();
   compute();
 
-  // deep links from guides, e.g. /?role=uiux
-  try {
-    var roleParam = new URLSearchParams(window.location.search).get("role");
-    if (roleParam && PRESETS[roleParam]) {
-      applyPreset(roleParam);
-      var calc = document.getElementById("calculator");
-      if (calc && calc.scrollIntoView) calc.scrollIntoView();
-    }
-  } catch (err) { /* no URLSearchParams: ignore */ }
+  /* deep links, e.g. /?role=uiux or
+     /?mode=find&cur=USD&goal=72000&exp=14000&h=24&w=48&tax=28&pto=10 */
+  var hadParams = applyParams();
+  urlReady = true;
+  if (hadParams) {
+    var calc = document.getElementById("calculator");
+    if (calc && calc.scrollIntoView) calc.scrollIntoView({ block: "start" });
+  }
 })();
 </script>
 </body>
