@@ -730,9 +730,12 @@ monthly cost = cost per request × requests per day × days per month
       : "Each row is the multiplier in the price list applied to your request size and volume. Sorted by monthly cost, because that is the number that has to fit a budget.";
 
     var html = "";
+    var topVal = state.mode === "budget" ? sorted[0].perDayCalls : sorted[0].perMonthCost;
     for (var j = 0; j < sorted.length; j++) {
       var r = sorted[j];
-      var isBest = j === 0;
+      var val = state.mode === "budget" ? r.perDayCalls : r.perMonthCost;
+      /* a tie is a tie: Haiku 5.5 and Luna can land on the same per-request price */
+      var isBest = Math.abs(val - topVal) <= Math.max(1e-9, Math.abs(topVal) * 1e-9);
       var chg = "";
       if (r.jan) {
         chg = state.jan
