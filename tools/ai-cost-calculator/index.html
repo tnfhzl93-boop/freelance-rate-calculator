@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI API Cost Calculator — GPT, Claude &amp; Gemini Token Pricing | Ratecraft</title>
-<meta name="description" content="Estimate what an AI feature costs: enter prompt and reply size plus requests per day, and compare GPT, Claude and Gemini API prices per request, per day and per month — with prompt caching and batch discounts. No sign-up, nothing stored.">
+<meta name="description" content="Estimate what an AI feature costs: enter prompt and reply size plus requests per day, and compare GPT, Claude and Gemini API prices per request, per day and per month — or turn a monthly budget into how many calls a day it buys. Prompt caching, batch discounts, the 1 January 2027 Gemini change, and a comparison you can copy into a planning doc.">
 <link rel="canonical" href="https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/ai-cost-calculator/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#0f766e">
@@ -13,13 +13,15 @@
 <meta property="og:url" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/ai-cost-calculator/">
 <meta property="og:title" content="AI API Token &amp; Cost Calculator">
 <meta property="og:description" content="What your prompts cost at volume — GPT, Claude and Gemini side by side, per request, per day and per month.">
-<meta property="og:image" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-image.png">
+<meta property="og:image" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-ai.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ratecraft AI API cost calculator: 1,500 in and 400 out tokens costs $0.007 a request, $105 a month on GPT-6.2 Sol">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AI API Token &amp; Cost Calculator">
-<meta name="twitter:description" content="Prompt size × requests per day × model price, worked out for eleven current models.">
-<meta name="twitter:image" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-image.png">
+<meta name="twitter:description" content="Prompt size × requests per day × model price for thirteen models — or the other way round: what a $50 month buys.">
+<meta name="twitter:image" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-ai.png">
+<meta name="twitter:image:alt" content="Ratecraft AI cost calculator: $0.007 per request, $105 a month">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='45' font-family='Helvetica,Arial,sans-serif' font-size='38' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
 <link rel="stylesheet" href="../../assets/tool.css">
@@ -30,6 +32,20 @@
   .inline-unit select{border:0;border-left:1px solid var(--line);border-radius:0;background:#fafaf9;width:auto;font-size:13.5px;padding:0 8px;color:var(--muted);appearance:auto}
   .cheapest{background:var(--accent-soft)}
   .tag{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-left:6px}
+  .chg{display:block;font-size:10.5px;font-weight:650;color:#9a6a12;letter-spacing:.01em;margin-top:1px}
+  .chg.on{color:#b45309}
+  .price-band{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;
+    background:linear-gradient(180deg,#fffaf1,#fdf4e5);border:1px solid #f0d9ae;border-left:4px solid #b45309;
+    border-radius:12px;padding:14px 16px;margin:26px 0 0}
+  .price-band .pb-chip{background:#b45309;color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;
+    text-transform:uppercase;border-radius:999px;padding:5px 10px;white-space:nowrap;text-align:center}
+  .price-band h2{font-size:15.5px;margin:0 0 3px;letter-spacing:-.01em}
+  .price-band p{margin:0;font-size:13px;color:#6b4a12;max-width:66ch}
+  .price-band strong{color:#5b3d0c}
+  .pb-switch{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:650;color:#7a5314;cursor:pointer;
+    background:#fff;border:1px solid #f0d9ae;border-radius:9px;padding:8px 11px;white-space:nowrap}
+  .pb-switch input{width:16px;height:16px;accent-color:#b45309;margin:0;flex:0 0 auto}
+  @media (max-width:760px){.price-band{grid-template-columns:1fr;gap:10px}.pb-switch{justify-self:start;white-space:normal}}
 </style>
 </head>
 <body>
@@ -54,13 +70,18 @@
     <div class="hero">
       <span class="eyebrow">Free tool · No sign-up</span>
       <h1>AI API token &amp; cost calculator</h1>
-      <p class="lede">Token prices look tiny and decide whether a feature makes money. Put in the size of a prompt, the size of a reply and how many calls a day, and see what that workload costs on GPT, Claude and Gemini at their published rates.</p>
+      <p class="lede">Token prices look tiny and decide whether a feature makes money. Put in the size of a prompt, the size of a reply and how many calls a day, and see what that workload costs on GPT, Claude and Gemini — or turn it round and ask what a $50 month actually buys in calls per day.</p>
       <p class="hero-meta">USD, standard paid tier, per-million-token list prices checked December 2026. Nothing you type leaves the page.</p>
     </div>
 
     <div class="tool" id="calculator">
       <!-- ───────── INPUT ───────── -->
       <form class="card card-pad" id="ai-form" novalidate>
+        <div class="tabs" role="tablist" aria-label="Direction">
+          <button type="button" role="tab" id="tab-cost" aria-selected="true" aria-controls="panel-volume" data-mode="cost">What will it cost?</button>
+          <button type="button" role="tab" id="tab-budget" aria-selected="false" aria-controls="panel-volume" data-mode="budget">What fits my budget?</button>
+        </div>
+
         <div class="preset-box">
           <p class="p-title">One request</p>
           <div class="grid2">
@@ -90,14 +111,29 @@
           <p class="hint" id="size-hint" style="margin-top:9px">System prompt, context and user message together. Some of it may be cacheable — see the options below.</p>
         </div>
 
-        <div class="grid2">
-          <div class="field">
+        <div class="grid2" id="panel-volume">
+          <div class="field" id="fd-perday">
             <div class="label-row"><label for="per-day">Requests per day</label></div>
             <div class="input-group">
               <input type="number" id="per-day" inputmode="numeric" min="0" step="10" value="500">
               <span class="suffix">/ day</span>
             </div>
             <p class="hint">Calls, not users. One user can make several.</p>
+          </div>
+          <div class="field hidden" id="fd-budget">
+            <div class="label-row"><label for="budget">Monthly budget</label></div>
+            <div class="input-group">
+              <span class="prefix">$</span>
+              <input type="number" id="budget" inputmode="decimal" min="0" step="10" value="50">
+              <span class="suffix">/ month</span>
+            </div>
+            <div class="chips" id="budget-chips" style="margin-top:8px" role="group" aria-label="Budget presets">
+              <button type="button" class="chip" data-budget="20" aria-pressed="false">$20</button>
+              <button type="button" class="chip" data-budget="50" aria-pressed="true">$50</button>
+              <button type="button" class="chip" data-budget="100" aria-pressed="false">$100</button>
+              <button type="button" class="chip" data-budget="250" aria-pressed="false">$250</button>
+            </div>
+            <p class="hint">What this feature can spend a month, before tax.</p>
           </div>
           <div class="field">
             <div class="label-row"><label for="days">Days per month</label></div>
@@ -128,7 +164,8 @@
         </details>
 
         <div class="actions">
-          <button type="button" class="btn primary" id="copy-btn">Copy the numbers</button>
+          <button type="button" class="btn primary" id="copy-btn">Copy the summary</button>
+          <button type="button" class="btn" id="copy-table-btn">Copy as a table</button>
           <button type="reset" class="btn" id="reset-btn">Reset</button>
         </div>
         <p class="sr-status" id="copy-status" role="status" aria-live="polite"></p>
@@ -141,10 +178,10 @@
         <p class="sub" id="out-sub">Enter a prompt size and a request count.</p>
 
         <dl class="mini-grid">
-          <div class="mini"><dt>Model</dt><dd id="out-model" style="font-size:15px">—</dd></div>
-          <div class="mini"><dt>Per request</dt><dd id="out-per-req">—</dd></div>
-          <div class="mini"><dt>Per day</dt><dd id="out-per-day">—</dd></div>
-          <div class="mini"><dt>Most expensive</dt><dd id="out-worst">—</dd></div>
+          <div class="mini"><dt id="dt-model">Model</dt><dd id="out-model" style="font-size:15px">—</dd></div>
+          <div class="mini"><dt id="dt-perreq">Per request</dt><dd id="out-per-req">—</dd></div>
+          <div class="mini"><dt id="dt-perday">Per day</dt><dd id="out-per-day">—</dd></div>
+          <div class="mini"><dt id="dt-worst">Most expensive</dt><dd id="out-worst">—</dd></div>
         </dl>
 
         <div class="split-bar" style="display:flex;height:10px;border-radius:6px;overflow:hidden;background:#eef0ee;margin:4px 0 8px">
@@ -157,6 +194,18 @@
 
         <p class="note" id="out-note">Token counts are rounded per request. Real bills also carry retries, tool calls and thinking tokens.</p>
       </aside>
+    </div>
+
+    <div class="price-band" id="jan-band">
+      <div class="pb-chip">1 Jan 2027</div>
+      <div class="pb-body">
+        <h2 id="jan-title">Gemini 3.8 Flash doubles in price on 1 January 2027</h2>
+        <p>Input $0.75 &rarr; <strong>$1.50</strong>, output $3.75 &rarr; <strong>$7.50</strong>, cached input $0.075 &rarr; <strong>$0.15</strong> per million tokens. Batch and Flex double with it, so a workload priced on today's rate costs twice as much in <span id="jan-days">18 days</span>. Gemini 3.6 Flash follows the same schedule; nothing else on this page moves.</p>
+      </div>
+      <label class="pb-switch" for="jan-toggle">
+        <input type="checkbox" id="jan-toggle">
+        <span>Price this workload at the January rate</span>
+      </label>
     </div>
 
     <!--
@@ -173,7 +222,7 @@
       <div class="table-wrap">
         <table class="compare" id="model-table">
           <thead>
-            <tr><th>Model</th><th>In / 1M</th><th>Out / 1M</th><th>Per request</th><th>Per 1k</th><th>Per month</th></tr>
+            <tr id="model-head"><th>Model</th><th>In / 1M</th><th>Out / 1M</th><th>Per request</th><th>Per 1k</th><th>Per month</th></tr>
           </thead>
           <tbody id="model-body"></tbody>
         </table>
@@ -208,17 +257,19 @@ monthly cost = cost per request × requests per day × days per month
         <table class="roles">
           <thead><tr><th>Provider</th><th>Model</th><th>Input</th><th>Output</th><th>Cached input</th><th>Note</th></tr></thead>
           <tbody>
-            <tr><td>OpenAI</td><td>GPT-6.3 Astra</td><td>$8.00</td><td>$40.00</td><td>$0.40</td><td>Batch and background windows are 50–60% cheaper</td></tr>
+            <tr><td>OpenAI</td><td>GPT-6.3 Astra</td><td>$8.00</td><td>$40.00</td><td>$0.40</td><td>Batch is 50% off; background windows 30–40% below standard</td></tr>
             <tr><td>OpenAI</td><td>GPT-6.2 Sol</td><td>$2.00</td><td>$10.00</td><td>$0.10</td><td>Batch API at half price</td></tr>
             <tr><td>OpenAI</td><td>GPT-6.1 Terra</td><td>$1.00</td><td>$5.00</td><td>$0.05</td><td>Batch API at half price</td></tr>
             <tr><td>OpenAI</td><td>GPT-6 Luna</td><td>$0.10</td><td>$0.50</td><td>$0.01</td><td>Cheapest tier for simple, high-volume work</td></tr>
             <tr><td>Anthropic</td><td>Claude Opus 4.8</td><td>$5.00</td><td>$25.00</td><td>$0.50</td><td>Cache writes cost 1.25× input for 5 minutes</td></tr>
             <tr><td>Anthropic</td><td>Claude Sonnet 4.6</td><td>$3.00</td><td>$15.00</td><td>$0.30</td><td>Batch processing at half price</td></tr>
+            <tr><td>Anthropic</td><td>Claude Sonnet 5</td><td>$2.00</td><td>$10.00</td><td>$0.20</td><td>Newer and cheaper than Sonnet 4.6; 4.7-and-later tokeniser runs ~30% more tokens</td></tr>
             <tr><td>Anthropic</td><td>Claude Haiku 4.5</td><td>$1.00</td><td>$5.00</td><td>$0.10</td><td>Batch processing at half price</td></tr>
+            <tr><td>Anthropic</td><td>Claude Haiku 5.5</td><td>$0.10</td><td>$0.50</td><td>$0.01</td><td>Cheapest Claude; prompts over 100k tokens cost $0.50 / $2.50</td></tr>
             <tr><td>Google</td><td>Gemini 4 Carbon</td><td>$4.00</td><td>$20.00</td><td>$0.20</td><td>Implicit caching only</td></tr>
             <tr><td>Google</td><td>Gemini 4 Neon</td><td>$3.00</td><td>$15.00</td><td>$0.15</td><td>Implicit caching only</td></tr>
             <tr><td>Google</td><td>Gemini 4 Hydrogen</td><td>$1.50</td><td>$7.50</td><td>$0.075</td><td>Free tier available on the same model</td></tr>
-            <tr><td>Google</td><td>Gemini 3.8 Flash</td><td>$0.75</td><td>$3.75</td><td>$0.075</td><td>Introductory rate to 31 December 2026, then $1.50 / $7.50</td></tr>
+            <tr><td>Google</td><td>Gemini 3.8 Flash</td><td>$0.75</td><td>$3.75</td><td>$0.075</td><td>Introductory rate to 31 December 2026, then $1.50 / $7.50 (notice above)</td></tr>
           </tbody>
         </table>
       </div>
@@ -266,6 +317,14 @@ monthly cost = cost per request × requests per day × days per month
 
       <details class="faq"><summary>Why is my actual bill higher than this?</summary>
         <p>The usual causes, in order: reasoning tokens billed as output, retries, sending the whole conversation on every turn, tool definitions and tool results counted as input, image or audio tokens, and a prompt longer than the sample you modelled. Add 20–30% headroom for a first estimate, then reconcile against the provider's usage dashboard after a week.</p>
+      </details>
+
+      <details class="faq"><summary>How many AI requests can I run on $50 a month?</summary>
+        <p>Divide the budget by the cost of a request and the days you run it: $50 ÷ 30 days ÷ $0.00035 a request is about 4,760 calls a day on GPT-6 Luna at 1,500 tokens in and 400 out. On the same budget GPT-6.2 Sol allows about 238 calls a day, and GPT-6.3 Astra about 60. The budget mode above does the division for every model at once — switch it on and put your own number in.</p>
+      </details>
+
+      <details class="faq"><summary>What changes in AI API pricing on 1 January 2027?</summary>
+        <p>Gemini 3.8 Flash and Gemini 3.6 Flash double on every paid tier: standard input from $0.75 to $1.50 per million tokens, output from $3.75 to $7.50, cached input from $0.075 to $0.15, and batch and Flex from $0.375 / $1.875 to $0.75 / $3.75. The free tier stays free, and no phase-in or grace period is listed. At the new rate 3.8 Flash costs exactly what Gemini 4 Hydrogen costs today, so a budget built on the cheap Flash rate needs either half the volume or a different model. The toggle above the table prices your workload at the January rate.</p>
       </details>
 
       <details class="faq"><summary>Which model should I actually use?</summary>
@@ -347,9 +406,12 @@ monthly cost = cost per request × requests per day × days per month
       "featureList": [
         "Prompt and reply size in tokens, characters or words",
         "Requests per day and days per month",
-        "Eleven current GPT, Claude and Gemini models side by side",
+        "Thirteen current GPT, Claude and Gemini models side by side",
         "Cost per request, per thousand requests, per day and per month",
         "Prompt caching and batch discount options",
+        "Reverse budget mode: how many calls a day a monthly budget buys",
+        "Comparison copied as Markdown for a planning doc",
+        "Gemini 3.8 Flash priced at the 1 January 2027 rate with one toggle",
         "Copy-ready cost summary"
       ]
     },
@@ -386,6 +448,16 @@ monthly cost = cost per request × requests per day × days per month
         },
         {
           "@type": "Question",
+          "name": "What changes in AI API pricing on 1 January 2027?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Gemini 3.8 Flash and 3.6 Flash double on every paid tier: input from 0.75 to 1.50 dollars and output from 3.75 to 7.50 dollars per million tokens, cached input from 0.075 to 0.15, batch and Flex included. The free tier is unchanged and no grace period is listed." }
+        },
+        {
+          "@type": "Question",
+          "name": "How many AI requests can I run on a monthly budget?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Divide the monthly budget by the cost of one request and the number of days. Fifty dollars over thirty days is about 4,760 calls a day on GPT-6 Luna at 1,500 tokens in and 400 out, or about 238 a day on GPT-6.2 Sol." }
+        },
+        {
+          "@type": "Question",
           "name": "Why is my actual bill higher than the estimate?",
           "acceptedAnswer": { "@type": "Answer", "text": "Reasoning tokens billed as output, retries, resending the whole conversation each turn, tool definitions counted as input, and image or audio tokens all add cost. Budget 20 to 30 percent headroom, then reconcile with the provider dashboard." }
         }
@@ -408,21 +480,34 @@ monthly cost = cost per request × requests per day × days per month
     { prov: "OpenAI", name: "GPT-6 Luna", in: 0.10, out: 0.50, cache: 0.01 },
     { prov: "Anthropic", name: "Claude Opus 4.8", in: 5.00, out: 25.00, cache: 0.50 },
     { prov: "Anthropic", name: "Claude Sonnet 4.6", in: 3.00, out: 15.00, cache: 0.30 },
+    { prov: "Anthropic", name: "Claude Sonnet 5", in: 2.00, out: 10.00, cache: 0.20 },
     { prov: "Anthropic", name: "Claude Haiku 4.5", in: 1.00, out: 5.00, cache: 0.10 },
+    { prov: "Anthropic", name: "Claude Haiku 5.5", in: 0.10, out: 0.50, cache: 0.01 },
     { prov: "Google", name: "Gemini 4 Carbon", in: 4.00, out: 20.00, cache: 0.20 },
     { prov: "Google", name: "Gemini 4 Neon", in: 3.00, out: 15.00, cache: 0.15 },
     { prov: "Google", name: "Gemini 4 Hydrogen", in: 1.50, out: 7.50, cache: 0.075 },
     { prov: "Google", name: "Gemini 3.8 Flash", in: 0.75, out: 3.75, cache: 0.075 }
   ];
 
-  var el = {
+  /* the one scheduled change on the page: 1 January 2027 */
+  var JAN_RATES = { "Gemini 3.8 Flash": { in: 1.50, out: 7.50, cache: 0.15 } };
+
+  var state = { mode: "cost", jan: false };
+
+  var els = {
     form: document.getElementById("ai-form"),
+    tabCost: document.getElementById("tab-cost"),
+    tabBudget: document.getElementById("tab-budget"),
     inSize: document.getElementById("in-size"),
     inUnit: document.getElementById("in-unit"),
     outSize: document.getElementById("out-size"),
     outUnit: document.getElementById("out-unit"),
     perDay: document.getElementById("per-day"),
     days: document.getElementById("days"),
+    fdPerDay: document.getElementById("fd-perday"),
+    fdBudget: document.getElementById("fd-budget"),
+    budget: document.getElementById("budget"),
+    budgetChips: document.getElementById("budget-chips"),
     cacheShare: document.getElementById("cache-share"),
     batch: document.getElementById("batch"),
     resultLabel: document.getElementById("result-label"),
@@ -433,14 +518,24 @@ monthly cost = cost per request × requests per day × days per month
     outPerReq: document.getElementById("out-per-req"),
     outPerDay: document.getElementById("out-per-day"),
     outWorst: document.getElementById("out-worst"),
+    dtModel: document.getElementById("dt-model"),
+    dtPerReq: document.getElementById("dt-perreq"),
+    dtPerDay: document.getElementById("dt-perday"),
+    dtWorst: document.getElementById("dt-worst"),
     barIn: document.getElementById("bar-in"),
     barOut: document.getElementById("bar-out"),
     legendIn: document.getElementById("legend-in"),
     legendOut: document.getElementById("legend-out"),
     outNote: document.getElementById("out-note"),
+    tableLede: document.getElementById("table-lede"),
+    modelHead: document.getElementById("model-head"),
     tableBody: document.getElementById("model-body"),
     copyBtn: document.getElementById("copy-btn"),
-    copyStatus: document.getElementById("copy-status")
+    copyTableBtn: document.getElementById("copy-table-btn"),
+    copyStatus: document.getElementById("copy-status"),
+    janToggle: document.getElementById("jan-toggle"),
+    janTitle: document.getElementById("jan-title"),
+    janDays: document.getElementById("jan-days")
   };
 
   function num(node, fallback) {
@@ -467,101 +562,291 @@ monthly cost = cost per request × requests per day × days per month
   }
 
   function intFmt(v) {
+    if (!isFinite(v)) v = 0;
     return Math.round(v).toLocaleString("en-US");
   }
 
-  var lastSummary = "";
+  function rateOf(m, jan) {
+    var j = JAN_RATES[m.name];
+    if (jan && j) return j;
+    return { in: m.in, out: m.out, cache: m.cache };
+  }
 
-  function costPerRequest(m, inTok, outTok, cacheShare, batchOn) {
+  function costPerRequest(rates, inTok, outTok, cacheShare, batchOn) {
     var cached = inTok * (cacheShare / 100);
     var fresh = inTok - cached;
-    var inCost = (fresh * m.in + cached * m.cache) / 1e6;
-    var outCost = (outTok * m.out) / 1e6;
+    var inCost = (fresh * rates.in + cached * rates.cache) / 1e6;
+    var outCost = (outTok * rates.out) / 1e6;
     var total = inCost + outCost;
     if (batchOn) { inCost *= 0.5; outCost *= 0.5; total *= 0.5; }
     return { total: total, inCost: inCost, outCost: outCost };
   }
 
+  var lastSorted = [];
+  var lastSummary = "";
+  var lastTable = "";
+  var lastInput = {};
+
   function compute() {
-    var inTok = toTokens(num(el.inSize, 0), el.inUnit.value);
-    var outTok = toTokens(num(el.outSize, 0), el.outUnit.value);
-    var perDay = Math.max(0, num(el.perDay, 0));
-    var days = Math.min(31, Math.max(1, num(el.days, 30)));
-    var cacheShare = Math.min(100, Math.max(0, num(el.cacheShare, 0)));
-    var batchOn = el.batch.checked;
+    var inTok = toTokens(num(els.inSize, 0), els.inUnit.value);
+    var outTok = toTokens(num(els.outSize, 0), els.outUnit.value);
+    var perDay = Math.max(0, num(els.perDay, 0));
+    var days = Math.min(31, Math.max(1, num(els.days, 30)));
+    var budget = Math.max(0, num(els.budget, 0));
+    var cacheShare = Math.min(100, Math.max(0, num(els.cacheShare, 0)));
+    var batchOn = els.batch.checked;
+    var budgetMode = state.mode === "budget";
 
-    var perMonth = perDay * days;
-    var rows = [];
+    lastInput = { inTok: inTok, outTok: outTok, perDay: perDay, days: days, budget: budget, cacheShare: cacheShare, batchOn: batchOn };
 
-    for (var i = 0; i < MODELS.length; i++) {
-      var m = MODELS[i];
-      var c = costPerRequest(m, inTok, outTok, cacheShare, batchOn);
+    var rows = [], i, m, r, c;
+    for (i = 0; i < MODELS.length; i++) {
+      m = MODELS[i];
+      r = rateOf(m, state.jan);
+      c = costPerRequest(r, inTok, outTok, cacheShare, batchOn);
       rows.push({
-        prov: m.prov, name: m.name, inRate: m.in, outRate: m.out,
+        prov: m.prov, name: m.name, inRate: r.in, outRate: r.out,
         perReq: c.total, inCost: c.inCost, outCost: c.outCost,
         perDayCost: c.total * perDay,
-        perMonthCost: c.total * perMonth
+        perMonthCost: c.total * perDay * days,
+        perDayCalls: c.total > 0 ? budget / days / c.total : 0,
+        perMonthCalls: c.total > 0 ? budget / c.total : 0,
+        jan: !!JAN_RATES[m.name]
       });
     }
 
-    var sorted = rows.slice().sort(function (a, b) { return a.perMonthCost - b.perMonthCost; });
+    var sorted = rows.slice();
+    if (budgetMode) {
+      sorted.sort(function (a, b) { return b.perDayCalls - a.perDayCalls; });
+    } else {
+      sorted.sort(function (a, b) { return a.perMonthCost - b.perMonthCost; });
+    }
+    lastSorted = sorted;
+
     var best = sorted[0];
     var worst = sorted[sorted.length - 1];
 
-    el.outBest.textContent = money(best.perMonthCost);
-    el.outPer.textContent = "/ month";
-    el.outModel.textContent = best.name;
-    el.outPerReq.textContent = money(best.perReq);
-    el.outPerDay.textContent = money(best.perDayCost);
-    el.outWorst.textContent = worst.name;
-    el.outSub.textContent = perMonth > 0
-      ? intFmt(perMonth) + " requests a month at " + intFmt(inTok) + " in / " + intFmt(outTok) + " out tokens" +
-        (batchOn ? ", batch pricing" : "") + (cacheShare > 0 ? ", " + cacheShare + "% cached" : "")
-      : "Enter a request volume to see monthly cost.";
+    /* result card */
+    if (budgetMode) {
+      els.resultLabel.textContent = "Your budget buys";
+      els.outBest.textContent = intFmt(Math.floor(best.perDayCalls));
+      els.outPer.textContent = "calls / day";
+      els.dtModel.textContent = "Cheapest model";
+      els.dtPerReq.textContent = "Per request";
+      els.dtPerDay.textContent = "Calls a month";
+      els.dtWorst.textContent = "Least calls";
+      els.outModel.textContent = best.name;
+      els.outPerReq.textContent = money(best.perReq);
+      els.outPerDay.textContent = intFmt(Math.floor(best.perMonthCalls));
+      els.outWorst.textContent = intFmt(Math.floor(worst.perDayCalls)) + "/day";
+      els.outSub.textContent = budget > 0
+        ? money(budget) + " a month over " + days + " days, at " + intFmt(inTok) + " in / " + intFmt(outTok) + " out tokens" +
+          (batchOn ? ", batch pricing" : "") + (cacheShare > 0 ? ", " + cacheShare + "% cached" : "")
+        : "Enter a monthly budget to see what it buys.";
+    } else {
+      els.resultLabel.textContent = "Cheapest for this workload";
+      els.outBest.textContent = money(best.perMonthCost);
+      els.outPer.textContent = "/ month";
+      els.dtModel.textContent = "Model";
+      els.dtPerReq.textContent = "Per request";
+      els.dtPerDay.textContent = "Per day";
+      els.dtWorst.textContent = "Most expensive";
+      els.outModel.textContent = best.name;
+      els.outPerReq.textContent = money(best.perReq);
+      els.outPerDay.textContent = money(best.perDayCost);
+      els.outWorst.textContent = worst.name;
+      els.outSub.textContent = perDay > 0
+        ? intFmt(perDay * days) + " requests a month at " + intFmt(inTok) + " in / " + intFmt(outTok) + " out tokens" +
+          (batchOn ? ", batch pricing" : "") + (cacheShare > 0 ? ", " + cacheShare + "% cached" : "")
+        : "Enter a request volume to see monthly cost.";
+    }
 
+    /* input / output split of one request */
     var span = best.inCost + best.outCost;
     var inPct = span > 0 ? (best.inCost / span) * 100 : 0;
-    el.barIn.style.width = inPct + "%";
-    el.barOut.style.width = (100 - inPct) + "%";
-    el.legendIn.textContent = "Input " + money(best.inCost) + " / request";
-    el.legendOut.textContent = "Output " + money(best.outCost) + " / request";
+    els.barIn.style.width = inPct + "%";
+    els.barOut.style.width = (100 - inPct) + "%";
+    els.legendIn.textContent = "Input " + money(best.inCost) + " / request";
+    els.legendOut.textContent = "Output " + money(best.outCost) + " / request";
 
-    var ratio = best.perMonthCost > 0 ? worst.perMonthCost / best.perMonthCost : 0;
-    el.outNote.textContent = ratio >= 1.5
-      ? "The most expensive model here costs " + (ratio < 10 ? ratio.toFixed(1) + "×" : intFmt(ratio) + "×") + " the cheapest for the same requests. Pay for quality where it shows, not by default."
-      : "Token counts are rounded per request. Real bills also carry retries, tool calls and thinking tokens.";
+    /* note under the result */
+    var note;
+    if (budgetMode) {
+      note = budget > 0
+        ? "The same " + money(budget) + " buys " + intFmt(Math.floor(best.perDayCalls)) + " calls a day on " + best.name +
+          " and " + intFmt(Math.floor(worst.perDayCalls)) + " on " + worst.name + " — the model you pick, not the prompt you write, is the lever."
+        : "Enter a monthly budget to see what it buys.";
+      note += flashWarning(rows, best, true);
+    } else {
+      var ratio = best.perMonthCost > 0 ? worst.perMonthCost / best.perMonthCost : 0;
+      note = ratio >= 1.5
+        ? "The most expensive model here costs " + (ratio < 10 ? ratio.toFixed(1) + "×" : intFmt(ratio) + "×") + " the cheapest for the same requests. Pay for quality where it shows, not by default."
+        : "Token counts are rounded per request. Real bills also carry retries, tool calls and thinking tokens.";
+      note += flashWarning(rows, best, false);
+    }
+    els.outNote.textContent = note;
+
+    renderTable(sorted);
+    buildCopy(inTok, outTok, perDay, days, budget, cacheShare, batchOn, sorted, budgetMode);
+  }
+
+  /* Gemini 3.8 Flash is the cheapest row today but not after 1 January — say so before someone budgets on it */
+  function flashWarning(rows, best, budgetMode) {
+    if (state.jan) return "";
+    if (best.name !== "Gemini 3.8 Flash") return "";
+    var flash = null, other = null, i;
+    for (i = 0; i < rows.length; i++) {
+      if (rows[i].name === "Gemini 3.8 Flash") flash = rows[i];
+      else if (!other || rows[i].perMonthCost < other.perMonthCost) other = rows[i];
+    }
+    if (!flash || !other) return "";
+
+    var model = null;
+    for (i = 0; i < MODELS.length; i++) if (MODELS[i].name === "Gemini 3.8 Flash") model = MODELS[i];
+    if (!model) return "";
+    var janReq = costPerRequest(rateOf(model, true), lastInput.inTok, lastInput.outTok, lastInput.cacheShare, lastInput.batchOn).total;
+
+    if (budgetMode) {
+      var janCalls = janReq > 0 ? lastInput.budget / lastInput.days / janReq : 0;
+      var otherCalls = other.perDayCalls;
+      if (janCalls >= otherCalls) return "";
+      return " Mind the date: Flash is cheapest at today's rate, but it doubles on 1 January — from then the same budget buys " +
+        intFmt(Math.floor(janCalls)) + " calls a day, where " + other.name + " still gives " + intFmt(Math.floor(otherCalls)) + ".";
+    }
+
+    var janCost = janReq * lastInput.perDay * lastInput.days;
+    if (janCost <= other.perMonthCost) return "";
+    return " Mind the date: Flash is cheapest at today's rate, but it doubles on 1 January — at " + money(janCost) +
+      " a month it falls behind " + other.name + " at " + money(other.perMonthCost) + ".";
+  }
+
+  function renderTable(sorted) {
+    var budgetMode = state.mode === "budget";
+    els.modelHead.innerHTML = budgetMode
+      ? "<th>Model</th><th>In / 1M</th><th>Out / 1M</th><th>Per request</th><th>Calls / month</th><th>Calls / day</th>"
+      : "<th>Model</th><th>In / 1M</th><th>Out / 1M</th><th>Per request</th><th>Per 1k</th><th>Per month</th>";
+    els.tableLede.textContent = budgetMode
+      ? "Each row is your budget divided by the cost of one request on that model. Sorted by calls per day, because that is the number a product decision hangs on."
+      : "Each row is the multiplier in the price list applied to your request size and volume. Sorted by monthly cost, because that is the number that has to fit a budget.";
 
     var html = "";
     for (var j = 0; j < sorted.length; j++) {
       var r = sorted[j];
       var isBest = j === 0;
+      var chg = "";
+      if (r.jan) {
+        chg = state.jan
+          ? '<span class="chg on">1 January rate applied</span>'
+          : '<span class="chg">1 Jan: $1.50 / $7.50</span>';
+      }
       html += "<tr" + (isBest ? ' class="cheapest"' : "") + "><td><span class=\"model-name\"><span>" + r.name +
-        (isBest ? '<span class="tag">Cheapest</span>' : "") + "</span><span class=\"prov\">" + r.prov + "</span></span></td>" +
+        (isBest ? '<span class="tag">Cheapest</span>' : "") + "</span><span class=\"prov\">" + r.prov + "</span>" + chg + "</span></td>" +
         "<td>$" + r.inRate.toFixed(2) + "</td>" +
         "<td>$" + r.outRate.toFixed(2) + "</td>" +
         "<td>" + money(r.perReq) + "</td>" +
-        "<td>" + money(r.perReq * 1000) + "</td>" +
-        "<td><strong>" + money(r.perMonthCost) + "</strong></td></tr>";
+        (budgetMode
+          ? "<td>" + intFmt(Math.floor(r.perMonthCalls)) + "</td><td><strong>" + intFmt(Math.floor(r.perDayCalls)) + "</strong></td></tr>"
+          : "<td>" + money(r.perReq * 1000) + "</td><td><strong>" + money(r.perMonthCost) + "</strong></td></tr>");
     }
-    el.tableBody.innerHTML = html;
-
-    lastSummary =
-      "AI API cost estimate\n" +
-      "Workload: " + intFmt(inTok) + " input + " + intFmt(outTok) + " output tokens per request\n" +
-      intFmt(perDay) + " requests/day × " + days + " days = " + intFmt(perMonth) + " requests/month\n" +
-      (batchOn ? "Batch pricing: on (50%)\n" : "") +
-      (cacheShare > 0 ? "Cached prompt share: " + cacheShare + "%\n" : "") +
-      "Cheapest: " + best.name + " — " + money(best.perReq) + "/request, " + money(best.perMonthCost) + "/month\n" +
-      sorted.slice(1, 4).map(function (r) { return r.name + ": " + money(r.perMonthCost) + "/month"; }).join("\n") + "\n" +
-      "Most expensive: " + worst.name + " — " + money(worst.perMonthCost) + "/month";
+    els.tableBody.innerHTML = html;
   }
 
-  el.form.addEventListener("input", compute);
-  el.form.addEventListener("change", compute);
-  el.form.addEventListener("submit", function (e) { e.preventDefault(); });
+  function buildCopy(inTok, outTok, perDay, days, budget, cacheShare, batchOn, sorted, budgetMode) {
+    var best = sorted[0], worst = sorted[sorted.length - 1];
+    var settings = (batchOn ? "batch pricing" : "standard pricing") + (cacheShare > 0 ? ", " + cacheShare + "% of prompt cached" : ", no caching");
+
+    if (budgetMode) {
+      lastSummary =
+        "AI API capacity check\n" +
+        "Budget: " + money(budget) + " / month over " + days + " days\n" +
+        "Request size: " + intFmt(inTok) + " input + " + intFmt(outTok) + " output tokens (" + settings + ")\n" +
+        "Best value: " + best.name + " — " + intFmt(Math.floor(best.perDayCalls)) + " calls/day, " + intFmt(Math.floor(best.perMonthCalls)) + " calls/month at " + money(best.perReq) + " each\n" +
+        "Same budget on " + worst.name + ": " + intFmt(Math.floor(worst.perDayCalls)) + " calls/day\n" +
+        (state.jan ? "Prices: Gemini 3.8 Flash at the 1 January 2027 rate\n" : "");
+      lastTable =
+        "AI API capacity — " + money(budget) + "/month, " + intFmt(inTok) + " in + " + intFmt(outTok) + " out tokens, " + days + " days, " + settings + "\n\n" +
+        "| Model | Provider | In $/1M | Out $/1M | Per request | Calls / month | Calls / day |\n" +
+        "| --- | --- | --- | --- | --- | --- | --- |\n" + mdRows(sorted, budgetMode) +
+        "\nList prices, USD per million tokens, standard tier, checked December 2026. " +
+        (state.jan ? "Gemini 3.8 Flash at the 1 January 2027 rate." : "Gemini 3.8 Flash doubles on 1 January 2027.");
+    } else {
+      lastSummary =
+        "AI API cost estimate\n" +
+        "Workload: " + intFmt(inTok) + " input + " + intFmt(outTok) + " output tokens per request (" + settings + ")\n" +
+        intFmt(perDay) + " requests/day × " + days + " days = " + intFmt(perDay * days) + " requests/month\n" +
+        "Cheapest: " + best.name + " — " + money(best.perReq) + "/request, " + money(best.perMonthCost) + "/month\n" +
+        sorted.slice(1, 4).map(function (r) { return r.name + ": " + money(r.perMonthCost) + "/month"; }).join("\n") + "\n" +
+        "Most expensive: " + worst.name + " — " + money(worst.perMonthCost) + "/month" +
+        (state.jan ? "\nPrices: Gemini 3.8 Flash at the 1 January 2027 rate" : "");
+      lastTable =
+        "AI API cost — " + intFmt(inTok) + " in + " + intFmt(outTok) + " out tokens, " + intFmt(perDay) + " requests/day × " + days + " days, " + settings + "\n\n" +
+        "| Model | Provider | In $/1M | Out $/1M | Per request | Per 1k | Per month |\n" +
+        "| --- | --- | --- | --- | --- | --- | --- |\n" + mdRows(sorted, budgetMode) +
+        "\nList prices, USD per million tokens, standard tier, checked December 2026. " +
+        (state.jan ? "Gemini 3.8 Flash at the 1 January 2027 rate." : "Gemini 3.8 Flash doubles on 1 January 2027.");
+    }
+  }
+
+  function mdRows(sorted, budgetMode) {
+    var out = [];
+    for (var i = 0; i < sorted.length; i++) {
+      var r = sorted[i];
+      out.push("| " + r.name + " | " + r.prov + " | $" + r.inRate.toFixed(2) + " | $" + r.outRate.toFixed(2) + " | " +
+        money(r.perReq) + " | " +
+        (budgetMode
+          ? intFmt(Math.floor(r.perMonthCalls)) + " | " + intFmt(Math.floor(r.perDayCalls))
+          : money(r.perReq * 1000) + " | " + money(r.perMonthCost)) + " |");
+    }
+    return out.join("\n") + "\n";
+  }
+
+  function setMode(m) {
+    state.mode = m;
+    var budget = m === "budget";
+    els.tabCost.setAttribute("aria-selected", String(!budget));
+    els.tabBudget.setAttribute("aria-selected", String(budget));
+    els.fdPerDay.classList.toggle("hidden", budget);
+    els.fdBudget.classList.toggle("hidden", !budget);
+    compute();
+  }
+
+  function syncBudgetChips() {
+    var v = String(num(els.budget, 0));
+    var chips = els.budgetChips.querySelectorAll(".chip");
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].setAttribute("aria-pressed", String(chips[i].getAttribute("data-budget") === v));
+    }
+  }
+
+  els.tabCost.addEventListener("click", function () { setMode("cost"); });
+  els.tabBudget.addEventListener("click", function () { setMode("budget"); });
+
+  els.budgetChips.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest(".chip") : null;
+    if (!btn) return;
+    els.budget.value = btn.getAttribute("data-budget");
+    syncBudgetChips();
+    compute();
+  });
+
+  els.budget.addEventListener("input", syncBudgetChips);
+
+  els.janToggle.addEventListener("change", function () {
+    state.jan = els.janToggle.checked;
+    compute();
+  });
+
+  els.form.addEventListener("input", compute);
+  els.form.addEventListener("change", compute);
+  els.form.addEventListener("submit", function (e) { e.preventDefault(); });
 
   document.getElementById("reset-btn").addEventListener("click", function () {
-    window.setTimeout(compute, 0);
+    window.setTimeout(function () {
+      els.janToggle.checked = false;
+      state.jan = false;
+      setMode("cost");
+      syncBudgetChips();
+    }, 0);
   });
 
   function copyText(text, statusEl, okMsg) {
@@ -585,12 +870,29 @@ monthly cost = cost per request × requests per day × days per month
     } else { fallback(); }
   }
 
-  el.copyBtn.addEventListener("click", function () {
-    copyText(lastSummary, el.copyStatus, "Copied to clipboard.");
+  els.copyBtn.addEventListener("click", function () {
+    copyText(lastSummary, els.copyStatus, "Summary copied.");
+  });
+
+  els.copyTableBtn.addEventListener("click", function () {
+    copyText(lastTable, els.copyStatus, "Table copied as Markdown — paste it into Notion, Docs or a slide.");
   });
 
   document.getElementById("year").textContent = String(new Date().getFullYear());
 
+  /* the January countdown in the notice */
+  (function () {
+    var days = Math.ceil((new Date(2027, 0, 1) - new Date()) / 86400000);
+    if (days > 0) {
+      els.janTitle.textContent = "Gemini 3.8 Flash doubles in price in " + days + " days";
+      els.janDays.textContent = days + " days";
+    } else {
+      els.janTitle.textContent = "Gemini 3.8 Flash now bills at the January rate";
+      els.janDays.textContent = "today";
+    }
+  })();
+
+  syncBudgetChips();
   compute();
 })();
 </script>

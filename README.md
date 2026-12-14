@@ -25,9 +25,13 @@ structured data, responsive layout down to 320px, zero network requests after lo
 ```
 index.html                     the calculator (single file, inline CSS + JS)
 assets/site.css                shared styles for the inner pages
-assets/og-image.png            1200×630 social card
+assets/tool.css                shared styles for the two tool pages
+assets/og-image.png            1200×630 social card (rate calculator)
+assets/og-fee.png              1200×630 social card (fee calculator)
+assets/og-ai.png               1200×630 social card (AI cost calculator)
 assets/favicon.svg             icon (also inlined as a data URI in each page)
 assets/apple-touch-icon.png    180×180
+tools/fee-calculator/index.html   platform fee maths both ways, payout badges, invoice wording
 about/index.html               who runs it, what it does not do, contact
 privacy/index.html             privacy and cookie policy (AdSense-ready)
 articles/index.html            guide hub
