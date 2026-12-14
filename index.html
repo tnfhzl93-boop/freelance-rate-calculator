@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freelance Hourly Rate Calculator — Find Your Rate in 30 Seconds | Ratecraft</title>
+<meta name="description" content="Free freelance hourly rate calculator. Turn your income goal, business expenses, billable hours and tax reserve into an hourly, day and project rate — and see what your rate really pays you.">
+<link rel="canonical" href="https://tnfhzl93-boop.github.io/freelance-rate-calculator/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/">
+<meta property="og:title" content="Freelance Hourly Rate Calculator">
+<meta property="og:description" content="Work out the hourly rate you actually need — from income goal, expenses, billable hours and taxes.">
+<meta name="theme-color" content="#0f766e">
+<style>
+  :root{
+    --ink:#111827; --muted:#5b6472; --line:#e4e6eb; --bg:#f6f7f5; --card:#ffffff;
+    --accent:#0f766e; --accent-soft:#e6f2f0; --warn:#b45309; --warn-soft:#fdf3e3;
+    --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  a{color:var(--accent)}
+  header.site{border-bottom:1px solid var(--line);background:rgba(255,255,255,.85);backdrop-filter:saturate(1.2) blur(8px);position:sticky;top:0;z-index:10}
+  .site .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;font-size:17px;text-decoration:none;color:var(--ink)}
+  .mark{width:26px;height:26px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800}
+  nav.toc{display:flex;gap:18px;font-size:14px}
+  nav.toc a{color:var(--muted);text-decoration:none}
+  nav.toc a:hover{color:var(--ink)}
+  @media (max-width:720px){nav.toc{display:none}}
+
+  .hero{padding:52px 0 8px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:6px 11px;border-radius:999px}
+  h1{font-size:clamp(30px,4.6vw,44px);line-height:1.12;letter-spacing:-.028em;margin:18px 0 12px;max-width:20ch}
+  .lede{font-size:18px;color:var(--muted);max-width:62ch;margin:0}
+  .hero-meta{margin-top:16px;font-size:13.5px;color:var(--muted)}
+
+  .tool{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;margin:30px 0 10px;align-items:start}
+  @media (max-width:880px){.tool{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card-pad{padding:22px}
+
+  .tabs{display:flex;gap:6px;background:#eceeeb;padding:5px;border-radius:11px;margin-bottom:20px}
+  .tabs button{
+    flex:1;appearance:none;border:0;background:transparent;padding:10px 8px;border-radius:8px;
+    font:inherit;font-size:14.5px;font-weight:600;color:var(--muted);cursor:pointer;transition:.18s
+  }
+  .tabs button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.10)}
+
+  fieldset{border:0;margin:0;padding:0}
+  .field{margin-bottom:16px}
+  .field:last-child{margin-bottom:0}
+  .label-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+  label{font-size:14px;font-weight:600}
+  .hint{font-size:12.5px;color:var(--muted);margin:5px 0 0}
+  .input-group{display:flex;align-items:stretch;border:1px solid #d7dae0;border-radius:10px;background:#fff;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+  .input-group:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+  .input-group .prefix{padding:0 10px;display:grid;place-items:center;color:var(--muted);font-size:14px;background:#fafaf9;border-right:1px solid var(--line)}
+  .input-group .suffix{padding:0 11px;display:grid;place-items:center;color:var(--muted);font-size:13.5px;background:#fafaf9;border-left:1px solid var(--line);white-space:nowrap}
+  input[type="number"]{
+    border:0;outline:0;padding:12px 12px;font:inherit;font-size:16px;font-variant-numeric:tabular-nums;
+    width:100%;background:transparent;color:var(--ink);min-width:0;
+  }
+  input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input[type=number]{-moz-appearance:textfield}
+  select{
+    border:1px solid #d7dae0;border-radius:10px;padding:10px 12px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink);width:100%
+  }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:520px){.grid2{grid-template-columns:1fr}}
+  .range-row{display:flex;align-items:center;gap:12px;margin-top:2px}
+  input[type=range]{width:100%;accent-color:var(--accent);height:26px}
+
+  .result{position:sticky;top:80px}
+  @media (max-width:880px){.result{position:static}}
+  .result-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+  .result-head h2{margin:0;font-size:15px;letter-spacing:.02em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .big{font-size:clamp(38px,6vw,52px);line-height:1.05;letter-spacing:-.03em;font-weight:750;margin:2px 0 2px;font-variant-numeric:tabular-nums}
+  .big .per{font-size:16px;color:var(--muted);font-weight:600;letter-spacing:0;margin-left:6px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
+  .mini{background:#fafaf9;border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+  .mini dt{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;margin:0 0 2px}
+  .mini dd{margin:0;font-size:16.5px;font-weight:650;font-variant-numeric:tabular-nums}
+  .bar{margin-top:4px}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px}
+  .bar-row .name{width:104px;color:var(--muted);flex:0 0 auto}
+  .bar-track{flex:1;height:10px;background:#eef0ee;border-radius:6px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:6px;transition:width .3s ease}
+  .bar-fill.a{background:#0f766e}.bar-fill.b{background:#f59e0b}.bar-fill.c{background:#94a3b8}
+  .bar-row .val{width:96px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600;flex:0 0 auto}
+  .actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  button.btn{
+    appearance:none;border:1px solid #d7dae0;background:#fff;color:var(--ink);border-radius:9px;padding:10px 14px;
+    font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:.15s
+  }
+  button.btn:hover{border-color:#b9bec7}
+  button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.btn.primary:hover{background:#0b5f58}
+  .note{font-size:12.5px;color:var(--muted);margin:14px 0 0}
+
+  section{padding:34px 0}
+  section h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.02em;margin:0 0 14px}
+  section h3{font-size:17px;margin:22px 0 8px}
+  section p{max-width:72ch;color:#2b3138}
+  .prose{max-width:78ch}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  @media (max-width:780px){.cols{grid-template-columns:1fr}}
+  .formula{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.8;overflow-x:auto;color:#1f2937}
+  .callout{background:var(--warn-soft);border:1px solid #f3ddb4;border-radius:12px;padding:14px 16px;font-size:14.5px;color:#5b3d0c}
+  details.faq{background:#fff;border:1px solid var(--line);border-radius:12px;padding:2px 18px;margin-bottom:10px}
+  details.faq summary{cursor:pointer;font-weight:650;padding:15px 0;font-size:15.5px;list-style:none;display:flex;justify-content:space-between;gap:14px;align-items:center}
+  details.faq summary::-webkit-details-marker{display:none}
+  details.faq summary::after{content:"+";font-size:20px;color:var(--muted);line-height:1}
+  details.faq[open] summary::after{content:"–"}
+  details.faq p{margin:0 0 16px;color:#374151;font-size:15px;max-width:none}
+  footer.site{border-top:1px solid var(--line);margin-top:30px;padding:30px 0 46px;font-size:13.5px;color:var(--muted)}
+  footer.site .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .ad-slot{margin:26px 0;min-height:96px;border:1px dashed #d7dae0;border-radius:12px;display:grid;place-items:center;color:#a2a8b1;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:#fbfbfa}
+  .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .hidden{display:none !important}
+  .sr-status{font-size:13px;color:var(--accent);min-height:18px;margin-top:8px}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mark">R</span> Ratecraft</a>
+    <nav class="toc" aria-label="Sections">
+      <a href="#calculator">Calculator</a>
+      <a href="#how">How it works</a>
+      <a href="#mistakes">Mistakes</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <div class="hero">
+      <span class="eyebrow">Free tool · No sign-up</span>
+      <h1>Freelance Hourly Rate Calculator</h1>
+      <p class="lede">Most freelancers price by guessing, then wonder where the money went. Enter four numbers and see the hourly rate your income goal actually requires — expenses and tax reserve included.</p>
+      <p class="hero-meta">Works for freelancers, consultants, designers, writers and studios in USD, EUR, GBP, CAD or AUD. Nothing is stored or sent anywhere.</p>
+    </div>
+
+    <div class="tool" id="calculator">
+      <!-- ───────── INPUT CARD ───────── -->
+      <form class="card card-pad" id="rate-form" novalidate>
+        <div class="tabs" role="tablist" aria-label="Calculator mode">
+          <button type="button" role="tab" id="tab-find" aria-selected="true" aria-controls="panel-find" data-mode="find">Find my rate</button>
+          <button type="button" role="tab" id="tab-check" aria-selected="false" aria-controls="panel-check" data-mode="check">Check my rate</button>
+        </div>
+
+        <div class="field">
+          <div class="label-row"><label for="currency">Currency</label></div>
+          <select id="currency" name="currency">
+            <option value="USD" selected>USD — US dollar ($)</option>
+            <option value="EUR">EUR — Euro (€)</option>
+            <option value="GBP">GBP — Pound (£)</option>
+            <option value="CAD">CAD — Canadian dollar</option>
+            <option value="AUD">AUD — Australian dollar</option>
+          </select>
+        </div>
+
+        <!-- FIND MODE -->
+        <fieldset id="panel-find" role="tabpanel" aria-labelledby="tab-find">
+          <div class="field">
+            <div class="label-row"><label for="goal">Take-home income goal (per year)</label></div>
+            <div class="input-group">
+              <span class="prefix" data-sym>$</span>
+              <input type="number" id="goal" name="goal" inputmode="decimal" min="0" step="1000" value="70000" aria-describedby="goal-hint">
+            </div>
+            <p class="hint" id="goal-hint">What you want to keep after business expenses and taxes.</p>
+          </div>
+
+          <div class="field">
+            <div class="label-row"><label for="expenses">Business expenses (per year)</label></div>
+            <div class="input-group">
+              <span class="prefix" data-sym>$</span>
+              <input type="number" id="expenses" name="expenses" inputmode="decimal" min="0" step="500" value="12000" aria-describedby="exp-hint">
+            </div>
+            <p class="hint" id="exp-hint">Software, hardware, insurance, workspace, accounting, ads, courses.</p>
+          </div>
+
+          <div class="field">
+            <div class="label-row"><label for="hours">Billable hours per week</label></div>
+            <div class="input-group">
+              <input type="number" id="hours" name="hours" inputmode="decimal" min="1" max="80" step="1" value="25" aria-describedby="hours-hint">
+              <span class="suffix">hours</span>
+            </div>
+            <div class="range-row">
+              <input type="range" id="hours-range" min="5" max="50" step="1" value="25" aria-label="Billable hours per week slider">
+            </div>
+            <p class="hint" id="hours-hint">Only hours you can invoice. Admin, sales and learning days are unpaid.</p>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <div class="label-row"><label for="weeks">Weeks worked per year</label></div>
+              <div class="input-group">
+                <input type="number" id="weeks" name="weeks" inputmode="decimal" min="1" max="52" step="1" value="46" aria-describedby="weeks-hint">
+                <span class="suffix">weeks</span>
+              </div>
+              <p class="hint" id="weeks-hint">52 minus holidays and unpaid time off.</p>
+            </div>
+            <div class="field">
+              <div class="label-row"><label for="tax">Tax &amp; social reserve</label></div>
+              <div class="input-group">
+                <input type="number" id="tax" name="tax" inputmode="decimal" min="0" max="60" step="1" value="25" aria-describedby="tax-hint">
+                <span class="suffix">%</span>
+              </div>
+              <p class="hint" id="tax-hint">Share of revenue you set aside for tax.</p>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- CHECK MODE -->
+        <fieldset id="panel-check" role="tabpanel" aria-labelledby="tab-check" class="hidden">
+          <div class="field">
+            <div class="label-row"><label for="rate">Your hourly rate</label></div>
+            <div class="input-group">
+              <span class="prefix" data-sym>$</span>
+              <input type="number" id="rate" name="rate" inputmode="decimal" min="0" step="1" value="65">
+              <span class="suffix">/ hour</span>
+            </div>
+          </div>
+          <div class="field">
+            <div class="label-row"><label for="hours2">Billable hours per week</label></div>
+            <div class="input-group">
+              <input type="number" id="hours2" name="hours2" inputmode="decimal" min="1" max="80" step="1" value="25">
+              <span class="suffix">hours</span>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <div class="label-row"><label for="weeks2">Weeks worked per year</label></div>
+              <div class="input-group">
+                <input type="number" id="weeks2" name="weeks2" inputmode="decimal" min="1" max="52" step="1" value="46">
+                <span class="suffix">weeks</span>
+              </div>
+            </div>
+            <div class="field">
+              <div class="label-row"><label for="expenses2">Business expenses</label></div>
+              <div class="input-group">
+                <span class="prefix" data-sym>$</span>
+                <input type="number" id="expenses2" name="expenses2" inputmode="decimal" min="0" step="500" value="12000">
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <div class="label-row"><label for="tax2">Tax &amp; social reserve</label></div>
+            <div class="input-group">
+              <input type="number" id="tax2" name="tax2" inputmode="decimal" min="0" max="60" step="1" value="25">
+              <span class="suffix">%</span>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="copy-btn">Copy my numbers</button>
+          <button type="reset" class="btn" id="reset-btn">Reset</button>
+        </div>
+        <p class="sr-status" id="copy-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <!-- ───────── RESULT CARD ───────── -->
+      <aside class="card card-pad result" aria-live="polite">
+        <div class="result-head">
+          <h2 id="result-label">Your rate</h2>
+        </div>
+        <p class="big"><span id="out-rate">—</span><span class="per" id="out-per">/ hour</span></p>
+        <p class="sub" id="out-sub">Enter your numbers to see the rate you need.</p>
+
+        <dl class="mini-grid">
+          <div class="mini"><dt id="lbl-day">Day rate (8h)</dt><dd id="out-day">—</dd></div>
+          <div class="mini"><dt id="lbl-week">Week</dt><dd id="out-week">—</dd></div>
+          <div class="mini"><dt id="lbl-revenue">Revenue needed</dt><dd id="out-revenue">—</dd></div>
+          <div class="mini"><dt id="lbl-hours">Billable hours / yr</dt><dd id="out-total-hours">—</dd></div>
+        </dl>
+
+        <div class="bar" id="breakdown">
+          <div class="bar-row">
+            <span class="name">You keep</span>
+            <span class="bar-track"><span class="bar-fill a" id="fill-a" style="width:0%"></span></span>
+            <span class="val" id="val-a">—</span>
+          </div>
+          <div class="bar-row">
+            <span class="name">Tax reserve</span>
+            <span class="bar-track"><span class="bar-fill b" id="fill-b" style="width:0%"></span></span>
+            <span class="val" id="val-b">—</span>
+          </div>
+          <div class="bar-row">
+            <span class="name">Expenses</span>
+            <span class="bar-track"><span class="bar-fill c" id="fill-c" style="width:0%"></span></span>
+            <span class="val" id="val-c">—</span>
+          </div>
+        </div>
+
+        <p class="note" id="out-note">Figures are gross revenue you must invoice, split into what you keep, your tax reserve and business costs.</p>
+      </aside>
+    </div>
+
+    <!--
+      ADSENSE SLOT 1 (below the tool, above the article).
+      Paste the responsive ad unit here after approval, e.g.
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+           data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    -->
+
+    <section id="how" class="prose">
+      <h2>How this calculator works</h2>
+      <p>Freelance pricing has a trap in it: your hourly rate is not your income divided by the hours you work. It is your income plus your business costs plus your tax reserve, divided by the hours you can actually invoice. This tool does that arithmetic in one pass, so the number on the screen is one you can defend in a client call.</p>
+
+      <h3>The formula</h3>
+      <div class="formula">
+gross revenue   = (take-home goal + business expenses) ÷ (1 − tax reserve)<br>
+billable hours  = billable hours per week × weeks worked per year<br>
+hourly rate     = gross revenue ÷ billable hours
+      </div>
+
+      <h3>A worked example</h3>
+      <p>Say you want to keep $70,000 a year, your software, insurance and workspace cost $12,000, and you reserve 25% of revenue for tax. That means you must invoice ($70,000 + $12,000) ÷ 0.75 = <strong>$109,333</strong>. At 25 billable hours a week for 46 weeks you have 1,150 billable hours, so your rate is <strong>$95 per hour</strong> — not the $61 an hour that $70,000 ÷ 1,150 suggests. The gap between those two numbers is the reason so many freelancers feel busy and broke at the same time.</p>
+
+      <h3>Why billable hours matter more than total hours</h3>
+      <p>A 40-hour week is rarely 40 billable hours. Prospecting, proposals, invoicing, email, learning a new tool and the odd unbillable revision all come out of the same week. Most solo freelancers can invoice 20–30 hours in a full week; anyone who claims 40 is usually counting admin as work. If you enter an optimistic number here, you get an optimistic rate — and a rude surprise in month three.</p>
+
+      <h3>What to include in business expenses</h3>
+      <p>Everything you pay for because you freelance: software subscriptions, hardware and its replacement cycle, insurance, accounting and tax filing, bank and payment fees, workspace or a share of your home, professional memberships, courses, advertising, and the tools you write off each year. If you leave these out, the rate you calculate quietly pays for them out of your own income.</p>
+
+      <div class="callout"><strong>Use the tax reserve line honestly.</strong> It is a reserve, not a tax calculation. Your real liability depends on your country, entity type, deductions and other income. A reserve of 25–35% of revenue is a common starting point for self-employed people in the US, UK and EU; check your own rules or ask an accountant before you treat any of these figures as final.</div>
+    </section>
+
+    <section id="mistakes" class="prose">
+      <h2>Five pricing mistakes this tool exposes</h2>
+      <div class="cols">
+        <div>
+          <h3>1. Dividing by 2,080 hours</h3>
+          <p>That is a full-time employee's paid year, including paid leave, sick days and paid admin time. Freelancers carry all of those costs themselves.</p>
+          <h3>2. Forgetting the tax reserve</h3>
+          <p>Revenue is not income. If you spend the whole invoice, the tax bill arrives as a debt rather than a bill you planned for.</p>
+          <h3>3. Pricing off a competitor's website</h3>
+          <p>Their expenses, hours and tax situation are not yours. A rate is only meaningful next to the cost base behind it.</p>
+        </div>
+        <div>
+          <h3>4. Quoting a project without a rate</h3>
+          <p>Estimate the hours, multiply by your rate, then add a contingency for revisions and scope you cannot see yet. A project price is a rate with a story attached.</p>
+          <h3>5. Never raising the rate</h3>
+          <p>Re-run this calculator once a year and whenever your expenses or available hours change. A rate set three years ago is a pay cut.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="prose">
+      <h2>Frequently asked questions</h2>
+
+      <details class="faq"><summary>What is a good hourly rate for a freelancer?</summary>
+        <p>There is no universal number, but there is a test: does your rate cover your expenses, your tax reserve and your income goal within the hours you can realistically invoice? Run the numbers in the calculator above. If the result feels high compared with what your market pays, the fix is usually fewer billable hours or higher expenses than you assumed — not a lower income goal.</p>
+      </details>
+
+      <details class="faq"><summary>Should I use an hourly rate or fixed project pricing?</summary>
+        <p>Use your hourly rate as the internal cost model, then price projects from it. Estimate the hours, multiply, and add a contingency of 15–25% for revisions and unclear scope. Clients often prefer a fixed price because it removes uncertainty; you can prefer it too, as long as the number underneath it was built from a real rate.</p>
+      </details>
+
+      <details class="faq"><summary>How many billable hours should I enter?</summary>
+        <p>Start with 20–25 for a solo freelancer working full time, and lower it if you spend significant time on sales, marketing or admin. If you are part-time, enter the real billable hours, not the hours you would like to have. The honest number produces a rate you can actually live on.</p>
+      </details>
+
+      <details class="faq"><summary>What tax percentage should I reserve?</summary>
+        <p>It depends on where you live, your legal structure and your other income. A common planning range for self-employed people is 25–35% of revenue, covering income tax and self-employment or social contributions. This calculator treats your entry as a reserve, not as tax advice; confirm your actual rate with a local accountant.</p>
+      </details>
+
+      <details class="faq"><summary>Does the calculator include pension, sick days or holidays?</summary>
+        <p>Only through the weeks-worked field. If you plan to take four weeks off, enter 48 weeks worked, and your rate rises to cover them. Anything you want funded — pension, sick leave, parental leave, a slow month — has to appear either as fewer billable hours or as a higher income goal.</p>
+      </details>
+
+      <details class="faq"><summary>What is a day rate, and how is it calculated here?</summary>
+        <p>The day rate shown is your hourly rate multiplied by eight hours. Many freelancers charge a day rate that is slightly lower per hour than their hourly rate, to reward clients who book a full day. If you do that, keep the discount explicit rather than quietly shaving your hourly rate.</p>
+      </details>
+
+      <details class="faq"><summary>Can I use this for a team or agency rate?</summary>
+        <p>Yes, with care. Enter the total take-home profit you want the business to produce, all business expenses, and the billable hours the team can invoice. For a team, remember that only a share of each person's hours is billable, and that non-billable management time still has to be paid for by someone.</p>
+      </details>
+
+      <details class="faq"><summary>Is my data saved?</summary>
+        <p>No. The calculation runs in your browser and nothing is uploaded, stored or shared. There is no account, no cookie for the calculator and no server-side processing. Reload the page and your entries are gone.</p>
+      </details>
+    </section>
+
+    <section id="about" class="prose">
+      <h2>About this tool</h2>
+      <p>Ratecraft is a small, free calculator for people who sell their own time. It exists because the arithmetic behind a freelance rate is simple but easy to get wrong, and because a rate you can explain is easier to hold in a negotiation. The tool is intentionally narrow: one job, done properly, on a page that loads fast and works without an account.</p>
+      <p>No numbers are collected. If you spot an error or want a currency or field added, the contact address published in the site footer reaches a person, not a queue.</p>
+    </section>
+
+    <!-- ADSENSE SLOT 2 (bottom of article). Paste the second responsive unit here. -->
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>© <span id="year">2027</span> Ratecraft · Freelance rate calculator</div>
+    <div>Educational tool, not financial or tax advice. <a href="#calculator">Back to calculator</a></div>
+  </div>
+</footer>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Freelance Hourly Rate Calculator",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Calculate the freelance hourly rate required to reach a take-home income goal, including business expenses, billable hours and tax reserve.",
+      "featureList": [
+        "Hourly rate from income goal",
+        "Day, week and monthly revenue breakdown",
+        "Check an existing rate against a take-home goal",
+        "Multiple currencies"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is a good hourly rate for a freelancer?",
+          "acceptedAnswer": { "@type": "Answer", "text": "There is no universal number, but there is a test: does your rate cover your expenses, your tax reserve and your income goal within the hours you can realistically invoice? If the result feels high compared with your market, the cause is usually fewer billable hours or higher expenses than assumed, not an unrealistic income goal." }
+        },
+        {
+          "@type": "Question",
+          "name": "How many billable hours should I enter?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Start with 20 to 25 billable hours per week for a solo freelancer working full time, and lower it if sales, marketing or admin take significant time. Enter real billable hours, not the hours you would like to have." }
+        },
+        {
+          "@type": "Question",
+          "name": "What tax percentage should I reserve?",
+          "acceptedAnswer": { "@type": "Answer", "text": "It depends on your country, legal structure and other income. A common planning range for self-employed people is 25 to 35 percent of revenue, covering income tax and social contributions. Treat it as a reserve, not tax advice." }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I use an hourly rate or fixed project pricing?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Use the hourly rate as your internal cost model and price projects from it: estimate the hours, multiply by the rate, then add 15 to 25 percent contingency for revisions and unclear scope." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var form = document.getElementById("rate-form");
+  var mode = "find";
+  var currency = "USD";
+
+  var els = {
+    lblDay: document.getElementById("lbl-day"),
+    lblWeek: document.getElementById("lbl-week"),
+    lblRevenue: document.getElementById("lbl-revenue"),
+    lblHours: document.getElementById("lbl-hours"),
+    goal: document.getElementById("goal"),
+    expenses: document.getElementById("expenses"),
+    hours: document.getElementById("hours"),
+    hoursRange: document.getElementById("hours-range"),
+    weeks: document.getElementById("weeks"),
+    tax: document.getElementById("tax"),
+    rate: document.getElementById("rate"),
+    hours2: document.getElementById("hours2"),
+    weeks2: document.getElementById("weeks2"),
+    expenses2: document.getElementById("expenses2"),
+    tax2: document.getElementById("tax2"),
+    currency: document.getElementById("currency"),
+    panelFind: document.getElementById("panel-find"),
+    panelCheck: document.getElementById("panel-check"),
+    tabFind: document.getElementById("tab-find"),
+    tabCheck: document.getElementById("tab-check"),
+    outRate: document.getElementById("out-rate"),
+    outPer: document.getElementById("out-per"),
+    outSub: document.getElementById("out-sub"),
+    outDay: document.getElementById("out-day"),
+    outWeek: document.getElementById("out-week"),
+    outRevenue: document.getElementById("out-revenue"),
+    outTotalHours: document.getElementById("out-total-hours"),
+    outNote: document.getElementById("out-note"),
+    resultLabel: document.getElementById("result-label"),
+    fillA: document.getElementById("fill-a"),
+    fillB: document.getElementById("fill-b"),
+    fillC: document.getElementById("fill-c"),
+    valA: document.getElementById("val-a"),
+    valB: document.getElementById("val-b"),
+    valC: document.getElementById("val-c"),
+    copyBtn: document.getElementById("copy-btn"),
+    copyStatus: document.getElementById("copy-status")
+  };
+
+  var symbols = { USD: "$", EUR: "\u20AC", GBP: "\u00A3", CAD: "CA$", AUD: "A$" };
+
+  function num(el, fallback) {
+    var v = parseFloat(String(el.value).replace(/,/g, ""));
+    if (!isFinite(v) || v < 0) return fallback;
+    return v;
+  }
+
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+  function money(v) {
+    var digits = Math.abs(v) >= 100 ? 0 : (Math.abs(v) >= 10 ? 0 : 2);
+    try {
+      return new Intl.NumberFormat("en-US", {
+        style: "currency", currency: currency,
+        minimumFractionDigits: digits, maximumFractionDigits: digits
+      }).format(v);
+    } catch (e) {
+      return symbols[currency] + Math.round(v).toLocaleString("en-US");
+    }
+  }
+
+  function intFmt(v) {
+    return Math.round(v).toLocaleString("en-US");
+  }
+
+  function setBars(keep, tax, exp) {
+    var total = keep + tax + exp;
+    if (total <= 0) {
+      els.fillA.style.width = els.fillB.style.width = els.fillC.style.width = "0%";
+      els.valA.textContent = els.valB.textContent = els.valC.textContent = "\u2014";
+      return;
+    }
+    var a = Math.round((keep / total) * 100);
+    var b = Math.round((tax / total) * 100);
+    var c = Math.max(0, 100 - a - b);
+    els.fillA.style.width = a + "%";
+    els.fillB.style.width = b + "%";
+    els.fillC.style.width = c + "%";
+    els.valA.textContent = money(keep);
+    els.valB.textContent = money(tax);
+    els.valC.textContent = money(exp);
+  }
+
+  var lastSummary = "";
+
+  function compute() {
+    var taxRate = clamp(num(mode === "find" ? els.tax : els.tax2, 0), 0, 60) / 100;
+
+    if (mode === "find") {
+      var goal = num(els.goal, 0);
+      var exp = num(els.expenses, 0);
+      var h = clamp(num(els.hours, 0), 0, 80);
+      var w = clamp(num(els.weeks, 0), 0, 52);
+      var totalHours = h * w;
+
+      var revenue = taxRate < 1 ? (goal + exp) / (1 - taxRate) : 0;
+      var hourly = totalHours > 0 ? revenue / totalHours : 0;
+      var taxes = revenue - goal - exp;
+
+      els.resultLabel.textContent = "Your rate";
+      els.lblDay.textContent = "Day rate (8h)";
+      els.lblWeek.textContent = "Week";
+      els.lblRevenue.textContent = "Revenue needed";
+      els.lblHours.textContent = "Billable hours / yr";
+      els.outRate.textContent = totalHours > 0 && hourly > 0 ? money(hourly) : "\u2014";
+      els.outPer.textContent = "/ hour";
+      els.outDay.textContent = hourly > 0 ? money(hourly * 8) : "\u2014";
+      els.outWeek.textContent = hourly > 0 ? money(hourly * h) : "\u2014";
+      els.outRevenue.textContent = revenue > 0 ? money(revenue) : "\u2014";
+      els.outTotalHours.textContent = totalHours > 0 ? intFmt(totalHours) + " h" : "\u2014";
+
+      if (hourly > 0) {
+        els.outSub.textContent = "At " + intFmt(h) + " billable hours a week for " + intFmt(w) +
+          " weeks, that rate pays your goal, your costs and a " + Math.round(taxRate * 100) + "% tax reserve.";
+      } else {
+        els.outSub.textContent = "Add your billable hours and weeks to see the rate you need.";
+      }
+
+      setBars(goal, Math.max(0, taxes), exp);
+      els.outNote.textContent = "Gross revenue " + money(revenue) + " is split into what you keep, your tax reserve and business costs.";
+
+      lastSummary =
+        "Freelance rate check\n" +
+        "Take-home goal: " + money(goal) + " / year\n" +
+        "Business expenses: " + money(exp) + " / year\n" +
+        "Billable time: " + intFmt(h) + " h/week \u00D7 " + intFmt(w) + " weeks = " + intFmt(totalHours) + " h/year\n" +
+        "Tax reserve: " + Math.round(taxRate * 100) + "%\n" +
+        "Revenue needed: " + money(revenue) + "\n" +
+        "Hourly rate: " + money(hourly) + "  (day rate " + money(hourly * 8) + ")";
+
+    } else {
+      var r = num(els.rate, 0);
+      var h2 = clamp(num(els.hours2, 0), 0, 80);
+      var w2 = clamp(num(els.weeks2, 0), 0, 52);
+      var exp2 = num(els.expenses2, 0);
+      var totalHours2 = h2 * w2;
+
+      var revenue2 = r * totalHours2;
+      var taxes2 = revenue2 * taxRate;
+      var keep2 = revenue2 - taxes2 - exp2;
+
+      els.resultLabel.textContent = "What you keep";
+      els.lblDay.textContent = "Monthly take-home";
+      els.lblWeek.textContent = "Weekly revenue";
+      els.lblRevenue.textContent = "Annual revenue";
+      els.lblHours.textContent = "Billable hours / yr";
+      els.outRate.textContent = r > 0 && totalHours2 > 0 ? money(keep2) : "\u2014";
+      els.outPer.textContent = "/ year after tax & costs";
+      els.outSub.textContent = totalHours2 > 0
+        ? "At " + money(r) + "/hour for " + intFmt(totalHours2) + " billable hours, you invoice " + money(revenue2) + " and keep " + money(keep2) + "."
+        : "Add billable hours and weeks to see the result.";
+      els.outDay.textContent = money(keep2 / 12);
+      els.outWeek.textContent = money(revenue2 / 52);
+      els.outRevenue.textContent = money(revenue2);
+      els.outTotalHours.textContent = totalHours2 > 0 ? intFmt(totalHours2) + " h" : "\u2014";
+
+      setBars(Math.max(0, keep2), Math.max(0, taxes2), exp2);
+      els.outNote.textContent = "Revenue is split into what you keep, your tax reserve and business costs for the year.";
+
+      lastSummary =
+        "Freelance rate check\n" +
+        "Hourly rate: " + money(r) + "\n" +
+        "Billable time: " + intFmt(h2) + " h/week \u00D7 " + intFmt(w2) + " weeks = " + intFmt(totalHours2) + " h/year\n" +
+        "Revenue: " + money(revenue2) + "\n" +
+        "Tax reserve (" + Math.round(taxRate * 100) + "%): " + money(taxes2) + "\n" +
+        "Expenses: " + money(exp2) + "\n" +
+        "You keep: " + money(keep2) + " / year (" + money(keep2 / 12) + " per month)";
+    }
+  }
+
+  function syncSymbols() {
+    var s = symbols[currency] || "$";
+    var nodes = document.querySelectorAll("[data-sym]");
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = s;
+  }
+
+  function setMode(next) {
+    mode = next;
+    var find = next === "find";
+    els.panelFind.classList.toggle("hidden", !find);
+    els.panelCheck.classList.toggle("hidden", find);
+    els.tabFind.setAttribute("aria-selected", String(find));
+    els.tabCheck.setAttribute("aria-selected", String(!find));
+    compute();
+  }
+
+  els.tabFind.addEventListener("click", function () { setMode("find"); });
+  els.tabCheck.addEventListener("click", function () { setMode("check"); });
+
+  // keep the hours slider and number field in step
+  els.hoursRange.addEventListener("input", function () {
+    els.hours.value = els.hoursRange.value;
+    compute();
+  });
+  els.hours.addEventListener("input", function () {
+    var v = clamp(num(els.hours, 1), 1, 50);
+    if (els.hours.value !== "") els.hoursRange.value = String(v);
+    compute();
+  });
+
+  els.currency.addEventListener("change", function () {
+    currency = els.currency.value;
+    syncSymbols();
+    compute();
+  });
+
+  form.addEventListener("input", compute);
+  form.addEventListener("change", compute);
+  form.addEventListener("submit", function (e) { e.preventDefault(); });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    // let the native reset run first, then recompute
+    window.setTimeout(function () {
+      els.hoursRange.value = els.hours.value || "25";
+      currency = els.currency.value;
+      syncSymbols();
+      compute();
+    }, 0);
+  });
+
+  els.copyBtn.addEventListener("click", function () {
+    var text = lastSummary;
+    function done() {
+      els.copyStatus.textContent = "Copied to clipboard.";
+      window.setTimeout(function () { els.copyStatus.textContent = ""; }, 2600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {
+        els.copyStatus.textContent = "Press Ctrl/Cmd + C to copy.";
+      }
+      document.body.removeChild(ta);
+    }
+  });
+
+  document.getElementById("year").textContent = String(new Date().getFullYear());
+
+  syncSymbols();
+  compute();
+})();
+</script>
+</body>
+</html>
