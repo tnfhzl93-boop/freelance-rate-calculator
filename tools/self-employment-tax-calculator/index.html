@@ -556,10 +556,10 @@ income tax &nbsp;&nbsp;&nbsp;&nbsp;= 2026 brackets on that taxable income
     el.outQuarter.textContent = money0(r.quarterly);
 
     var setPct = r.profit > 0 ? (r.setAside * 100) : 0;
-    el.outSet.textContent = pctText(setPct) + " (" + money(r.setAside * 1000, 0) + " in every $1,000)";
-    el.outSetSub.textContent = o.stateRate > 0
-      ? "Federal and the " + pctText(o.stateRate) + " state rate you entered."
-      : "Federal only — add your state rate for the full reserve.";
+    el.outSet.textContent = pctText(setPct);
+    el.outSetSub.textContent = money(r.setAside * 1000, 0) + " out of every $1,000 — "
+      + money(r.fit + r.se + r.stateTax) + " for the year, "
+      + (o.stateRate > 0 ? "federal and state at " + pctText(o.stateRate) + "." : "federal only.");
 
     var html = "";
     html += lineRow("Net profit", "Schedule C, line 31", money0(r.profit));

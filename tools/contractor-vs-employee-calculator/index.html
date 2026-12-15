@@ -190,7 +190,7 @@
         <div class="delta">
           <span>Billable hours <b id="out-hours">—</b></span>
           <span>Per hour kept <b id="out-perhour">—</b></span>
-          <span>Payroll tax <b id="out-payroll">—</b></span>
+          <span>Extra payroll tax <b id="out-payroll">—</b></span>
         </div>
 
         <h2 style="font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0 0 6px">Line by line</h2>
@@ -539,7 +539,8 @@ SE tax &nbsp;&nbsp;&nbsp;— 12.4% × min(92.35% × profit, $184,500) + 2.9% × 
   function money(v, dec) {
     if (!isFinite(v)) v = 0;
     var d = (typeof dec === "number") ? dec : 0;
-    return "$" + v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+    var abs = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+    return (v < 0 ? "−$" : "$") + abs;
   }
 
   function pctText(v) {
@@ -700,7 +701,7 @@ SE tax &nbsp;&nbsp;&nbsp;— 12.4% × min(92.35% × profit, $184,500) + 2.9% × 
     if (state.mode === "salary") {
       t = hi + "\n\n" + "I would like to take this on as a contract engagement rather than an employee role. On the $"
         + Math.round(o.salary).toLocaleString("en-US") + " salary with "
-        + Math.round(o.benefits + o.match).toLocaleString("en-US") + " of benefits, the equivalent contract value is "
+        + money(o.benefits + o.match) + " of benefits, the equivalent contract value is "
         + money(c.revenue) + " a year — " + money(r.rate, 2) + " an hour across "
         + Math.round(r.billable).toLocaleString("en-US") + " billable hours."
         + "\n\nThat covers both halves of Social Security and Medicare ($" + Math.round(c.se.total).toLocaleString("en-US")
@@ -758,8 +759,8 @@ SE tax &nbsp;&nbsp;&nbsp;— 12.4% × min(92.35% × profit, $184,500) + 2.9% × 
     el.quoteText.textContent = quoteText(r);
 
     var qbiNote = c.qbi.limited
-      ? "The §199A deduction is not applied above the income threshold — the wage and property limits apply there and this estimate cannot see them."
-      : "The §199A deduction applied here is " + money(c.qbi.amount) + " of contract income.";
+      ? "Above the income threshold the §199A wage and property limits apply, so the deduction is left out here."
+      : "The §199A deduction of " + money(c.qbi.amount) + " is included.";
     el.outNote.textContent = "Federal tax only. State income tax, paid leave and workers' compensation are not modelled. " + qbiNote;
   }
 
