@@ -64,7 +64,7 @@ privacy/index.html             privacy and cookie policy (AdSense-ready)
 articles/index.html            guide hub
 articles/<slug>/index.html     12 long-form guides, Article + BreadcrumbList JSON-LD
 robots.txt                     allows everything, points at the sitemap
-sitemap.xml                    18 URLs
+sitemap.xml                    20 URLs
 ```
 
 ## Editing
