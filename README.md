@@ -62,9 +62,9 @@ tools/self-employment-tax-calculator/index.html      Schedule SE, 2026 brackets,
 about/index.html               who runs it, what it does not do, contact
 privacy/index.html             privacy and cookie policy (AdSense-ready)
 articles/index.html            guide hub
-articles/<slug>/index.html     12 long-form guides, Article + BreadcrumbList JSON-LD
+articles/<slug>/index.html     13 long-form guides, Article + BreadcrumbList JSON-LD
 robots.txt                     allows everything, points at the sitemap
-sitemap.xml                    20 URLs
+sitemap.xml                    21 URLs
 ```
 
 ## Editing
