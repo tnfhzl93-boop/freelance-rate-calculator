@@ -22,7 +22,7 @@ structured data, responsive layout down to 320px, zero network requests after lo
 
 ## Shareable calculation links
 
-All three calculators mirror their input into the query string and offer a "Copy link to this
+All five calculators mirror their input into the query string and offer a "Copy link to this
 calculation" button, so a result can be posted to Reddit, Discord, Slack or X and reopen exactly.
 
 | Page | Example |
@@ -31,30 +31,40 @@ calculation" button, so a result can be posted to Reddit, Discord, Slack or X an
 | Rate calculator (check) | `/?mode=check&rate=65&h=25&w=46&exp=12000&tax=25` |
 | Fee calculator | `/tools/fee-calculator/?plat=etsy&mode=forward&amt=100&eads=15` |
 | AI cost calculator | `/tools/ai-cost-calculator/?mode=cost&in=1500&out=400&pd=500&days=30&jan=1` |
+| Contractor vs employee | `/tools/contractor-vs-employee-calculator/?mode=salary&st=single&sal=90000&h=32&w=46&ben=7000&match=2700&cost=3000&health=6000` |
+| 1099 self-employment tax | `/tools/self-employment-tax-calculator/?mode=profit&profit=80000&st=single&w2=0&state=0` |
 
 Keys — rate: `mode` (find/check), `cur`, `goal`, `exp`, `h`, `w`, `tax`, `rate`, `pto`, `health`,
 `ret`, `pfee`, plus the older `role` preset link. Fee: `plat`, `mode` (forward/reverse), `amt`,
 `pp`, `ppi`, `si`, `sc`, `eads`, `elist`, `uw`, `uwf`, `gd`, `gv`, `cp`, `cf`, `xp`, `xf`.
 AI: `mode` (cost/budget), `in`, `iu`, `out`, `ou`, `pd`, `budget`, `days`, `cache`, `batch`, `jan`.
+Contractor vs employee: `mode` (salary/rate), `st`, `sal`, `rate`, `h`, `w`, `ben`, `match`, `cost`,
+`health`. 1099 tax: `mode` (profit/receipts), `profit`, `rec`, `exp`, `st`, `w2`, `state`, `wh`.
 
 ## Structure
 
 ```
 index.html                     the calculator (single file, inline CSS + JS)
 assets/site.css                shared styles for the inner pages
-assets/tool.css                shared styles for the two tool pages
+assets/tool.css                shared styles for the tool pages
+assets/tax-2026.js             2026 federal tax constants and arithmetic, shared by the two tax tools
 assets/og-image.png            1200×630 social card (rate calculator)
 assets/og-fee.png              1200×630 social card (fee calculator)
 assets/og-ai.png               1200×630 social card (AI cost calculator)
+assets/og-contract.png         1200×630 social card (contractor vs employee)
+assets/og-tax.png              1200×630 social card (1099 self-employment tax)
 assets/favicon.svg             icon (also inlined as a data URI in each page)
 assets/apple-touch-icon.png    180×180
 tools/fee-calculator/index.html   platform fee maths both ways, payout badges, invoice wording
+tools/ai-cost-calculator/index.html   token pricing, budget reverse mode, January 2027 notice
+tools/contractor-vs-employee-calculator/index.html   1099 vs W-2 both directions, break-even hours table
+tools/self-employment-tax-calculator/index.html      Schedule SE, 2026 brackets, quarterly dates
 about/index.html               who runs it, what it does not do, contact
 privacy/index.html             privacy and cookie policy (AdSense-ready)
 articles/index.html            guide hub
 articles/<slug>/index.html     12 long-form guides, Article + BreadcrumbList JSON-LD
 robots.txt                     allows everything, points at the sitemap
-sitemap.xml                    16 URLs
+sitemap.xml                    18 URLs
 ```
 
 ## Editing
@@ -64,8 +74,11 @@ Pushing to `main` is the deploy — GitHub Pages serves the repository root.
 - The calculator lives entirely in `index.html`. Its role presets are the `PRESETS` object in the
   inline script; the table in the "What the role presets assume" section repeats those numbers, so
   change both together.
-- When adding a page, add its URL to `sitemap.xml` and link it from the footer or the guides hub so
-  it is reachable by crawling.
+- When adding a page, add its URL to `sitemap.xml`, add it to the header and footer navigation of
+  every page, and link it from the hub's tools section so it is reachable by crawling.
+- The two tax tools share `assets/tax-2026.js`. The 2026 constants (brackets, standard deduction,
+  wage base, Additional Medicare thresholds, QBI cap) live there and nowhere else — update it for a
+  new tax year and bump the year in both pages' copy and structured data.
 - The inner pages were generated once from fragments and are committed as plain HTML; they can now
   be edited directly. Reading times in the article headers are estimates at ~215 words per minute.
 

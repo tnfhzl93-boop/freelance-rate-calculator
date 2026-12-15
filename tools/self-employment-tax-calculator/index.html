@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1099 Self-Employment Tax Calculator 2026 — Schedule SE &amp; Quarterly Estimates | Ratecraft</title>
+<meta name="description" content="Work out 2026 self-employment tax on your 1099 profit, the federal income tax on top, and the four quarterly payments with their due dates. The 92.35% factor, the $184,500 wage base, half-SE and QBI deductions, and a set-aside percentage for every client payment. Free, no sign-up, nothing stored.">
+<link rel="canonical" href="https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/self-employment-tax-calculator/">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0f766e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ratecraft">
+<meta property="og:url" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/self-employment-tax-calculator/">
+<meta property="og:title" content="1099 Self-Employment Tax Calculator (2026)">
+<meta property="og:description" content="$80,000 of profit owes $11,304 of self-employment tax and $5,344 of federal income tax — $4,162 a quarter. Schedule SE, quarterly dates and a set-aside percentage.">
+<meta property="og:image" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-tax.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ratecraft 1099 self-employment tax calculator: $11,304 of SE tax on $80,000 of profit, $4,162 a quarter">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="1099 Self-Employment Tax Calculator (2026)">
+<meta name="twitter:description" content="15.3% on 92.35% of profit, plus income tax and the four quarterly payments — with the set-aside percentage to hold back.">
+<meta name="twitter:image" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-tax.png">
+<meta name="twitter:image:alt" content="Ratecraft: $11,304 of self-employment tax on $80,000 of profit">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='45' font-family='Helvetica,Arial,sans-serif' font-size='38' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/tool.css">
+<style>
+  .quick{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:15px 18px;margin:22px 0 0;font-size:15.5px;color:#2b3138;max-width:none}
+  .quick .q-h{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+  .quick strong{color:var(--ink)}
+  .setaside{background:var(--accent-soft);border:1px solid #cfe4e1;border-radius:12px;padding:12px 15px;margin:0 0 18px;font-size:14px;color:#0b5f58}
+  .setaside b{font-size:17px;color:#0b5f58;font-variant-numeric:tabular-nums}
+  .setaside .s-sub{display:block;color:#3f6f69;font-size:12.5px;margin-top:2px}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../../"><span class="mark">R</span> Ratecraft</a>
+    <nav class="toc" aria-label="Site">
+      <a href="../../">Rate Calculator</a>
+      <a href="../fee-calculator/">Fee Calculator</a>
+      <a href="../ai-cost-calculator/">AI Cost Calculator</a>
+      <a href="../contractor-vs-employee-calculator/">Salary ↔ Contract</a>
+      <a href="./" aria-current="page">1099 Tax</a>
+      <a href="../../articles/">Guides</a>
+      <a href="../../about/">About</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> <span>/</span> <span>1099 self-employment tax calculator</span></nav>
+
+    <div class="hero">
+      <span class="eyebrow">Free tool · No sign-up</span>
+      <h1>1099 self-employment tax calculator</h1>
+      <p class="lede">Two numbers decide a freelancer's year more than any rate: the self-employment tax on the profit and the income tax that sits under it. Enter the profit and this works both out on the 2026 rules, then spreads the total across the four quarterly payments — with the percentage to hold back from every client payment in between.</p>
+      <p class="hero-meta">Schedule SE (Form 1040) 2026, Rev. Proc. 2025-32 rate tables, Form 8959 and the §199A deduction. Federal tax only, nothing you type leaves the page.</p>
+    </div>
+
+    <div class="tool" id="calculator">
+      <!-- ───────── INPUT ───────── -->
+      <form class="card card-pad" id="tax-form" novalidate>
+        <div class="tabs" role="tablist" aria-label="How you enter profit">
+          <button type="button" role="tab" id="tab-profit" aria-selected="true" aria-controls="panel-amount" data-mode="profit">Net profit</button>
+          <button type="button" role="tab" id="tab-receipts" aria-selected="false" aria-controls="panel-amount" data-mode="receipts">Receipts − expenses</button>
+        </div>
+
+        <div id="panel-amount">
+          <div class="field" id="field-profit">
+            <div class="label-row"><label for="profit">Net profit for 2026</label></div>
+            <div class="input-group">
+              <span class="prefix">$</span>
+              <input type="number" id="profit" inputmode="decimal" min="0" step="1000" value="80000">
+            </div>
+            <p class="hint">Schedule C, line 31 — after business expenses, before the standard deduction. If the year is not over, use the full-year figure you expect.</p>
+          </div>
+
+          <div id="field-receipts" class="hidden">
+            <div class="grid2">
+              <div class="field">
+                <div class="label-row"><label for="receipts">Gross receipts</label></div>
+                <div class="input-group">
+                  <span class="prefix">$</span>
+                  <input type="number" id="receipts" inputmode="decimal" min="0" step="1000" value="110000">
+                </div>
+                <p class="hint">Everything clients paid you, before anything comes out.</p>
+              </div>
+              <div class="field">
+                <div class="label-row"><label for="expenses">Deductible expenses</label></div>
+                <div class="input-group">
+                  <span class="prefix">$</span>
+                  <input type="number" id="expenses" inputmode="decimal" min="0" step="500" value="30000">
+                </div>
+                <p class="hint">Software, equipment, contract labour, mileage, the business share of your phone and internet.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="label-row"><label for="status">Filing status (2026)</label></div>
+            <select id="status">
+              <option value="single" selected>Single</option>
+              <option value="mfj">Married filing jointly</option>
+              <option value="hoh">Head of household</option>
+            </select>
+            <p class="hint">Sets the brackets, the standard deduction ($16,100 single, $32,200 joint, $24,150 head of household) and the Additional Medicare threshold.</p>
+          </div>
+
+          <details class="adv" id="advanced" open>
+            <summary><span><span class="sum-tag">If it applies</span>Other income and what you have already paid</span></summary>
+            <div class="adv-body">
+              <div class="field">
+                <div class="label-row"><label for="w2">W-2 wages from a job</label></div>
+                <div class="input-group">
+                  <span class="prefix">$</span>
+                  <input type="number" id="w2" inputmode="decimal" min="0" step="1000" value="0">
+                </div>
+                <p class="hint">Wages use up part of the $184,500 Social Security base before your profit is taxed for it, and they raise your tax bracket. Leave it at zero if the freelance work is the only income.</p>
+              </div>
+              <div class="grid2">
+                <div class="field">
+                  <div class="label-row"><label for="state">State income tax rate</label></div>
+                  <div class="input-group">
+                    <input type="number" id="state" inputmode="decimal" min="0" max="15" step="0.1" value="0">
+                    <span class="suffix">%</span>
+                  </div>
+                  <p class="hint">Flat rate on profit. Most states are between 3% and 6%.</p>
+                </div>
+                <div class="field">
+                  <div class="label-row"><label for="withheld">Federal tax already withheld</label></div>
+                  <div class="input-group">
+                    <span class="prefix">$</span>
+                    <input type="number" id="withheld" inputmode="decimal" min="0" step="500" value="0">
+                  </div>
+                  <p class="hint">From a W-2 paycheque, or estimated payments already made this year.</p>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="copy-link-btn">Copy a link to this calculation</button>
+          <button type="reset" class="btn" id="reset-btn">Reset</button>
+        </div>
+        <p class="sr-status" id="copy-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <!-- ───────── RESULT ───────── -->
+      <aside class="card card-pad result" aria-live="polite">
+        <div class="result-head"><h2 id="result-label">Self-employment tax</h2></div>
+        <p class="big"><span id="out-main">—</span></p>
+        <p class="sub" id="out-sub">Enter a profit to see the tax.</p>
+
+        <div class="setaside" id="setaside-box">
+          <span>Hold back <b id="out-set">—</b> of every payment</span>
+          <span class="s-sub" id="out-set-sub">so the tax is already there when the notice arrives.</span>
+        </div>
+
+        <dl class="mini-grid">
+          <div class="mini"><dt>Federal income tax</dt><dd id="out-fit">—</dd></div>
+          <div class="mini"><dt>Total federal tax</dt><dd id="out-total">—</dd></div>
+          <div class="mini"><dt>Effective rate on profit</dt><dd id="out-eff">—</dd></div>
+          <div class="mini"><dt>Each quarter</dt><dd id="out-quarter">—</dd></div>
+        </dl>
+
+        <h2 style="font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0 0 6px">Schedule SE, line by line</h2>
+        <ul class="fee-list" id="breakdown"></ul>
+        <p class="note" id="out-note">2026 federal rules. State tax appears only at the rate you enter.</p>
+      </aside>
+    </div>
+
+    <div class="quick">
+      <span class="q-h">Short answer</span>
+      The 2026 self-employment tax rate is <strong>15.3%</strong> — 12.4% Social Security and 2.9% Medicare — charged on <strong>92.35% of net profit</strong>, because that factor stands in for the employer half of payroll tax. On $80,000 of profit that is <strong>$11,304</strong>. The Social Security part stops at the $184,500 wage base, Medicare does not, and an extra 0.9% applies above $200,000 for a single filer. Add the federal income tax ($5,344 here) and the year's federal bill is <strong>$16,647</strong>, which is 20.8% of profit — the number to hold back from every payment.
+    </div>
+
+    <section id="quarterly" class="prose">
+      <h2>The four payments, and what happens if you miss one</h2>
+      <p>Self-employment tax is not paid in April with the return. It is paid during the year, in four instalments, through Form 1040-ES or IRS Direct Pay. The periods are not four equal quarters — the second is two months long.</p>
+      <div class="table-wrap">
+        <table class="roles" id="q-table">
+          <thead><tr><th>Payment</th><th>Income it covers</th><th>Due</th><th>Amount</th></tr></thead>
+          <tbody id="q-body"></tbody>
+        </table>
+      </div>
+      <p>Two rules do most of the work. You need to make payments if you expect to owe <strong>$1,000 or more</strong> for the year after subtracting withholding and refundable credits. And there is a safe harbour: payments are enough if they cover <strong>90% of this year's tax</strong> or <strong>100% of last year's</strong> — 110% if last year's adjusted gross income was above $150,000, or $75,000 for a married person filing separately. Meeting the safe harbour is usually the cheaper target, because it does not require predicting a good year.</p>
+      <p>Underpaying is not a penalty in the way a late filing is: it is interest, charged at the federal short-term rate plus three points, and it accrues from each due date rather than in one lump at the end. A W-2 job can cover it without any paperwork — raising withholding on the salary ticks the same box as sending an estimated payment, and withholding is treated as paid evenly through the year even when it was not.</p>
+    </section>
+
+    <section id="how" class="prose">
+      <h2>How the calculation works</h2>
+      <p>Schedule SE is short and unforgiving. The order matters, and two of the steps are easy to skip.</p>
+      <div class="formula">
+net earnings &nbsp;&nbsp;= 92.35% × net profit<br>
+Social Security = 12.4% × min(net earnings, $184,500 − W-2 wages)<br>
+Medicare &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= 2.9% × net earnings &nbsp;(+ 0.9% above $200,000 single / $250,000 joint)<br>
+SE tax &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= Social Security + Medicare<br>
+AGI &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= profit + wages − ½ SE tax − self-employed health premiums<br>
+taxable income = AGI − standard deduction − QBI deduction (20% of profit − ½ SE tax)<br>
+income tax &nbsp;&nbsp;&nbsp;&nbsp;= 2026 brackets on that taxable income
+      </div>
+      <p>The 92.35% is not a discount. An employee's Social Security and Medicare are charged on the whole wage, half by the employer and half by the worker; a self-employed person is charged on a base that has already had the employer's half notionally removed, then pays both shares on it. The result is very close to the same total as the two halves on a wage.</p>
+
+      <h3>A worked example: $80,000 of profit, single</h3>
+      <p>Net earnings are $73,880. Social Security takes 12.4% of that — $9,161 — and Medicare 2.9%, $2,143, for <strong>$11,304</strong> of self-employment tax. Half of it, $5,652, is deductible, so adjusted gross income is $74,348. Take the $16,100 standard deduction and the §199A deduction of $11,650 and taxable income is $46,599. The 2026 brackets charge <strong>$5,344</strong> of income tax on that. Total federal tax: <strong>$16,647</strong>, or 20.8% of profit, or $4,162 a quarter.</p>
+      <p>Notice which number most freelancers quote to themselves. "I'm in the 22% bracket" is true here and useless: the effective federal rate on the whole profit is 20.8%, and the payroll tax inside it is 14.1% of profit. That is why the reserve percentage has to be worked out rather than guessed.</p>
+
+      <h3>If you also have a salary</h3>
+      <p>W-2 wages are not added to the self-employment tax — the employer already withheld Social Security and Medicare on them — but they do two things. They use up the $184,500 Social Security base first, so a high salary can leave the profit paying only the 2.9% Medicare share; and they raise the bracket your profit is taxed in. Enter the wage and the calculator charges each profit dollar at the margin, which is the figure that matters when deciding whether to take one more client.</p>
+    </section>
+
+    <section id="levels" class="prose">
+      <h2>The same rules at other profit levels</h2>
+      <p>The percentage goes up with profit, slowly, because the standard deduction and the QBI deduction only shelter so much and the Additional Medicare tax starts above $200,000.</p>
+      <div class="table-wrap">
+        <table class="compare" id="level-table">
+          <thead><tr><th>Net profit</th><th>SE tax</th><th>Income tax</th><th>Total federal</th><th>Rate on profit</th><th>Hold back per $1,000</th></tr></thead>
+          <tbody id="level-body"></tbody>
+        </table>
+      </div>
+      <p class="src-note">Same filing status and W-2 wages as the calculator above, no state tax. A single filer with no other income.</p>
+    </section>
+
+    <section id="mistakes" class="prose">
+      <h2>Where 1099 tax estimates go wrong</h2>
+      <div class="cols">
+        <div>
+          <h3>Taxing the receipts, not the profit</h3>
+          <p>Self-employment tax starts from Schedule C line 31. A $110,000 year with $30,000 of expenses owes tax on $80,000 — and the 92.35% step happens after that, inside the form. Do not apply either reduction by hand and then feed the number in.</p>
+          <h3>Forgetting the employer half of the wage base</h3>
+          <p>A job paying $184,500 or more means no Social Security part on the freelance profit at all, only Medicare. Without the W-2 figure entered, the estimate can be thousands too high.</p>
+        </div>
+        <div>
+          <h3>Spending the set-aside</h3>
+          <p>The reserve only works if it leaves the operating account. Move the percentage out on the day a payment lands, not at the end of the quarter — the clients who pay late are the same months the tax is due.</p>
+          <h3>Assuming health premiums cut self-employment tax</h3>
+          <p>Self-employed health insurance is an above-the-line deduction against income tax. It does not reduce net earnings, so it does not reduce the 15.3%. The same is true of retirement contributions: deductible, but after the payroll tax.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="limits" class="prose">
+      <h2>What the estimate leaves out</h2>
+      <ul>
+        <li><strong>Credits and itemised deductions.</strong> The standard deduction is assumed and no credit is applied, so a household with children or a mortgage usually owes less than this.</li>
+        <li><strong>State and local tax</strong> beyond the flat rate you enter, and any city wage or business tax.</li>
+        <li><strong>The QBI limits above the threshold.</strong> Past $201,775 of taxable income for a single filer ($403,550 joint) the deduction depends on wages paid and property held, and a specified service business phases out entirely. The calculator stops applying the deduction there rather than overstate it.</li>
+        <li><strong>The underpayment penalty itself</strong>, prior-year overpayments, the annualised income method, and the farm and non-farm optional methods.</li>
+        <li><strong>An S corporation or a partnership.</strong> Both change what is wages and what is distribution, and with it the payroll tax. This assumes a sole proprietor on Schedule C.</li>
+        <li><strong>Sales tax, VAT and marketplace-collected tax</strong> on the client side, which is never your income.</li>
+      </ul>
+      <div class="callout"><strong>Independent estimator, not tax advice.</strong> The rules and figures are the published 2026 federal ones — Schedule SE, Rev. Proc. 2025-32, Form 8959 — but a return depends on facts this page cannot see. Use the estimate to set the reserve and to time the payments; confirm the filing position with someone who prepares returns.</div>
+    </section>
+
+    <section id="faq" class="prose">
+      <h2>Questions people ask about 1099 tax</h2>
+
+      <details class="faq"><summary>How much is self-employment tax in 2026?</summary>
+        <p>15.3% of 92.35% of net profit: 12.4% for Social Security up to the $184,500 wage base and 2.9% for Medicare with no cap. On $80,000 of profit that is $11,304. An extra 0.9% Medicare applies above $200,000 for a single filer, $250,000 for a married couple filing jointly and $125,000 for a married person filing separately.</p>
+      </details>
+
+      <details class="faq"><summary>Why is the tax charged on 92.35% instead of the whole profit?</summary>
+        <p>Because the employer's half of payroll tax is notionally removed first, so that the self-employed pay the same combined amount an employer and employee pay on the same wage. 92.35% is 100% less 7.65%, the combined employee rate. Every Schedule SE starts with that multiplication, and applying it twice — once by hand and once by the form — is a common and expensive mistake.</p>
+      </details>
+
+      <details class="faq"><summary>Do I owe self-employment tax if I also have a W-2 job?</summary>
+        <p>Yes, on the freelance profit, once net earnings reach $400. The salary does not exempt you; it changes how much of the profit is charged at 12.4%. Wages count against the $184,500 base first, so a $150,000 salary leaves only $34,500 of room for the Social Security part, and a salary at or above the base leaves the profit paying Medicare only. The profit is still taxed at your marginal income tax rate on top.</p>
+      </details>
+
+      <details class="faq"><summary>What if my profit is under $400?</summary>
+        <p>There is no self-employment tax, because net earnings below $400 are not taxed under Schedule SE. Income tax still applies if total income is above the standard deduction, and the work still counts as self-employment for other purposes — a Schedule C, and the records behind it.</p>
+      </details>
+
+      <details class="faq"><summary>When are quarterly taxes due in 2026?</summary>
+        <p>15 April 2026, 15 June 2026, 15 September 2026 and 15 January 2027. The periods are unequal: January to March, April to May, June to August, then September to December. State estimates usually follow the same dates, but not always — California, for instance, uses a different schedule.</p>
+      </details>
+
+      <details class="faq"><summary>How do I avoid an underpayment penalty?</summary>
+        <p>Pay the smaller of 90% of this year's tax and 100% of last year's (110% if last year's AGI was above $150,000, or $75,000 for a separate filer), spread evenly across the four dates. If a W-2 job covers most of the bill, raising withholding is simpler than four payments, and withholding counts as paid evenly through the year. Nothing is required at all if you expect to owe under $1,000 after withholding.</p>
+      </details>
+
+      <details class="faq"><summary>Does health insurance or a retirement contribution reduce self-employment tax?</summary>
+        <p>No. Both are deductions against income tax, not against net earnings, so the 15.3% is charged before either is applied. They still lower the income tax meaningfully — a SEP-IRA or solo 401(k) contribution at the 22% bracket saves 22 cents per dollar of income tax, which is why retirement saving is cheaper for a freelancer than it looks.</p>
+      </details>
+
+      <details class="faq"><summary>Should I form an S corporation to cut this tax?</summary>
+        <p>An S corporation can reduce payroll tax on the part of the profit taken as a distribution rather than wages, but it adds payroll, a corporate return, state fees and a reasonable-compensation rule that exists precisely to stop people calling everything a distribution. Below roughly $60,000–$80,000 of profit the running costs usually exceed the saving. Above it, the arithmetic can work — as a comparison, not as a default. This page does not model it.</p>
+      </details>
+
+      <details class="faq"><summary>Why is this different from the number my accountant gave me?</summary>
+        <p>Usually one of four things: credits and itemised deductions (this assumes the standard deduction and none), state tax, a QBI deduction limited by wages and property, or other household income such as a spouse's wages or investment income. The self-employment tax itself is the most predictable part of the return — if only that figure differs, check whether the W-2 wages and the profit figure entered match the records.</p>
+      </details>
+
+      <details class="faq"><summary>Is anything I type saved?</summary>
+        <p>No. The arithmetic runs in your browser and there is no account or server. A shared link carries the figures in the URL, so the recipient sees what you entered — nothing is stored anywhere else.</p>
+      </details>
+    </section>
+
+    <section id="related" class="prose">
+      <h2>Keep going</h2>
+      <div class="guides">
+        <a class="guide" href="../contractor-vs-employee-calculator/">
+          <span class="k">Tool</span>
+          <h3>Contractor vs employee calculator</h3>
+          <p>The contract rate that matches a salary — both halves of payroll tax and benefits included.</p>
+        </a>
+        <a class="guide" href="../../">
+          <span class="k">Tool</span>
+          <h3>Freelance hourly rate calculator</h3>
+          <p>Turn a target income into a rate that survives costs, tax and time off.</p>
+        </a>
+        <a class="guide" href="../fee-calculator/">
+          <span class="k">Tool</span>
+          <h3>Freelance &amp; payment fee calculator</h3>
+          <p>What the platform takes before the invoice reaches your account.</p>
+        </a>
+        <a class="guide" href="../../articles/freelance-tax-reserve-and-expenses/">
+          <span class="k">Tax</span>
+          <h3>How much tax to hold back</h3>
+          <p>Where to keep the reserve, which deductions get forgotten, and when to move the money.</p>
+        </a>
+        <a class="guide" href="../../articles/how-many-billable-hours/">
+          <span class="k">Hours</span>
+          <h3>How many billable hours a year?</h3>
+          <p>Why 2,080 is the wrong divisor, and what to use instead.</p>
+        </a>
+        <a class="guide" href="../../articles/paypal-vs-stripe-vs-gumroad-fees-2026/">
+          <span class="k">Fees</span>
+          <h3>PayPal vs Stripe vs Gumroad</h3>
+          <p>The same invoice on four rails, with the break-even worked out.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- ADSENSE SLOT 2 (bottom of page). Paste the second responsive unit here. -->
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>© <span id="year">2026</span> Ratecraft · 1099 self-employment tax calculator</div>
+    <nav aria-label="Site">
+      <a href="../../">Rate Calculator</a>
+      <a href="../fee-calculator/">Fee Calculator</a>
+      <a href="../ai-cost-calculator/">AI Cost Calculator</a>
+      <a href="../contractor-vs-employee-calculator/">Salary ↔ Contract</a>
+      <a href="./">1099 Tax</a>
+      <a href="../../articles/">Guides</a>
+      <a href="../../about/">About</a>
+      <a href="../../privacy/">Privacy</a>
+    </nav>
+  </div>
+  <div class="wrap" style="margin-top:10px"><div>Independent estimator, not tax advice. 2026 federal rates checked December 2026 — verify with the IRS and your state. Figures stay in your browser.</div></div>
+</footer>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/self-employment-tax-calculator/#app",
+      "name": "1099 Self-Employment Tax Calculator 2026",
+      "url": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/self-employment-tax-calculator/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Calculate 2026 self-employment tax on 1099 profit, the federal income tax on top, and the four quarterly estimated payments with due dates and a set-aside percentage.",
+      "featureList": [
+        "Schedule SE self-employment tax with the 92.35% factor and $184,500 wage base",
+        "2026 federal income tax by filing status, standard deduction and QBI deduction",
+        "W-2 wages counted against the Social Security base and the bracket",
+        "Additional Medicare tax above the filing-status threshold",
+        "Four quarterly payments with the 2026-27 due dates",
+        "Set-aside percentage and the amount per $1,000 invoiced",
+        "Optional state income tax rate and withholding already paid",
+        "The same rules tabulated at six profit levels",
+        "Shareable link that reopens the exact calculation"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/" },
+        { "@type": "ListItem", "position": 2, "name": "1099 self-employment tax calculator", "item": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/self-employment-tax-calculator/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How much is self-employment tax in 2026?",
+          "acceptedAnswer": { "@type": "Answer", "text": "15.3% of 92.35% of net profit: 12.4% for Social Security up to the $184,500 wage base and 2.9% for Medicare with no cap, plus 0.9% Additional Medicare above $200,000 single, $250,000 joint or $125,000 married filing separately. On $80,000 of profit the self-employment tax is $11,304." }
+        },
+        {
+          "@type": "Question",
+          "name": "When are quarterly taxes due in 2026?",
+          "acceptedAnswer": { "@type": "Answer", "text": "15 April 2026, 15 June 2026, 15 September 2026 and 15 January 2027, covering January-March, April-May, June-August and September-December. Payments are required when you expect to owe $1,000 or more after withholding." }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I owe self-employment tax if I also have a W-2 job?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes, on the freelance profit once net earnings reach $400. W-2 wages count against the $184,500 Social Security base first, so a salary above that leaves the profit paying only the 2.9% Medicare share, and the profit is still taxed at your marginal income tax rate." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does health insurance reduce self-employment tax?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Self-employed health premiums and retirement contributions are deductions against income tax, not against net earnings, so the 15.3% is charged before either applies. They still lower the income tax." }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I avoid an underpayment penalty on estimated taxes?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Pay the smaller of 90% of this year's tax and 100% of last year's, or 110% if last year's AGI was above $150,000, spread evenly across the four due dates. Raising withholding on a W-2 job counts as paid evenly through the year and avoids the paperwork." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script src="../../assets/tax-2026.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var T = window.RatecraftTax;
+  var state = { mode: "profit" };
+
+  var el = {
+    form: document.getElementById("tax-form"),
+    tabProfit: document.getElementById("tab-profit"),
+    tabReceipts: document.getElementById("tab-receipts"),
+    fieldProfit: document.getElementById("field-profit"),
+    fieldReceipts: document.getElementById("field-receipts"),
+    profit: document.getElementById("profit"),
+    receipts: document.getElementById("receipts"),
+    expenses: document.getElementById("expenses"),
+    status: document.getElementById("status"),
+    w2: document.getElementById("w2"),
+    state: document.getElementById("state"),
+    withheld: document.getElementById("withheld"),
+    advanced: document.getElementById("advanced"),
+    outMain: document.getElementById("out-main"),
+    outSub: document.getElementById("out-sub"),
+    outSet: document.getElementById("out-set"),
+    outSetSub: document.getElementById("out-set-sub"),
+    outFit: document.getElementById("out-fit"),
+    outTotal: document.getElementById("out-total"),
+    outEff: document.getElementById("out-eff"),
+    outQuarter: document.getElementById("out-quarter"),
+    breakdown: document.getElementById("breakdown"),
+    outNote: document.getElementById("out-note"),
+    qBody: document.getElementById("q-body"),
+    levelBody: document.getElementById("level-body"),
+    copyLink: document.getElementById("copy-link-btn"),
+    copyStatus: document.getElementById("copy-status")
+  };
+
+  var QUARTERS = [
+    { name: "1st", period: "1 January – 31 March 2026", due: "15 April 2026" },
+    { name: "2nd", period: "1 April – 31 May 2026", due: "15 June 2026" },
+    { name: "3rd", period: "1 June – 31 August 2026", due: "15 September 2026" },
+    { name: "4th", period: "1 September – 31 December 2026", due: "15 January 2027" }
+  ];
+
+  function num(node, fallback) {
+    var v = parseFloat(String(node.value).replace(/,/g, ""));
+    if (!isFinite(v) || v < 0) return fallback;
+    return v;
+  }
+
+  function money(v, dec) {
+    if (!isFinite(v)) v = 0;
+    var d = (typeof dec === "number") ? dec : 0;
+    return "$" + v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  function money0(v) { return money(v, 0); }
+
+  function pctText(v) {
+    var r = Math.round(v * 10) / 10;
+    return (Math.abs(r - Math.round(r)) < 0.05 ? String(Math.round(r)) : r.toFixed(1)) + "%";
+  }
+
+  function readProfit() {
+    if (state.mode === "profit") return num(el.profit, 0);
+    return Math.max(0, num(el.receipts, 0) - num(el.expenses, 0));
+  }
+
+  function calc(profit, o) {
+    var fed = T.selfEmployedFederal({ profit: profit, wages: o.w2, healthPremiums: 0, status: o.status });
+    var incomeTaxTotal = fed.incomeTax;
+    var stateTax = profit * (o.stateRate / 100);
+    var due = Math.max(0, fed.se.total + incomeTaxTotal - o.withheld);
+    var quarterly = due / 4;
+
+    /* what the freelance income adds on top of the tax the salary already owes */
+    var base = T.selfEmployedFederal({ profit: 0, wages: o.w2, status: o.status });
+    var extra = (fed.se.total + fed.incomeTax) - base.incomeTax;
+
+    return {
+      profit: profit,
+      net: fed.se.net,
+      ss: fed.se.ss,
+      med: fed.se.med,
+      addl: fed.se.addl,
+      se: fed.se.total,
+      half: fed.se.half,
+      agi: fed.agi,
+      taxableBeforeQbi: fed.taxableBeforeQbi,
+      qbi: fed.qbi,
+      taxable: fed.taxable,
+      fit: fed.incomeTax,
+      stateTax: stateTax,
+      due: due,
+      quarterly: quarterly,
+      extra: extra,
+      effective: profit > 0 ? (fed.se.total + fed.incomeTax + stateTax) / profit : 0,
+      setAside: profit > 0 ? (fed.se.total + fed.incomeTax + stateTax) / profit : 0
+    };
+  }
+
+  function lineRow(label, note, value, total) {
+    return '<li' + (total ? ' class="total"' : '') + '><span class="lbl">' + label +
+      (note ? '<small>' + note + '</small>' : '') + '</span><span class="amt">' + value + '</span></li>';
+  }
+
+  function render() {
+    var o = {
+      status: el.status.value,
+      w2: num(el.w2, 0),
+      stateRate: Math.min(15, num(el.state, 0)),
+      withheld: num(el.withheld, 0)
+    };
+    var r = calc(readProfit(), o);
+
+    el.outMain.textContent = money0(r.se);
+    if (r.se === 0) {
+      el.outSub.textContent = "No self-employment tax: net earnings are under the $400 threshold. Income tax may still apply.";
+    } else {
+      el.outSub.textContent = "15.3% on " + money0(r.net) + " of net earnings (92.35% of " + money0(r.profit) +
+        "). Half of it — " + money0(r.half) + " — comes back as an income tax deduction.";
+    }
+
+    el.outFit.textContent = money0(r.fit);
+    el.outTotal.textContent = money0(r.fit + r.se);
+    el.outEff.textContent = pctText(r.effective * 100);
+    el.outQuarter.textContent = money0(r.quarterly);
+
+    var setPct = r.profit > 0 ? (r.setAside * 100) : 0;
+    el.outSet.textContent = pctText(setPct) + " (" + money(r.setAside * 1000, 0) + " in every $1,000)";
+    el.outSetSub.textContent = o.stateRate > 0
+      ? "Federal and the " + pctText(o.stateRate) + " state rate you entered."
+      : "Federal only — add your state rate for the full reserve.";
+
+    var html = "";
+    html += lineRow("Net profit", "Schedule C, line 31", money0(r.profit));
+    html += lineRow("Net earnings", "92.35% of profit", money0(r.net));
+    html += lineRow("Social Security", "12.4% up to the $184,500 base", money0(r.ss));
+    html += lineRow("Medicare", "2.9%, no cap", money0(r.med));
+    if (r.addl > 0) html += lineRow("Additional Medicare", "0.9% above the threshold", money0(r.addl));
+    html += lineRow("Self-employment tax", "Schedule SE, line 12", money0(r.se), true);
+    html += lineRow("Half of SE tax", "deductible against income tax", "−" + money0(r.half));
+    html += lineRow("Adjusted gross income", "profit + wages − ½ SE tax", money0(r.agi));
+    html += lineRow("Standard deduction", "2026 amount for your status", "−" + money0(T.standardDeduction(o.status)));
+    html += lineRow("QBI deduction", r.qbi.limited ? "not applied above the threshold" : "20% of profit − ½ SE tax",
+      r.qbi.limited ? "—" : "−" + money0(r.qbi.amount));
+    html += lineRow("Taxable income", "", money0(r.taxable));
+    html += lineRow("Federal income tax", "2026 brackets", money0(r.fit));
+    if (o.stateRate > 0) html += lineRow("State income tax", pctText(o.stateRate) + " of profit", money0(r.stateTax));
+    html += lineRow("Total tax on this work", o.withheld > 0 ? "before withholding already paid" : "", money0(r.fit + r.se + r.stateTax), true);
+    el.breakdown.innerHTML = html;
+
+    var note = "2026 federal rules. State tax appears only at the rate you enter.";
+    if (o.withheld > 0) {
+      note += " Of the total, " + money0(r.due) + " is still to pay after " + money0(o.withheld) + " withheld.";
+    }
+    if (o.w2 > 0) {
+      note += " The freelance profit adds " + money0(r.extra) + " on top of the tax the salary already owes.";
+    }
+    el.outNote.textContent = note;
+
+    /* quarterly table */
+    var qh = "";
+    for (var i = 0; i < QUARTERS.length; i++) {
+      qh += "<tr><td>" + QUARTERS[i].name + "</td><td>" + QUARTERS[i].period + "</td><td>" +
+        QUARTERS[i].due + "</td><td>" + money0(r.quarterly) + "</td></tr>";
+    }
+    el.qBody.innerHTML = qh;
+
+    /* same rules at other profit levels */
+    var levels = [30000, 50000, 60000, 80000, 100000, 150000, 200000, 300000];
+    var lh = "";
+    for (var j = 0; j < levels.length; j++) {
+      var rr = calc(levels[j], o);
+      var current = Math.abs(levels[j] - r.profit) < 1;
+      lh += "<tr" + (current ? ' class="best"' : "") + "><td>" + money0(levels[j]) + (current ? '<span class="tag">yours</span>' : "") +
+        "</td><td>" + money0(rr.se) + "</td><td>" + money0(rr.fit) + "</td><td>" + money0(rr.fit + rr.se) +
+        "</td><td>" + pctText(rr.effective * 100) + "</td><td>" + money(rr.setAside * 1000, 0) + "</td></tr>";
+    }
+    el.levelBody.innerHTML = lh;
+  }
+
+  /* ── modes ── */
+
+  function setMode(mode) {
+    state.mode = mode;
+    var p = mode === "profit";
+    el.tabProfit.setAttribute("aria-selected", p ? "true" : "false");
+    el.tabReceipts.setAttribute("aria-selected", p ? "false" : "true");
+    el.fieldProfit.classList.toggle("hidden", !p);
+    el.fieldReceipts.classList.toggle("hidden", p);
+  }
+
+  el.tabProfit.addEventListener("click", function () { setMode("profit"); syncUrl(); render(); });
+  el.tabReceipts.addEventListener("click", function () { setMode("receipts"); syncUrl(); render(); });
+
+  /* ── shareable link ── */
+
+  function v(node) {
+    var n = parseFloat(String(node.value).replace(/,/g, ""));
+    if (!isFinite(n) || n < 0) return "0";
+    return String(Math.round(n * 100) / 100);
+  }
+
+  function shareParams() {
+    var p = new URLSearchParams();
+    p.set("mode", state.mode);
+    p.set("profit", v(el.profit));
+    p.set("rec", v(el.receipts));
+    p.set("exp", v(el.expenses));
+    p.set("st", el.status.value);
+    p.set("w2", v(el.w2));
+    p.set("state", v(el.state));
+    p.set("wh", v(el.withheld));
+    return p.toString();
+  }
+
+  var urlReady = false, urlTimer = null;
+  function syncUrl() {
+    if (!urlReady) return;
+    window.clearTimeout(urlTimer);
+    urlTimer = window.setTimeout(function () {
+      try { window.history.replaceState(null, "", window.location.pathname + "?" + shareParams()); }
+      catch (e) { /* the copy button still works */ }
+    }, 400);
+  }
+
+  function applyParams() {
+    var q;
+    try { q = new URLSearchParams(window.location.search); } catch (e) { return; }
+
+    var m = q.get("mode");
+    if (m === "profit" || m === "receipts") setMode(m);
+
+    var st = q.get("st");
+    if (st && el.status.querySelector('option[value="' + st + '"]')) el.status.value = st;
+
+    function setNum(node, key, lo, hi) {
+      var raw = q.get(key);
+      if (raw === null || raw === "") return;
+      var n = parseFloat(String(raw).replace(/,/g, ""));
+      if (!isFinite(n)) return;
+      if (lo !== undefined) n = Math.max(lo, n);
+      if (hi !== undefined) n = Math.min(hi, n);
+      node.value = String(n);
+    }
+    setNum(el.profit, "profit", 0);
+    setNum(el.receipts, "rec", 0);
+    setNum(el.expenses, "exp", 0);
+    setNum(el.w2, "w2", 0);
+    setNum(el.state, "state", 0, 15);
+    setNum(el.withheld, "wh", 0);
+  }
+
+  function copyText(text, statusEl, okMsg) {
+    function done() { statusEl.textContent = okMsg; window.setTimeout(function () { statusEl.textContent = ""; }, 4000); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { statusEl.textContent = "Copy failed — select the text and copy it."; }
+      document.body.removeChild(ta);
+    }
+  }
+
+  el.copyLink.addEventListener("click", function () {
+    copyText(window.location.origin + window.location.pathname + "?" + shareParams(), el.copyStatus, "Link copied with these numbers.");
+  });
+
+  el.form.addEventListener("input", function () { syncUrl(); render(); });
+  el.form.addEventListener("change", function () { syncUrl(); render(); });
+  el.form.addEventListener("submit", function (e) { e.preventDefault(); render(); });
+  el.form.addEventListener("reset", function () {
+    window.setTimeout(function () {
+      setMode("profit");
+      try { window.history.replaceState(null, "", window.location.pathname); } catch (e) { /* ignore */ }
+      render();
+    }, 0);
+  });
+
+  applyParams();
+  setMode(state.mode);
+  render();
+  urlReady = true;
+  syncUrl();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contractor vs. Employee Calculator — 1099 Rate That Matches a Salary | Ratecraft</title>
+<meta name="description" content="Turn a W-2 salary into the contractor revenue and hourly rate that leaves you no worse off — or turn a 1099 rate back into the salary it matches. Both halves of payroll tax, employer benefits, a 401(k) match, health cover, business costs and unpaid weeks are priced in. Free, no sign-up, nothing stored.">
+<link rel="canonical" href="https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/contractor-vs-employee-calculator/">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0f766e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ratecraft">
+<meta property="og:url" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/contractor-vs-employee-calculator/">
+<meta property="og:title" content="Contractor vs. Employee Calculator (1099 vs. W-2)">
+<meta property="og:description" content="What contract rate matches a $90,000 salary? $116,168 a year, or $78.92 an hour — after both halves of payroll tax, benefits, health cover and unpaid weeks.">
+<meta property="og:image" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-contract.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ratecraft contractor vs employee calculator: a $90,000 salary needs $116,168 of contract revenue, $78.92 an hour">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Contractor vs. Employee Calculator (1099 vs. W-2)">
+<meta name="twitter:description" content="A $90,000 salary equals $116,168 of contract revenue at 1,472 billable hours. Convert either direction, tax and benefits included.">
+<meta name="twitter:image" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-contract.png">
+<meta name="twitter:image:alt" content="Ratecraft: $90,000 salary needs $116,168 of contract revenue">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='45' font-family='Helvetica,Arial,sans-serif' font-size='38' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/tool.css">
+<style>
+  .quick{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:15px 18px;margin:22px 0 0;font-size:15.5px;color:#2b3138;max-width:none}
+  .quick strong{color:var(--ink)}
+  .quick .q-h{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+  table.compare.three th:nth-child(n+2),table.compare.three td:nth-child(n+2){text-align:right}
+  table.compare.three td:first-child{white-space:normal}
+  table.compare.three td{white-space:nowrap}
+  table.compare.three tr.split td{border-top:2px solid var(--line);font-weight:700}
+  table.compare.three td .ln{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+  .delta{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 16px;font-size:12.5px;color:var(--muted)}
+  .delta span{background:#fafaf9;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+  .delta b{color:var(--ink);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../../"><span class="mark">R</span> Ratecraft</a>
+    <nav class="toc" aria-label="Site">
+      <a href="../../">Rate Calculator</a>
+      <a href="../fee-calculator/">Fee Calculator</a>
+      <a href="../ai-cost-calculator/">AI Cost Calculator</a>
+      <a href="./" aria-current="page">Salary ↔ Contract</a>
+      <a href="../self-employment-tax-calculator/">1099 Tax</a>
+      <a href="../../articles/">Guides</a>
+      <a href="../../about/">About</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> <span>/</span> <span>Contractor vs employee calculator</span></nav>
+
+    <div class="hero">
+      <span class="eyebrow">Free tool · No sign-up</span>
+      <h1>Contractor vs. employee calculator</h1>
+      <p class="lede">A salary and a contract rate are not the same money in different clothes. Give this a $90,000 offer and it returns the contract revenue and hourly rate that leave you exactly where the salary would — after both halves of payroll tax, the employer's benefits, your own health cover, business costs and the weeks nobody pays you for. It runs both ways.</p>
+      <p class="hero-meta">US federal rules for tax year 2026: Schedule SE, Form 8959, Rev. Proc. 2025-32, the $184,500 Social Security wage base and the §199A deduction. Nothing you type leaves the page.</p>
+    </div>
+
+    <div class="tool" id="calculator">
+      <!-- ───────── INPUT ───────── -->
+      <form class="card card-pad" id="calc-form" novalidate>
+        <div class="tabs" role="tablist" aria-label="Direction">
+          <button type="button" role="tab" id="tab-salary" aria-selected="true" aria-controls="panel-inputs" data-mode="salary">I have a salary</button>
+          <button type="button" role="tab" id="tab-rate" aria-selected="false" aria-controls="panel-inputs" data-mode="rate">I have a contract rate</button>
+        </div>
+
+        <div id="panel-inputs">
+          <div class="field">
+            <div class="label-row"><label for="status">Filing status (2026)</label></div>
+            <select id="status">
+              <option value="single" selected>Single</option>
+              <option value="mfj">Married filing jointly</option>
+              <option value="hoh">Head of household</option>
+            </select>
+            <p class="hint">Sets the income tax brackets, the standard deduction and the Additional Medicare threshold. Federal only.</p>
+          </div>
+
+          <div class="field" id="field-salary">
+            <div class="label-row"><label for="salary">W-2 salary on the table</label></div>
+            <div class="input-group">
+              <span class="prefix">$</span>
+              <input type="number" id="salary" inputmode="decimal" min="0" step="1000" value="90000">
+            </div>
+            <p class="hint">Gross annual pay, before tax and before anything the employer adds on top.</p>
+          </div>
+
+          <div class="field hidden" id="field-rate">
+            <div class="label-row"><label for="rate">Your contract rate</label></div>
+            <div class="input-group">
+              <span class="prefix">$</span>
+              <input type="number" id="rate" inputmode="decimal" min="0" step="5" value="75">
+              <span class="suffix">per hour</span>
+            </div>
+            <p class="hint">What the client pays you per billable hour, before the platform's cut if there is one.</p>
+          </div>
+
+          <div class="preset-box">
+            <p class="p-title">Time you can bill</p>
+            <div class="grid2">
+              <div class="field" style="margin:0">
+                <div class="label-row"><label for="hours">Billable hours a week</label></div>
+                <div class="input-group">
+                  <input type="number" id="hours" inputmode="decimal" min="1" max="80" step="1" value="32">
+                  <span class="suffix">hrs</span>
+                </div>
+              </div>
+              <div class="field" style="margin:0">
+                <div class="label-row"><label for="weeks">Weeks you can bill a year</label></div>
+                <div class="input-group">
+                  <input type="number" id="weeks" inputmode="decimal" min="1" max="52" step="1" value="46">
+                  <span class="suffix">wks</span>
+                </div>
+              </div>
+            </div>
+            <p class="preset-note">32 billable hours out of a 40-hour week is 46 weeks a year once holidays, sick days and gaps between clients come out. 2,080 hours is what an employee is paid for, not what a contractor can invoice.</p>
+          </div>
+
+          <details class="adv" id="advanced">
+            <summary><span><span class="sum-tag">Costs</span>What the two packages include</span></summary>
+            <div class="adv-body">
+              <div class="field">
+                <div class="label-row"><label for="benefits">Employer-paid benefits, per year</label></div>
+                <div class="input-group">
+                  <span class="prefix">$</span>
+                  <input type="number" id="benefits" inputmode="decimal" min="0" step="500" value="7000">
+                </div>
+                <p class="hint">What the employer puts in that never shows on the payslip: its share of health premiums, life and disability cover, an HSA contribution. Employer health contributions for family cover commonly land between $6,000 and $20,000.</p>
+              </div>
+              <div class="field">
+                <div class="label-row"><label for="match">Employer retirement match, per year</label></div>
+                <div class="input-group">
+                  <span class="prefix">$</span>
+                  <input type="number" id="match" inputmode="decimal" min="0" step="500" value="2700">
+                </div>
+                <p class="hint">A 3% match on $90,000. It is your money, so it counts as value delivered — a contractor who wants the same has to fund it from revenue, which this tool does not treat as lost.</p>
+              </div>
+              <div class="grid2">
+                <div class="field">
+                  <div class="label-row"><label for="costs">Business costs, per year</label></div>
+                  <div class="input-group">
+                    <span class="prefix">$</span>
+                    <input type="number" id="costs" inputmode="decimal" min="0" step="250" value="3000">
+                  </div>
+                  <p class="hint">Software, hardware, insurance, coworking, accounting. Deductible, but still paid.</p>
+                </div>
+                <div class="field">
+                  <div class="label-row"><label for="health">Health cover you buy yourself</label></div>
+                  <div class="input-group">
+                    <span class="prefix">$</span>
+                    <input type="number" id="health" inputmode="decimal" min="0" step="500" value="6000">
+                  </div>
+                  <p class="hint">A marketplace plan. Deductible against income tax, not against self-employment tax.</p>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="copy-link-btn">Copy a link to this calculation</button>
+          <button type="reset" class="btn" id="reset-btn">Reset</button>
+        </div>
+        <p class="sr-status" id="copy-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <!-- ───────── RESULT ───────── -->
+      <aside class="card card-pad result" aria-live="polite">
+        <div class="result-head"><h2 id="result-label">The contract rate that matches</h2></div>
+        <p class="big"><span id="out-main">—</span></p>
+        <p class="sub" id="out-sub">Enter a figure to see the comparison.</p>
+
+        <dl class="mini-grid">
+          <div class="mini"><dt>Contract revenue</dt><dd id="out-revenue">—</dd></div>
+          <div class="mini"><dt>Premium over salary</dt><dd id="out-premium">—</dd></div>
+          <div class="mini"><dt>Kept as an employee</dt><dd id="out-kept-w2">—</dd></div>
+          <div class="mini"><dt>Kept as a contractor</dt><dd id="out-kept-1099">—</dd></div>
+        </dl>
+
+        <div class="delta">
+          <span>Billable hours <b id="out-hours">—</b></span>
+          <span>Per hour kept <b id="out-perhour">—</b></span>
+          <span>Payroll tax <b id="out-payroll">—</b></span>
+        </div>
+
+        <h2 style="font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0 0 6px">Line by line</h2>
+        <div class="table-wrap" style="margin:0">
+          <table class="compare three" id="side-table">
+            <thead><tr><th>Line</th><th>Employee</th><th>Contractor</th></tr></thead>
+            <tbody id="side-body"></tbody>
+          </table>
+        </div>
+        <p class="note" id="out-note">Federal tax only. State income tax, paid leave and workers' compensation are not modelled.</p>
+      </aside>
+    </div>
+
+    <div class="quick">
+      <span class="q-h">Short answer</span>
+      A contract rate usually has to be <strong>25–35% above the salary it replaces</strong> — at the defaults on this page, 29%. The reason is not one thing but four: the contractor pays both halves of Social Security and Medicare, buys the benefits the employer used to provide, carries the business costs, and can only invoice the hours that are actually billable. A $90,000 salary with $7,000 of benefits and a 3% match is <strong>$116,168 a year</strong> of contract revenue, or <strong>$78.92 an hour</strong> across 1,472 billable hours.
+    </div>
+
+    <section id="how" class="prose">
+      <h2>Why a contract rate has to be higher than the salary</h2>
+      <p>The offer looks comparable because both numbers are annual. Behind them, the two arrangements are taxed and costed differently in four places, and two more work in the contractor's favour.</p>
+      <div class="cols">
+        <div>
+          <h3>1. Both halves of payroll tax</h3>
+          <p>An employee pays 6.2% for Social Security up to $184,500 and 1.45% for Medicare; the employer pays the same again and never shows it to you. A contractor pays both halves as one self-employment tax: 15.3% of 92.35% of net profit. On $100,000 of profit that is <strong>$14,130</strong> against <strong>$7,650</strong> of employee FICA. Half of the self-employment tax comes back as an income tax deduction, which softens the income tax but not the payroll tax.</p>
+          <h3>2. Benefits the employer used to pay for</h3>
+          <p>Health cover is the big one, then a retirement match, life and disability insurance, an HSA top-up. All of it turns into revenue the contractor has to earn first. Paid leave is worse than it looks: an employee is paid for the holiday, a contractor simply does not bill that week, and the annual total has to absorb it.</p>
+        </div>
+        <div>
+          <h3>3. Costs of doing the work</h3>
+          <p>Laptop, software subscriptions, professional liability cover, a desk, an accountant. They reduce taxable profit, so the real cost is the expense minus the tax saved on it — not the full amount, and not zero either.</p>
+          <h3>4. Hours that cannot be invoiced</h3>
+          <p>Sales, proposals, invoicing, admin, learning, and the quiet weeks between clients. A 40-hour week is often 30 billable hours. The same annual revenue spread over fewer hours is a higher hourly rate, which is why 2,080 hours a year is the wrong divisor for a contractor.</p>
+          <h3>Two things that go the other way</h3>
+          <p>The §199A deduction lets a contractor deduct 20% of qualified business income, and health premiums and retirement contributions are deductible in ways an employee's rarely are. The calculator applies both, which is why the premium is not simply the 15.3% payroll tax.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="method" class="prose">
+      <h2>What the calculation actually does</h2>
+      <p>Both sides are reduced to one comparable number: <strong>money you keep</strong>, meaning cash left after every tax and cost entered, plus the employer's retirement match on the W-2 side (it is untaxed compensation that lands in your account) and nothing on the contractor side (a solo 401(k) contribution is your own money moved, not a gain). The contract figure is then found by solving the same calculation in reverse.</p>
+      <div class="formula">
+employee &nbsp;— keep = salary − 7.65% FICA − income tax(salary − standard deduction) + benefits + match<br>
+contractor — keep = revenue − costs − health − SE tax − income tax(profit − ½ SE tax − health − standard deduction − QBI)<br>
+SE tax &nbsp;&nbsp;&nbsp;— 12.4% × min(92.35% × profit, $184,500) + 2.9% × 92.35% × profit
+      </div>
+      <p>The reverse direction is a bisection, not a formula: the break-even revenue appears on both sides of the tax calculation, so the tool narrows the range until the two "keep" figures agree to the cent.</p>
+
+      <h3>A worked example, at the defaults</h3>
+      <p>A $90,000 salary, $7,000 of employer benefits, a $2,700 match, $3,000 of business costs, $6,000 of health cover, 32 billable hours across 46 weeks (1,472 hours), single filer.</p>
+      <div class="table-wrap">
+        <table class="roles">
+          <thead><tr><th>Line</th><th>Employee</th><th>Contractor</th></tr></thead>
+          <tbody>
+            <tr><td>Gross pay / contract revenue</td><td>$90,000</td><td>$116,168</td></tr>
+            <tr><td>Business costs and health cover</td><td>—</td><td>−$9,000</td></tr>
+            <tr><td>Payroll tax (FICA / self-employment)</td><td>−$6,885</td><td>−$15,990</td></tr>
+            <tr><td>Federal income tax</td><td>−$10,970</td><td>−$9,333</td></tr>
+            <tr><td>Employer benefits and match</td><td>+$9,700</td><td>—</td></tr>
+            <tr><td><strong>Kept</strong></td><td><strong>$81,845</strong></td><td><strong>$81,845</strong></td></tr>
+            <tr><td>Per hour</td><td>$39.35 on 2,080 paid hours</td><td>$55.60 on 1,472 billable hours</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The contractor's income tax is <em>lower</em> than the employee's — the §199A deduction of $16,615 and the half-SE deduction do that — but the payroll tax is $9,105 higher, and the $9,000 of costs is money the employee never spends. The gap has to be closed with revenue: <strong>$26,168 more</strong>, which is 29.1% above the salary.</p>
+      <p>Note what the hourly figures say. The employee "earns" $43.27 an hour on paper and $39.35 after tax; the contractor bills $78.92 and keeps $55.60. Comparing $43.27 with $78.92 overstates the contractor's advantage by a third, and comparing $43.27 with $55.60 gets it about right.</p>
+    </section>
+
+    <section id="billable-hours" class="prose">
+      <h2>The same revenue at different billable hours</h2>
+      <p>Break-even revenue depends on costs and tax, not on how many hours you bill. The hourly rate does depend on it, and this is where most contractor quotes go wrong: the rate is set at 40 billable hours and lived at 28.</p>
+      <div class="table-wrap">
+        <table class="compare" id="sens-table">
+          <thead><tr><th>Billable hrs / week</th><th>Hours a year</th><th>Contract revenue</th><th>Salary it matches</th><th>Rate needed</th></tr></thead>
+          <tbody id="sens-body"></tbody>
+        </table>
+      </div>
+      <p class="src-note">Same costs, benefits and filing status as the calculator above. In the "I have a salary" direction the revenue is fixed and the rate moves; in the "I have a contract rate" direction the rate is fixed and the revenue moves.</p>
+    </section>
+
+    <section id="quote" class="prose">
+      <h2>The sentence to put in the email</h2>
+      <p>Numbers win arguments they are allowed to enter. This is the version a client can check line by line — the total, the hours it assumes, and what it replaces. It reads best as the second paragraph of a reply, after you have said yes to the work.</p>
+      <div class="quote-controls">
+        <div class="field" style="margin:0">
+          <div class="label-row"><label for="client-name">Client's first name (optional)</label></div>
+          <input type="text" id="client-name" placeholder="Sarah" autocomplete="off" maxlength="40">
+        </div>
+      </div>
+      <pre class="quote-text" id="quote-text">Enter a figure above and the wording builds itself.</pre>
+      <div class="actions">
+        <button type="button" class="btn primary" id="copy-quote-btn">Copy the message</button>
+        <button type="button" class="btn" id="copy-summary-btn">Copy the numbers only</button>
+      </div>
+      <p class="sr-status" id="quote-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="mistakes" class="prose">
+      <h2>Where this comparison usually goes wrong</h2>
+      <div class="cols">
+        <div>
+          <h3>Dividing the salary by 2,080</h3>
+          <p>$116,168 ÷ 2,080 is $55.85 an hour, and quoting that loses about $23 an hour. The divisor should be the hours you can actually invoice — nearer 1,400–1,600 for most solo contractors.</p>
+          <h3>Adding 30% and stopping</h3>
+          <p>The percentage is not a constant. It is 43% at a $60,000 salary and 12% at $200,000 on the same assumptions, because fixed costs and the standard deduction weigh more on a small income. Re-run it when the salary changes.</p>
+        </div>
+        <div>
+          <h3>Forgetting that the employer's half is real</h3>
+          <p>An employer's 7.65% and its benefit contributions are compensation even though they never appear on a payslip. Leaving them out makes contracting look better than it is; counting them as cash makes it look worse.</p>
+          <h3>Treating the result as a rate card</h3>
+          <p>This is a floor, not a price. It says what leaves you even. It says nothing about what the market pays, what the work is worth to the client, or the risk of a month with no invoice — all of which belong above the floor.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="limits" class="prose">
+      <h2>What it does not model</h2>
+      <ul>
+        <li><strong>State and local income tax.</strong> Several states tax the two arrangements differently, and a few cities add a local wage or business tax. <a href="../self-employment-tax-calculator/">The 1099 tax calculator</a> takes a state rate you enter.</li>
+        <li><strong>Paid leave, unemployment insurance, workers' compensation, disability cover.</strong> A contractor has none of these by default. If you would buy them, add the premiums to business costs.</li>
+        <li><strong>Retirement contributions.</strong> A SEP-IRA or solo 401(k) contribution is your own money moved into an account, so it is neither a cost nor a gain here. What the employee's match is worth is counted separately.</li>
+        <li><strong>An S corporation.</strong> Paying yourself a salary from an S corp changes the payroll tax arithmetic entirely — reasonable compensation, distributions, the QBI wage limit. This tool assumes a sole proprietor filing Schedule C.</li>
+        <li><strong>Classification law.</strong> Whether a role may legally be a 1099 engagement is a facts test — control, investment, opportunity for profit or loss — not a number in a calculator. The IRS writes it up in Publication 15-A, and getting it wrong costs the employer back taxes, not just the worker.</li>
+        <li><strong>Credits, itemised deductions, the AMT, the net investment income tax.</strong> The standard deduction is assumed and no credit is applied.</li>
+      </ul>
+      <div class="callout"><strong>Independent estimator, not tax advice.</strong> Ratecraft is not a tax preparer, an accountant or a law firm. The federal figures are the published 2026 amounts from the IRS and are listed on the page so you can check them; your state, your deductions and your circumstances can move the answer by thousands. Use this to set a floor and to explain it, then confirm the filing position with someone who prepares returns.</div>
+    </section>
+
+    <section id="faq" class="prose">
+      <h2>Questions people ask before switching</h2>
+
+      <details class="faq"><summary>How much more should a 1099 rate be than a salary?</summary>
+        <p>On the defaults here, 29% — and the range that matters is roughly 20% to 45% depending on income, benefits and how many hours you can bill. A $60,000 salary needs 43% more because fixed costs eat a larger share; a $200,000 salary needs about 12% because the payroll tax stops at the Social Security wage base. Anyone quoting a single number for every situation is quoting their own situation.</p>
+      </details>
+
+      <details class="faq"><summary>What is the 1099 equivalent of a $100,000 salary?</summary>
+        <p>With $7,000 of employer benefits, a 3% match, $3,000 of business costs, $6,000 of health cover and 1,472 billable hours, a $100,000 salary for a single filer matches <strong>$126,288</strong> of contract revenue — $85.79 an hour, 26.3% more. Drop the benefits to zero and the same salary needs $112,334, which is 12.3% more. The benefits package is most of the difference at that income.</p>
+      </details>
+
+      <details class="faq"><summary>Is 1099 better than W-2 financially?</summary>
+        <p>Rarely on the same gross number, often on the same total cost to the client. The contractor's advantage is not the tax code — it is that a contractor can charge more per hour, deduct more, and keep a client that an employer would have charged out at three times the salary. The employee's advantage is stability, benefits and someone else paying half the payroll tax. This tool prices the second half of that sentence; it cannot price the first.</p>
+      </details>
+
+      <details class="faq"><summary>How many billable hours should I use?</summary>
+        <p>The hours you can invoice, not the hours you work. A 40-hour week with sales, admin, invoicing and learning is often 28–32 billable hours, and 46–48 working weeks is realistic once holidays, sick days and gaps come out. That lands near 1,300–1,550 hours a year for most solo contractors. If you bill more, your rate can be lower — but only if the extra hours are genuinely there every week.</p>
+      </details>
+
+      <details class="faq"><summary>Does a contractor really pay double Social Security and Medicare?</summary>
+        <p>Yes, in one step rather than two. Self-employment tax is 15.3% of 92.35% of net profit — the 92.35% exists so the tax is charged on roughly the same base the employer and employee shares are charged on. Half of the tax is then deductible against income tax, which returns 15.3% × 92.35% ÷ 2 × your marginal rate. At the 22% bracket that is about 1.6% of profit, so the net cost over an employee's FICA is real but smaller than the headline doubled rate suggests.</p>
+      </details>
+
+      <details class="faq"><summary>Why is the contractor's income tax lower than the employee's?</summary>
+        <p>Three deductions an employee does not get: half of the self-employment tax, health premiums paid out of pocket, and the §199A deduction of 20% of qualified business income. In the worked example they save $1,637 of income tax, against $9,105 of extra payroll tax. Above roughly $200,000 of taxable income for a single filer the §199A rules bring in wage and property limits, and this calculator stops applying the deduction there rather than overstate it.</p>
+      </details>
+
+      <details class="faq"><summary>Does this include state tax?</summary>
+        <p>No — federal only. State income tax differs enough between the two arrangements (and between states) that a single rate would mislead. Run the federal comparison here, then add your state's rate to the contract side yourself, or use the <a href="../self-employment-tax-calculator/">1099 tax calculator</a>, which accepts a state rate for the total.</p>
+      </details>
+
+      <details class="faq"><summary>Can I use this to justify a rate increase to an existing client?</summary>
+        <p>You can, and it is the honest version of the argument: the numbers are their numbers too, and the page is public. What it will not do is make a rate increase feel small. If the increase is large, the <a href="../../articles/raise-your-rates-email-templates/">rate increase templates</a> handle the pacing, and the <a href="../../">hourly rate calculator</a> handles the part this tool leaves out — what your particular year actually needs to earn.</p>
+      </details>
+
+      <details class="faq"><summary>Is anything I type saved?</summary>
+        <p>No. The arithmetic runs in your browser, there is no account and no server. A shared link carries the numbers in the URL itself — if you send one, the recipient sees the figures you entered, and nothing is stored anywhere else.</p>
+      </details>
+    </section>
+
+    <section id="related" class="prose">
+      <h2>Keep going</h2>
+      <div class="guides">
+        <a class="guide" href="../../">
+          <span class="k">Tool</span>
+          <h3>Freelance hourly rate calculator</h3>
+          <p>The rate your year needs, built from costs, tax, time off and a target income.</p>
+        </a>
+        <a class="guide" href="../self-employment-tax-calculator/">
+          <span class="k">Tool</span>
+          <h3>1099 self-employment tax calculator</h3>
+          <p>Schedule SE, the income tax on top, and the four quarterly payments.</p>
+        </a>
+        <a class="guide" href="../fee-calculator/">
+          <span class="k">Tool</span>
+          <h3>Freelance &amp; payment fee calculator</h3>
+          <p>What PayPal, Upwork or Fiverr takes out of the rate before it reaches you.</p>
+        </a>
+        <a class="guide" href="../../articles/freelance-tax-reserve-and-expenses/">
+          <span class="k">Tax</span>
+          <h3>How much to hold back for tax</h3>
+          <p>The reserve percentage, the deductions people forget, and what to do with the money in between.</p>
+        </a>
+        <a class="guide" href="../../articles/how-many-billable-hours/">
+          <span class="k">Hours</span>
+          <h3>How many billable hours a year?</h3>
+          <p>Why 2,080 is the wrong number, and what the realistic range looks like.</p>
+        </a>
+        <a class="guide" href="../../articles/how-to-calculate-freelance-hourly-rate/">
+          <span class="k">Start here</span>
+          <h3>How to calculate your freelance hourly rate</h3>
+          <p>The full walkthrough with a worked example you can copy.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- ADSENSE SLOT 2 (bottom of page). Paste the second responsive unit here. -->
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>© <span id="year">2026</span> Ratecraft · Contractor vs employee calculator</div>
+    <nav aria-label="Site">
+      <a href="../../">Rate Calculator</a>
+      <a href="../fee-calculator/">Fee Calculator</a>
+      <a href="../ai-cost-calculator/">AI Cost Calculator</a>
+      <a href="./">Salary ↔ Contract</a>
+      <a href="../self-employment-tax-calculator/">1099 Tax</a>
+      <a href="../../articles/">Guides</a>
+      <a href="../../about/">About</a>
+      <a href="../../privacy/">Privacy</a>
+    </nav>
+  </div>
+  <div class="wrap" style="margin-top:10px"><div>Independent estimator, not tax or legal advice. 2026 federal rates checked December 2026 — verify with the IRS and your state. Figures stay in your browser.</div></div>
+</footer>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/contractor-vs-employee-calculator/#app",
+      "name": "Contractor vs. Employee Calculator (1099 vs. W-2)",
+      "url": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/contractor-vs-employee-calculator/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Convert a W-2 salary into the contractor revenue and hourly rate that leaves the same money after tax, benefits, health cover and unpaid weeks — or convert a 1099 rate back into the salary it matches.",
+      "featureList": [
+        "Salary to contract revenue and hourly rate, and the reverse",
+        "Both halves of Social Security and Medicare, with the 2026 wage base",
+        "2026 federal income tax by filing status, standard deduction and the QBI deduction",
+        "Employer-paid benefits and retirement match priced as compensation",
+        "Billable hours and weeks, so the rate is not divided by 2,080",
+        "Side-by-side line-by-line comparison",
+        "Break-even rate at five levels of billable hours",
+        "Copy-ready message explaining the rate to a client",
+        "Shareable link that reopens the exact calculation"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/" },
+        { "@type": "ListItem", "position": 2, "name": "Contractor vs employee calculator", "item": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/contractor-vs-employee-calculator/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How much more should a 1099 rate be than a salary?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Roughly 20% to 45% more depending on income, benefits and billable hours. A $60,000 salary with employer benefits, business costs and health cover needs about 43% more; a $200,000 salary needs about 12%, because the Social Security part of self-employment tax stops at the $184,500 wage base. At the calculator's defaults a $90,000 salary matches $116,168 of contract revenue, 29% more." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the 1099 equivalent of a $100,000 salary?",
+          "acceptedAnswer": { "@type": "Answer", "text": "About $126,288 of contract revenue, or $85.79 an hour at 1,472 billable hours, for a single filer with $7,000 of employer benefits, a 3% match, $3,000 of business costs and $6,000 of health cover. With no benefits at all the same salary needs $112,334, or 12.3% more." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a contractor pay double Social Security and Medicare?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Self-employment tax is 15.3% of 92.35% of net profit, which covers both the employee and employer shares in one payment. Half of it is deductible against income tax, worth about 1.6% of profit in the 22% bracket, so the net cost above an employee's 7.65% is real but smaller than a doubled rate suggests." }
+        },
+        {
+          "@type": "Question",
+          "name": "How many billable hours should a contractor use to set a rate?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The hours that can actually be invoiced: often 28 to 32 in a 40-hour week, across 46 to 48 working weeks a year, which lands near 1,300 to 1,550 hours. Dividing an annual revenue target by 2,080 hours understates the rate by a third or more." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the calculator include state tax?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No, it is federal only: 2026 income tax brackets, the standard deduction, self-employment tax on Schedule SE, Additional Medicare Tax and the simplified QBI deduction. State income tax varies too much between states and arrangements to assume; add your own rate afterwards." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script src="../../assets/tax-2026.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var T = window.RatecraftTax;
+  var state = { mode: "salary" };
+
+  var el = {
+    form: document.getElementById("calc-form"),
+    tabSalary: document.getElementById("tab-salary"),
+    tabRate: document.getElementById("tab-rate"),
+    fieldSalary: document.getElementById("field-salary"),
+    fieldRate: document.getElementById("field-rate"),
+    status: document.getElementById("status"),
+    salary: document.getElementById("salary"),
+    rate: document.getElementById("rate"),
+    hours: document.getElementById("hours"),
+    weeks: document.getElementById("weeks"),
+    benefits: document.getElementById("benefits"),
+    match: document.getElementById("match"),
+    costs: document.getElementById("costs"),
+    health: document.getElementById("health"),
+    advanced: document.getElementById("advanced"),
+    resultLabel: document.getElementById("result-label"),
+    outMain: document.getElementById("out-main"),
+    outSub: document.getElementById("out-sub"),
+    outRevenue: document.getElementById("out-revenue"),
+    outPremium: document.getElementById("out-premium"),
+    outKeptW2: document.getElementById("out-kept-w2"),
+    outKept1099: document.getElementById("out-kept-1099"),
+    outHours: document.getElementById("out-hours"),
+    outPerHour: document.getElementById("out-perhour"),
+    outPayroll: document.getElementById("out-payroll"),
+    sideBody: document.getElementById("side-body"),
+    outNote: document.getElementById("out-note"),
+    sensBody: document.getElementById("sens-body"),
+    clientName: document.getElementById("client-name"),
+    quoteText: document.getElementById("quote-text"),
+    copyQuote: document.getElementById("copy-quote-btn"),
+    copySummary: document.getElementById("copy-summary-btn"),
+    quoteStatus: document.getElementById("quote-status"),
+    copyLink: document.getElementById("copy-link-btn"),
+    copyStatus: document.getElementById("copy-status")
+  };
+
+  function num(node, fallback) {
+    var v = parseFloat(String(node.value).replace(/,/g, ""));
+    if (!isFinite(v) || v < 0) return fallback;
+    return v;
+  }
+
+  function money(v, dec) {
+    if (!isFinite(v)) v = 0;
+    var d = (typeof dec === "number") ? dec : 0;
+    return "$" + v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  function pctText(v) {
+    var r = Math.round(v * 10) / 10;
+    return (Math.abs(r - Math.round(r)) < 0.05 ? String(Math.round(r)) : r.toFixed(1)) + "%";
+  }
+
+  function readInputs() {
+    return {
+      status: el.status.value,
+      salary: num(el.salary, 90000),
+      rate: num(el.rate, 75),
+      benefits: num(el.benefits, 0),
+      match: num(el.match, 0),
+      hours: Math.max(0.5, num(el.hours, 32)),
+      weeks: Math.min(52, Math.max(1, num(el.weeks, 46))),
+      costs: num(el.costs, 0),
+      health: num(el.health, 0)
+    };
+  }
+
+  /* employee side of the same job */
+  function w2Side(o) {
+    var fica = T.employeeFica(o.salary, o.status);
+    var taxable = Math.max(0, o.salary - T.standardDeduction(o.status));
+    var fit = T.incomeTax(taxable, o.status);
+    var cash = o.salary - fica.total - fit;
+    return {
+      gross: o.salary,
+      fica: fica,
+      fit: fit,
+      taxable: taxable,
+      cash: cash,
+      value: cash + o.benefits + o.match
+    };
+  }
+
+  /* contractor side at a given annual revenue */
+  function cSide(o, revenue) {
+    var profit = Math.max(0, revenue - o.costs);
+    var fed = T.selfEmployedFederal({ profit: profit, wages: 0, healthPremiums: o.health, status: o.status });
+    var cash = revenue - o.costs - o.health - fed.se.total - fed.incomeTax;
+    return {
+      revenue: revenue,
+      profit: profit,
+      se: fed.se,
+      fit: fed.incomeTax,
+      qbi: fed.qbi,
+      taxable: fed.taxable,
+      cash: cash,
+      value: cash
+    };
+  }
+
+  function bisect(fn, lo, hi, target) {
+    for (var i = 0; i < 90; i++) {
+      var mid = (lo + hi) / 2;
+      if (fn(mid) < target) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  var last = null;
+
+  function compute() {
+    var o = readInputs();
+    var billable = o.hours * o.weeks;
+    var out = { o: o, billable: billable };
+
+    if (state.mode === "salary") {
+      out.w2 = w2Side(o);
+      var hi = Math.max(400000, o.salary * 6 + 100000);
+      out.revenue = bisect(function (r) { return cSide(o, r).value; }, 0, hi, out.w2.value);
+      out.c = cSide(o, out.revenue);
+      out.rate = out.revenue / billable;
+      out.premium = o.salary > 0 ? (out.revenue / o.salary - 1) : 0;
+      out.salaryRef = o.salary;
+    } else {
+      out.revenue = o.rate * billable;
+      out.c = cSide(o, out.revenue);
+      out.rate = o.rate;
+      out.salaryRef = bisect(function (s) {
+        var w = w2Side({ salary: s, status: o.status, benefits: o.benefits, match: o.match });
+        return w.value;
+      }, 0, Math.max(600000, out.revenue * 4 + 100000), out.c.value);
+      out.w2 = w2Side({ salary: out.salaryRef, status: o.status, benefits: o.benefits, match: o.match });
+      out.premium = out.salaryRef > 0 ? (out.revenue / out.salaryRef - 1) : 0;
+    }
+    return out;
+  }
+
+  function renderTable(r) {
+    var o = r.o, w = r.w2, c = r.c;
+    var rows = [
+      ["Gross pay / contract revenue", money(w.gross), money(c.revenue), ""],
+      ["Business costs you carry", "—", money(-o.costs), "software, insurance, coworking"],
+      ["Health cover", "—", money(-o.health), "employer-paid on the left, yours on the right"],
+      ["Payroll tax", money(-w.fica.total, 0), money(-c.se.total, 0), "6.2% + 1.45% vs 15.3% of 92.35% of profit"],
+      ["Federal income tax", money(-w.fit, 0), money(-c.fit, 0), "2026 brackets, standard deduction, QBI"],
+      ["Employer benefits and match", money(o.benefits + o.match, 0), "—", "health premiums, retirement match"],
+      ["Money you keep", money(w.value, 0), money(c.value, 0), "after tax, with the match counted as value"],
+      ["Kept per hour", money(w.value / 2080, 2), money(c.value / r.billable, 2), "2,080 paid hours vs billable hours"]
+    ];
+    var html = "";
+    for (var i = 0; i < rows.length; i++) {
+      var last = (i === rows.length - 1);
+      html += '<tr' + (i === 6 ? ' class="split"' : '') + '><td>' + rows[i][0] +
+        '<span class="ln">' + rows[i][3] + '</span></td><td>' + rows[i][1] + '</td><td>' + rows[i][2] + '</td></tr>';
+      if (last) { /* no-op, kept for clarity */ }
+    }
+    el.sideBody.innerHTML = html;
+  }
+
+  function renderSensitivity(r) {
+    var o = r.o;
+    var hoursList = [24, 28, 32, 36, 40];
+    var rows = [];
+    for (var i = 0; i < hoursList.length; i++) {
+      var h = hoursList[i];
+      var billable = h * o.weeks;
+      var revenue, salary;
+      if (state.mode === "salary") {
+        revenue = r.revenue;
+        salary = o.salary;
+      } else {
+        revenue = o.rate * billable;
+        salary = bisect(function (s) {
+          return w2Side({ salary: s, status: o.status, benefits: o.benefits, match: o.match }).value;
+        }, 0, Math.max(600000, revenue * 4 + 100000), cSide(o, revenue).value);
+      }
+      rows.push({
+        h: h,
+        hours: billable,
+        revenue: revenue,
+        salary: salary,
+        rate: billable > 0 ? revenue / billable : 0
+      });
+    }
+    var html = "";
+    for (var j = 0; j < rows.length; j++) {
+      var row = rows[j];
+      var isCurrent = Math.abs(row.h - o.hours) < 0.01;
+      html += "<tr" + (isCurrent ? ' class="best"' : "") + "><td>" + row.h + (isCurrent ? '<span class="tag">yours</span>' : "") +
+        "</td><td>" + Math.round(row.hours).toLocaleString("en-US") +
+        "</td><td>" + money(row.revenue) +
+        "</td><td>" + money(row.salary) +
+        "</td><td>" + money(row.rate, 2) + "</td></tr>";
+    }
+    el.sensBody.innerHTML = html;
+  }
+
+  function quoteText(r) {
+    var o = r.o, w = r.w2, c = r.c;
+    var name = el.clientName.value.trim();
+    var hi = name ? "Hi " + name + ","
+      : "Hello,";
+    var t = "";
+    if (state.mode === "salary") {
+      t = hi + "\n\n" + "I would like to take this on as a contract engagement rather than an employee role. On the $"
+        + Math.round(o.salary).toLocaleString("en-US") + " salary with "
+        + Math.round(o.benefits + o.match).toLocaleString("en-US") + " of benefits, the equivalent contract value is "
+        + money(c.revenue) + " a year — " + money(r.rate, 2) + " an hour across "
+        + Math.round(r.billable).toLocaleString("en-US") + " billable hours."
+        + "\n\nThat covers both halves of Social Security and Medicare ($" + Math.round(c.se.total).toLocaleString("en-US")
+        + "), my own health cover, the software and insurance I carry, and the weeks I do not bill. Because it is revenue rather than salary, nothing is left over beyond it: the two figures leave the same amount after tax."
+        + "\n\nHappy to walk through any line of it.";
+    } else {
+      t = hi + "\n\n" + "On rates: " + money(o.rate, 2) + " an hour across "
+        + Math.round(r.billable).toLocaleString("en-US") + " billable hours is " + money(c.revenue)
+        + " a year of contract revenue, which matches a salary of about " + money(r.salaryRef)
+        + " once both halves of payroll tax, benefits, health cover and unpaid time are counted."
+        + "\n\nThat is the line where the two arrangements leave the same money after tax — it is not a margin on top. If a salaried comparison is easier internally, that is the salary figure to use.";
+    }
+    return t;
+  }
+
+  function summaryText(r) {
+    var o = r.o, w = r.w2, c = r.c;
+    return "Contract vs employee, 2026 federal\n"
+      + "Salary: " + money(o.salary) + "  |  Contract revenue: " + money(c.revenue) + "  |  Rate: " + money(r.rate, 2) + "/hr\n"
+      + "Billable hours: " + Math.round(r.billable).toLocaleString("en-US") + " (" + o.hours + " hrs x " + o.weeks + " weeks)\n"
+      + "Premium over salary: " + pctText(r.premium * 100) + "\n"
+      + "Employee keeps: " + money(w.value) + "  |  Contractor keeps: " + money(c.value) + "\n"
+      + "Payroll tax: " + money(w.fica.total) + " vs " + money(c.se.total) + "\n"
+      + "Federal income tax: " + money(w.fit) + " vs " + money(c.fit) + "\n"
+      + "Costs and health: " + money(o.costs) + " + " + money(o.health) + " = " + money(o.costs + o.health);
+  }
+
+  function render() {
+    var r = compute();
+    last = r;
+    var o = r.o, w = r.w2, c = r.c;
+
+    if (state.mode === "salary") {
+      el.resultLabel.textContent = "The contract rate that matches";
+      el.outMain.innerHTML = money(r.rate, 2) + '<span class="per">an hour</span>';
+      el.outSub.textContent = money(c.revenue) + " a year of contract revenue — " + pctText(r.premium * 100)
+        + " above the " + money(o.salary) + " salary, across " + Math.round(r.billable).toLocaleString("en-US") + " billable hours.";
+    } else {
+      el.resultLabel.textContent = "The salary this contract matches";
+      el.outMain.innerHTML = money(r.salaryRef);
+      el.outSub.textContent = "on " + money(c.revenue) + " of revenue at " + money(o.rate, 2) + " an hour and "
+        + Math.round(r.billable).toLocaleString("en-US") + " billable hours. The contract is " + pctText(r.premium * 100) + " above that salary.";
+    }
+
+    el.outRevenue.textContent = money(c.revenue);
+    el.outPremium.textContent = (r.premium >= 0 ? "+" : "") + pctText(r.premium * 100);
+    el.outKeptW2.textContent = money(w.value);
+    el.outKept1099.textContent = money(c.value);
+    el.outHours.textContent = Math.round(r.billable).toLocaleString("en-US");
+    el.outPerHour.textContent = money(c.value / (r.billable || 1), 2) + " contractor / " + money(w.value / 2080, 2) + " employee";
+    el.outPayroll.textContent = money(c.se.total - w.fica.total);
+
+    renderTable(r);
+    renderSensitivity(r);
+    el.quoteText.textContent = quoteText(r);
+
+    var qbiNote = c.qbi.limited
+      ? "The §199A deduction is not applied above the income threshold — the wage and property limits apply there and this estimate cannot see them."
+      : "The §199A deduction applied here is " + money(c.qbi.amount) + " of contract income.";
+    el.outNote.textContent = "Federal tax only. State income tax, paid leave and workers' compensation are not modelled. " + qbiNote;
+  }
+
+  /* ── mode tabs ── */
+
+  function setMode(mode) {
+    state.mode = mode;
+    var salaryMode = mode === "salary";
+    el.tabSalary.setAttribute("aria-selected", salaryMode ? "true" : "false");
+    el.tabRate.setAttribute("aria-selected", salaryMode ? "false" : "true");
+    el.fieldSalary.classList.toggle("hidden", !salaryMode);
+    el.fieldRate.classList.toggle("hidden", salaryMode);
+    el.quoteText.setAttribute("data-mode", mode);
+  }
+
+  el.tabSalary.addEventListener("click", function () { setMode("salary"); syncUrl(); render(); });
+  el.tabRate.addEventListener("click", function () { setMode("rate"); syncUrl(); render(); });
+
+  /* ── shareable link ── */
+
+  function v(node) {
+    var n = parseFloat(String(node.value).replace(/,/g, ""));
+    if (!isFinite(n) || n < 0) return "0";
+    return String(Math.round(n * 100) / 100);
+  }
+
+  function shareParams() {
+    var p = new URLSearchParams();
+    p.set("mode", state.mode);
+    p.set("st", el.status.value);
+    p.set("sal", v(el.salary));
+    p.set("rate", v(el.rate));
+    p.set("h", v(el.hours));
+    p.set("w", v(el.weeks));
+    p.set("ben", v(el.benefits));
+    p.set("match", v(el.match));
+    p.set("cost", v(el.costs));
+    p.set("health", v(el.health));
+    return p.toString();
+  }
+
+  var urlReady = false, urlTimer = null;
+  function syncUrl() {
+    if (!urlReady) return;
+    window.clearTimeout(urlTimer);
+    urlTimer = window.setTimeout(function () {
+      try { window.history.replaceState(null, "", window.location.pathname + "?" + shareParams()); }
+      catch (e) { /* the copy button still works */ }
+    }, 400);
+  }
+
+  function applyParams() {
+    var q;
+    try { q = new URLSearchParams(window.location.search); } catch (e) { return; }
+
+    var m = q.get("mode");
+    if (m === "rate" || m === "salary") setMode(m);
+
+    var st = q.get("st");
+    if (st && el.status.querySelector('option[value="' + st + '"]')) el.status.value = st;
+
+    function setNum(node, key, lo, hi) {
+      var raw = q.get(key);
+      if (raw === null || raw === "") return;
+      var n = parseFloat(String(raw).replace(/,/g, ""));
+      if (!isFinite(n)) return;
+      if (lo !== undefined) n = Math.max(lo, n);
+      if (hi !== undefined) n = Math.min(hi, n);
+      node.value = String(n);
+    }
+    setNum(el.salary, "sal", 0);
+    setNum(el.rate, "rate", 0);
+    setNum(el.hours, "h", 0.5, 80);
+    setNum(el.weeks, "w", 1, 52);
+    setNum(el.benefits, "ben", 0);
+    setNum(el.match, "match", 0);
+    setNum(el.costs, "cost", 0);
+    setNum(el.health, "health", 0);
+
+    if (num(el.benefits, 0) > 0 || num(el.match, 0) > 0 || num(el.costs, 0) > 0 || num(el.health, 0) > 0) {
+      el.advanced.open = true;
+    }
+  }
+
+  function copyText(text, statusEl, okMsg) {
+    function done() { statusEl.textContent = okMsg; window.setTimeout(function () { statusEl.textContent = ""; }, 4000); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { statusEl.textContent = "Copy failed — select the text and copy it."; }
+      document.body.removeChild(ta);
+    }
+  }
+
+  el.copyLink.addEventListener("click", function () {
+    copyText(window.location.origin + window.location.pathname + "?" + shareParams(), el.copyStatus, "Link copied with these numbers.");
+  });
+
+  el.copyQuote.addEventListener("click", function () {
+    copyText(quoteText(last), el.quoteStatus, "Message copied.");
+  });
+
+  el.copySummary.addEventListener("click", function () {
+    copyText(summaryText(last), el.quoteStatus, "Numbers copied.");
+  });
+
+  el.form.addEventListener("input", function () { syncUrl(); render(); });
+  el.form.addEventListener("change", function () { syncUrl(); render(); });
+  el.form.addEventListener("submit", function (e) { e.preventDefault(); render(); });
+  el.form.addEventListener("reset", function () {
+    window.setTimeout(function () {
+      setMode("salary");
+      el.advanced.open = false;
+      try { window.history.replaceState(null, "", window.location.pathname); } catch (e) { /* ignore */ }
+      render();
+    }, 0);
+  });
+
+  applyParams();
+  setMode(state.mode);
+  render();
+  urlReady = true;
+  syncUrl();
+})();
+</script>
+</body>
+</html>
