@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="Ratecraft">
 <meta property="og:url" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/articles/openai-vs-anthropic-vs-gemini-api-pricing/">
 <meta property="og:title" content="OpenAI vs Anthropic vs Gemini API Pricing (December 2026)">
-<meta property="og:description" content="Thirteen models, one workload, one table: $22.50 a month on the cheapest and $1,800 on the most expensive for exactly the same 90,000 requests.">
+<meta property="og:description" content="Sixteen models, one workload, one table: $22.50 a month on the cheapest and $1,800 on the most expensive for exactly the same 90,000 requests.">
 <meta property="og:image" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-ai.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -132,18 +132,21 @@
         <tr><td>Claude Haiku 4.5</td><td>Anthropic</td><td>$1.00</td><td>$5.00</td><td>$0.10</td><td>$0.0025</td><td>$225.00</td></tr>
         <tr><td>GPT-6.1 Terra</td><td>OpenAI</td><td>$1.00</td><td>$5.00</td><td>$0.05</td><td>$0.0025</td><td>$225.00</td></tr>
         <tr><td>Gemini 4 Hydrogen</td><td>Google</td><td>$1.50</td><td>$7.50</td><td>$0.075</td><td>$0.0037</td><td>$337.50</td></tr>
+        <tr><td>Claude Sonnet 5.5</td><td>Anthropic</td><td>$2.00</td><td>$10.00</td><td>$0.10</td><td>$0.0050</td><td>$450.00</td></tr>
         <tr><td>Claude Sonnet 5</td><td>Anthropic</td><td>$2.00</td><td>$10.00</td><td>$0.20</td><td>$0.0050</td><td>$450.00</td></tr>
         <tr><td>GPT-6.2 Sol</td><td>OpenAI</td><td>$2.00</td><td>$10.00</td><td>$0.10</td><td>$0.0050</td><td>$450.00</td></tr>
         <tr><td>Claude Sonnet 4.6</td><td>Anthropic</td><td>$3.00</td><td>$15.00</td><td>$0.30</td><td>$0.0075</td><td>$675.00</td></tr>
         <tr><td>Gemini 4 Neon</td><td>Google</td><td>$3.00</td><td>$15.00</td><td>$0.15</td><td>$0.0075</td><td>$675.00</td></tr>
         <tr><td>Gemini 4 Carbon</td><td>Google</td><td>$4.00</td><td>$20.00</td><td>$0.20</td><td>$0.0100</td><td>$900.00</td></tr>
+        <tr><td>Claude Opus 5.5</td><td>Anthropic</td><td>$4.00</td><td>$20.00</td><td>$0.20</td><td>$0.0100</td><td>$900.00</td></tr>
         <tr><td>Claude Opus 4.8</td><td>Anthropic</td><td>$5.00</td><td>$25.00</td><td>$0.50</td><td>$0.0130</td><td>$1,125.00</td></tr>
+        <tr><td>Claude Fable 5.2</td><td>Anthropic</td><td>$8.00</td><td>$40.00</td><td>$0.20</td><td>$0.0200</td><td>$1,800.00</td></tr>
         <tr><td>GPT-6.3 Astra</td><td>OpenAI</td><td>$8.00</td><td>$40.00</td><td>$0.40</td><td>$0.0200</td><td>$1,800.00</td></tr>
       </tbody>
     </table>
   </div>
 
-  <p>Eighty times between the cheapest and the most expensive row, for the same 90,000 requests. No other cost in a small software product moves that much without anyone noticing — which is exactly why it goes unnoticed, because nobody puts the alternatives on one page before choosing.</p>
+  <p>Asked for the same 90,000 requests, the range is eighty times — from $22.50 to $1,800 — with no other change to the product. No other cost in a small software product moves that much without anyone noticing — which is exactly why it goes unnoticed, because nobody puts the alternatives on one page before choosing.</p>
 
   <p>The <a href="../../tools/ai-cost-calculator/?mode=cost&amp;in=1000&amp;out=300&amp;pd=3000&amp;days=30">calculator</a> reproduces this table for your own prompt size, and can price it at the January Gemini rate or with caching and batch turned on.</p>
 
@@ -167,13 +170,13 @@
   </ul>
 
   <h2 id="anthropic">Anthropic</h2>
-  <p>Five models in the calculator: <strong>Opus 4.8</strong> $5 / $25, <strong>Sonnet 4.6</strong> $3 / $15, <strong>Sonnet 5</strong> $2 / $10, <strong>Haiku 4.5</strong> $1 / $5 and <strong>Haiku 5.5</strong> $0.10 / $0.50.</p>
+  <p>Eight models in the calculator: <strong>Fable 5.2</strong> $8 / $40, <strong>Opus 5.5</strong> $4 / $20, <strong>Sonnet 5.5</strong> $2 / $10, <strong>Opus 4.8</strong> $5 / $25, <strong>Sonnet 4.6</strong> $3 / $15, <strong>Sonnet 5</strong> $2 / $10, <strong>Haiku 4.5</strong> $1 / $5 and <strong>Haiku 5.5</strong> $0.10 / $0.50.</p>
   <ul>
-    <li><strong>The older model is the more expensive one.</strong> Sonnet 4.6 at $3 / $15 costs 50% more than Sonnet 5 at $2 / $10, and the newer model is the better one. If you set a model name a year ago and never revisited it, that line is where the money is going.</li>
+    <li><strong>The newest models are the cheaper ones.</strong> Opus 5.5 at $4 / $20 costs a fifth less than Opus 4.8 at $5 / $25, and Fable 5.2 at $8 / $40 replaced Fable 5.1 at $10 / $50. Sonnet 5.5 holds the $2 / $10 of Sonnet 5 and cuts the cache-hit rate from $0.20 to $0.10. A model name set a year ago is usually the expensive line in the bill.</li>
     <li><strong>Haiku 5.5 has a prompt-size tier.</strong> $0.10 / $0.50 for prompts up to 100,000 tokens, then $0.50 / $2.50 above — a 5× jump that catches long-document work. The threshold counts cache reads and writes as part of the prompt.</li>
     <li><strong>Cache hits are 10% of input</strong> ($0.50 on Opus 4.8, $0.01 on Haiku 5.5) with writes at 1.25× for the 5-minute cache and 2× for the 1-hour cache.</li>
     <li><strong>Batch is 50% off.</strong> Long context is at standard rates up to the full 1M window on 4.6-and-later models, apart from Haiku 5.5's tier.</li>
-    <li><strong>Newer than this table:</strong> Claude Fable 5.2 ($8 / $40), Claude Opus 5.5 ($4 / $20) and Claude Sonnet 5.5 ($2 / $10) are at list on Anthropic's own pricing page. They sit within a line or two of the models shown, so the comparison does not change direction — but if you are choosing today, price them too.</li>
+    <li><strong>Fable 5.2 and Opus 5.5 are billed differently on cache hits.</strong> Fable 5.2 reads a cache hit at 0.025× the input rate ($0.20) and Opus 5.5 at 0.05× ($0.20), both below the 0.1× most of this list uses, so a cache-heavy workload saves more there than the headline prices suggest.</li>
   </ul>
 
   <h2 id="google">Google</h2>
@@ -232,12 +235,12 @@
   </details>
 
   <details class="faq"><summary>How current are these prices?</summary>
-    <p>Read from OpenAI's API pricing page, Anthropic's platform pricing documentation and Google's Gemini API pricing page in December 2026, standard paid tier in USD. OpenAI added GPT-6.3 Astra on 12 December 2026; Gemini 4 Carbon's introductory rate ended on 30 November 2026; Gemini 3.8 Flash and 3.6 Flash double on 1 January 2027. Providers reprice often, so check the source page before you commit a budget.</p>
+    <p>Read from OpenAI's API pricing page, Anthropic's platform pricing documentation and Google's Gemini API pricing page in December 2026, with Fable 5.2, Opus 5.5 and Sonnet 5.5 re-checked on 15 December 2026, standard paid tier in USD. OpenAI added GPT-6.3 Astra on 12 December 2026; Gemini 4 Carbon's introductory rate ended on 30 November 2026; Gemini 3.8 Flash and 3.6 Flash double on 1 January 2027. Providers reprice often, so check the source page before you commit a budget.</p>
   </details>
 
   <div class="cta">
     <p class="cta-title">Price your own workload</p>
-    <p>Enter your prompt and reply size and your daily volume — the calculator prices all thirteen models, both directions, with caching, batch and the January Gemini rate.</p>
+    <p>Enter your prompt and reply size and your daily volume — the calculator prices all sixteen models, both directions, with caching, batch and the January Gemini rate.</p>
     <a class="btn" href="../../tools/ai-cost-calculator/?mode=cost&amp;in=1000&amp;out=300&amp;pd=3000&amp;days=30">Open the AI cost calculator</a>
     <a class="btn ghost" href="../gemini-flash-2027-price-increase-guide/">Gemini 2027 price change</a>
     <a class="btn ghost" href="../">All guides</a>

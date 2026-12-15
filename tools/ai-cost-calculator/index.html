@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="Ratecraft AI API cost calculator: 1,500 in and 400 out tokens costs $0.007 a request, $105 a month on GPT-6.2 Sol">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AI API Token &amp; Cost Calculator">
-<meta name="twitter:description" content="Prompt size × requests per day × model price for thirteen models — or the other way round: what a $50 month buys.">
+<meta name="twitter:description" content="Prompt size × requests per day × model price for sixteen models — or the other way round: what a $50 month buys.">
 <meta name="twitter:image" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-ai.png">
 <meta name="twitter:image:alt" content="Ratecraft AI cost calculator: $0.007 per request, $105 a month">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='45' font-family='Helvetica,Arial,sans-serif' font-size='38' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
@@ -71,7 +71,7 @@
       <span class="eyebrow">Free tool · No sign-up</span>
       <h1>AI API token &amp; cost calculator</h1>
       <p class="lede">Token prices look tiny and decide whether a feature makes money. Put in the size of a prompt, the size of a reply and how many calls a day, and see what that workload costs on GPT, Claude and Gemini — or turn it round and ask what a $50 month actually buys in calls per day.</p>
-      <p class="hero-meta">USD, standard paid tier, per-million-token list prices checked December 2026. Nothing you type leaves the page.</p>
+      <p class="hero-meta">USD, standard paid tier, per-million-token list prices checked 15 December 2026 — Anthropic's Fable 5.2, Opus 5.5 and Sonnet 5.5 re-checked that day. Nothing you type leaves the page.</p>
     </div>
 
     <div class="tool" id="calculator">
@@ -253,7 +253,7 @@ monthly cost = cost per request × requests per day × days per month
 
     <section id="rates" class="prose">
       <h2>The rates this tool uses</h2>
-      <p>Standard paid tier, USD per million tokens, read from each provider's official pricing page in December 2026. Cached input is the rate for a prompt-cache read, which is what a cached share is billed at.</p>
+      <p>Standard paid tier, USD per million tokens, read from each provider's official pricing page in December 2026 and re-checked on 15 December 2026 for the three newest Claude models. Cached input is the rate for a prompt-cache read, which is what a cached share is billed at.</p>
       <div class="table-wrap">
         <table class="roles">
           <thead><tr><th>Provider</th><th>Model</th><th>Input</th><th>Output</th><th>Cached input</th><th>Note</th></tr></thead>
@@ -262,6 +262,9 @@ monthly cost = cost per request × requests per day × days per month
             <tr><td>OpenAI</td><td>GPT-6.2 Sol</td><td>$2.00</td><td>$10.00</td><td>$0.10</td><td>Batch API at half price</td></tr>
             <tr><td>OpenAI</td><td>GPT-6.1 Terra</td><td>$1.00</td><td>$5.00</td><td>$0.05</td><td>Batch API at half price</td></tr>
             <tr><td>OpenAI</td><td>GPT-6 Luna</td><td>$0.10</td><td>$0.50</td><td>$0.01</td><td>Cheapest tier for simple, high-volume work</td></tr>
+            <tr><td>Anthropic</td><td>Claude Fable 5.2</td><td>$8.00</td><td>$40.00</td><td>$0.20</td><td>Top reasoning tier; down from $10 / $50 on Fable 5.1</td></tr>
+            <tr><td>Anthropic</td><td>Claude Opus 5.5</td><td>$4.00</td><td>$20.00</td><td>$0.20</td><td>Opus-class work at half the price of Opus 4.8</td></tr>
+            <tr><td>Anthropic</td><td>Claude Sonnet 5.5</td><td>$2.00</td><td>$10.00</td><td>$0.10</td><td>Same $2 / $10 as Sonnet 5, with cheaper cache hits</td></tr>
             <tr><td>Anthropic</td><td>Claude Opus 4.8</td><td>$5.00</td><td>$25.00</td><td>$0.50</td><td>Cache writes cost 1.25× input for 5 minutes</td></tr>
             <tr><td>Anthropic</td><td>Claude Sonnet 4.6</td><td>$3.00</td><td>$15.00</td><td>$0.30</td><td>Batch processing at half price</td></tr>
             <tr><td>Anthropic</td><td>Claude Sonnet 5</td><td>$2.00</td><td>$10.00</td><td>$0.20</td><td>Newer and cheaper than Sonnet 4.6; 4.7-and-later tokeniser runs ~30% more tokens</td></tr>
@@ -361,7 +364,7 @@ monthly cost = cost per request × requests per day × days per month
         <a class="guide" href="../../articles/openai-vs-anthropic-vs-gemini-api-pricing/">
           <span class="k">AI costs</span>
           <h3>OpenAI vs Anthropic vs Gemini API pricing</h3>
-          <p>Thirteen models on one workload: the cheapest month is $22.50, the dearest $1,800.</p>
+          <p>Sixteen models on one workload: the cheapest month is $22.50, the dearest $1,800.</p>
         </a>
         <a class="guide" href="../../articles/gemini-flash-2027-price-increase-guide/">
           <span class="k">AI costs</span>
@@ -417,7 +420,7 @@ monthly cost = cost per request × requests per day × days per month
       "featureList": [
         "Prompt and reply size in tokens, characters or words",
         "Requests per day and days per month",
-        "Thirteen current GPT, Claude and Gemini models side by side",
+        "Sixteen current GPT, Claude and Gemini models side by side",
         "Cost per request, per thousand requests, per day and per month",
         "Prompt caching and batch discount options",
         "Reverse budget mode: how many calls a day a monthly budget buys",
@@ -490,6 +493,9 @@ monthly cost = cost per request × requests per day × days per month
     { prov: "OpenAI", name: "GPT-6.2 Sol", in: 2.00, out: 10.00, cache: 0.10 },
     { prov: "OpenAI", name: "GPT-6.1 Terra", in: 1.00, out: 5.00, cache: 0.05 },
     { prov: "OpenAI", name: "GPT-6 Luna", in: 0.10, out: 0.50, cache: 0.01 },
+    { prov: "Anthropic", name: "Claude Fable 5.2", in: 8.00, out: 40.00, cache: 0.20 },
+    { prov: "Anthropic", name: "Claude Opus 5.5", in: 4.00, out: 20.00, cache: 0.20 },
+    { prov: "Anthropic", name: "Claude Sonnet 5.5", in: 2.00, out: 10.00, cache: 0.10 },
     { prov: "Anthropic", name: "Claude Opus 4.8", in: 5.00, out: 25.00, cache: 0.50 },
     { prov: "Anthropic", name: "Claude Sonnet 4.6", in: 3.00, out: 15.00, cache: 0.30 },
     { prov: "Anthropic", name: "Claude Sonnet 5", in: 2.00, out: 10.00, cache: 0.20 },
