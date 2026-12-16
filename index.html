@@ -214,6 +214,19 @@
   .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   .hidden{display:none !important}
   .sr-status{font-size:13px;color:var(--accent);min-height:18px;margin-top:8px}
+
+  /* planner promo card in the result panel */
+  .promo{display:block;margin-top:18px;padding:13px 15px 14px;border:1px solid #cfe3df;border-left:3px solid var(--accent);border-radius:10px;background:#f4faf8;color:var(--ink);text-decoration:none;transition:border-color .15s,box-shadow .15s,background .15s}
+  .promo:hover{border-color:#9cc9c1;background:#eef7f5;box-shadow:0 4px 14px rgba(15,118,110,.10)}
+  .promo .promo-k{display:block;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+  .promo .promo-title{display:block;font-size:15.5px;font-weight:700;letter-spacing:-.01em;line-height:1.3;color:var(--ink);margin:0 0 4px}
+  .promo .promo-copy{display:block;font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 10px}
+  .promo .promo-foot{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+  .promo .promo-price{font-size:13px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+  .promo .promo-price s{color:var(--muted);font-weight:500;margin-right:2px}
+  .promo .promo-price code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;background:#fff;border:1px solid #cfe3df;border-radius:5px;padding:1px 5px}
+  .promo .promo-cta{font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap}
+  .promo:hover .promo-cta{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -471,6 +484,13 @@
         <p class="note" id="out-note">Figures are gross revenue you must invoice, split into what you keep, your tax reserve and business costs.</p>
         <p class="note" id="round-note" style="margin-top:8px;color:var(--ink)"></p>
         <p class="note"><a href="#quote">Jump to the client quote →</a></p>
+
+        <a class="promo" href="https://ratecrafttools.gumroad.com/l/2027-reset-planner/RESET40" target="_blank" rel="sponsored noopener" data-promo-link="rate-calculator-result">
+          <span class="promo-k">From Ratecraft Studio · Launch offer</span>
+          <span class="promo-title">The 2027 Reset Planner</span>
+          <span class="promo-copy">Your rate is set — this is the year around it. 106 printable pages: a 12-month money map, invoiced-vs-paid income tracker, floor-rate page and 53 dated weeks.</span>
+          <span class="promo-foot"><span class="promo-price"><s>$14</s> $8.40 — 40% off with code <code>RESET40</code></span><span class="promo-cta">View the planner →</span></span>
+        </a>
       </aside>
     </div>
 
@@ -1378,6 +1398,21 @@ hourly rate      = gross to invoice ÷ billable hours
     if (calc && calc.scrollIntoView) calc.scrollIntoView({ block: "start" });
   }
 })();
+</script>
+<script>
+  /* GA4 outbound click on the planner promo card */
+  document.querySelectorAll("[data-promo-link]").forEach(function (a) {
+    a.addEventListener("click", function () {
+      if (typeof gtag === "function") {
+        var t = a.querySelector(".promo-title");
+        gtag("event", "planner_click", {
+          link_url: a.href,
+          link_text: t ? t.textContent.trim() : "The 2027 Reset Planner",
+          placement: a.getAttribute("data-promo-link")
+        });
+      }
+    });
+  });
 </script>
 </body>
 </html>

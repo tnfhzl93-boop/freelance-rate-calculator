@@ -9,6 +9,7 @@ email that quotes it.
 - **Privacy:** every calculation runs in the browser; the numbers you type are never sent or stored (see `/privacy/`).
 - **Search:** Google Search Console URL-prefix property for the path above, verified with `google07a908c5105b1cb7.html`; `sitemap.xml` submitted 16 December 2026.
 - **Contact:** tnfhzl931@naver.com (or the issue tracker for a public fix).
+- **Planner link:** the four income calculators (rate, fee, contractor vs employee, 1099 tax) end their result panel with a small promo card for our paid *The 2027 Reset Planner* (Gumroad, launch code `RESET40`). Clicks send GA4 event `planner_click` with `link_url`, `link_text` and `placement`.
 
 ## What it does
 
@@ -83,6 +84,9 @@ Pushing to `main` is the deploy — GitHub Pages serves the repository root.
   new tax year and bump the year in both pages' copy and structured data.
 - The inner pages were generated once from fragments and are committed as plain HTML; they can now
   be edited directly. Reading times in the article headers are estimates at ~215 words per minute.
+- The planner promo card sits at the bottom of each result `<aside>` on the four income calculators.
+  Its styles are in `assets/tool.css` and inline in `index.html`; each page's `planner_click` script
+  reads `data-promo-link` for the placement value. Update the price and code in all four together.
 
 ## License
 

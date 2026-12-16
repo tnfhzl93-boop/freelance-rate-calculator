@@ -209,6 +209,13 @@
           </table>
         </div>
         <p class="note" id="out-note">Federal tax only. State income tax, paid leave and workers' compensation are not modelled.</p>
+
+        <a class="promo" href="https://ratecrafttools.gumroad.com/l/2027-reset-planner/RESET40" target="_blank" rel="sponsored noopener" data-promo-link="contractor-vs-employee-result">
+          <span class="promo-k">From Ratecraft Studio · Launch offer</span>
+          <span class="promo-title">The 2027 Reset Planner</span>
+          <span class="promo-copy">Contract or salary, the year still needs a plan. 106 printable pages: a 12-month money map, invoiced-vs-paid income tracker, floor-rate page and 53 dated weeks.</span>
+          <span class="promo-foot"><span class="promo-price"><s>$14</s> $8.40 — 40% off with code <code>RESET40</code></span><span class="promo-cta">View the planner →</span></span>
+        </a>
       </aside>
     </div>
 
@@ -900,6 +907,21 @@ SE tax &nbsp;&nbsp;&nbsp;— 12.4% × min(92.35% × profit, $184,500) + 2.9% × 
   urlReady = true;
   syncUrl();
 })();
+</script>
+<script>
+  /* GA4 outbound click on the planner promo card */
+  document.querySelectorAll("[data-promo-link]").forEach(function (a) {
+    a.addEventListener("click", function () {
+      if (typeof gtag === "function") {
+        var t = a.querySelector(".promo-title");
+        gtag("event", "planner_click", {
+          link_url: a.href,
+          link_text: t ? t.textContent.trim() : "The 2027 Reset Planner",
+          placement: a.getAttribute("data-promo-link")
+        });
+      }
+    });
+  });
 </script>
 </body>
 </html>
