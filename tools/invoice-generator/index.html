@@ -64,6 +64,8 @@
   .field-row{margin-bottom:14px}
   .field-row:last-child{margin-bottom:0}
   .grid2 > .field{margin-bottom:0}
+  .grid2.email-phone{grid-template-columns:1.35fr 1fr}
+  @media (max-width:520px){.grid2.email-phone{grid-template-columns:1fr}}
   .quick{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:15px 18px;margin:22px 0 0;font-size:15.5px;color:#2b3138;max-width:none}
   .quick .q-h{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
   .quick strong{color:var(--ink)}
@@ -193,7 +195,7 @@
             <div class="label-row"><label for="from-name">Your name or business</label></div>
             <input type="text" id="from-name" placeholder="Jordan Lee Studio">
           </div>
-          <div class="grid2 field-row">
+          <div class="grid2 email-phone field-row">
             <div class="field">
               <div class="label-row"><label for="from-email">Email</label></div>
               <input type="email" id="from-email" inputmode="email" placeholder="hello@yourstudio.com">
@@ -1086,6 +1088,7 @@ total due &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= subtotal − discount + tax
     if (!toName) missing.push("the client's name");
     if (!invNo) missing.push("an invoice number");
     if (!el.issue.value) missing.push("the issue date");
+    if (!el.due.value) missing.push("the due date");
     if (!shown) missing.push("at least one line item");
     if (missing.length) {
       el.warn.textContent = "Still to add before sending: " + missing.join(", ") + ".";
