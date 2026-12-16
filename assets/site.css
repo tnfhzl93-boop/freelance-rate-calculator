@@ -72,6 +72,7 @@ tr:last-child td{border-bottom:0}
 .btn:hover{background:#0b5f58;border-color:#0b5f58}
 .btn.ghost{background:#fff;color:var(--accent)}
 .btn.ghost:hover{background:var(--accent-soft);color:#0b5f58}
+.cta .btn+.btn{margin-left:6px}
 
 .faq{background:#fff;border:1px solid var(--line);border-radius:12px;padding:2px 18px;margin-bottom:10px}
 .faq summary{cursor:pointer;font-weight:650;padding:15px 0;font-size:15.5px;list-style:none;display:flex;justify-content:space-between;gap:14px;align-items:center}
