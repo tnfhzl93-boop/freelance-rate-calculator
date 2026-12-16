@@ -7,6 +7,7 @@ email that quotes it.
 - **Live:** https://tnfhzl93-boop.github.io/freelance-rate-calculator/
 - **Stack:** static HTML + one stylesheet. No framework, no build step, no tracking script.
 - **Privacy:** every calculation runs in the browser; nothing is sent or stored.
+- **Contact:** tnfhzl931@naver.com (or the issue tracker for a public fix).
 
 ## What it does
 
