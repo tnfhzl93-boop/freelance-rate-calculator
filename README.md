@@ -9,7 +9,7 @@ email that quotes it.
 - **Privacy:** every calculation runs in the browser; the numbers you type are never sent or stored (see `/privacy/`).
 - **Search:** Google Search Console URL-prefix property for the path above, verified with `google07a908c5105b1cb7.html`; `sitemap.xml` submitted 16 December 2026.
 - **Contact:** tnfhzl931@naver.com (or the issue tracker for a public fix).
-- **Planner link:** the four income calculators (rate, fee, contractor vs employee, 1099 tax) end their result panel with a small promo card for our paid *The 2027 Reset Planner* (Gumroad, launch code `RESET40`). Clicks send GA4 event `planner_click` with `link_url`, `link_text` and `placement`.
+- **Planner link:** the income calculators (rate, fee, contractor vs employee, 1099 tax) and the invoice generator end their result/preview panel with a small promo card for our paid *The 2027 Reset Planner* (Gumroad, launch code `RESET40`). Clicks send GA4 event `planner_click` with `link_url`, `link_text` and `placement`.
 
 ## What it does
 
@@ -36,6 +36,7 @@ calculation" button, so a result can be posted to Reddit, Discord, Slack or X an
 | AI cost calculator | `/tools/ai-cost-calculator/?mode=cost&in=1500&out=400&pd=500&days=30&jan=1` |
 | Contractor vs employee | `/tools/contractor-vs-employee-calculator/?mode=salary&st=single&sal=90000&h=32&w=46&ben=7000&match=2700&cost=3000&health=6000` |
 | 1099 self-employment tax | `/tools/self-employment-tax-calculator/?mode=profit&profit=80000&st=single&w2=0&state=0` |
+| Invoice generator | `/tools/invoice-generator/` (no shareable query string — invoice data is never put in a URL or stored) |
 
 Keys — rate: `mode` (find/check), `cur`, `goal`, `exp`, `h`, `w`, `tax`, `rate`, `pto`, `health`,
 `ret`, `pfee`, plus the older `role` preset link. Fee: `plat`, `mode` (forward/reverse), `amt`,
@@ -56,18 +57,20 @@ assets/og-fee.png              1200×630 social card (fee calculator)
 assets/og-ai.png               1200×630 social card (AI cost calculator)
 assets/og-contract.png         1200×630 social card (contractor vs employee)
 assets/og-tax.png              1200×630 social card (1099 self-employment tax)
+assets/og-invoice.png          1200×630 social card (invoice generator)
 assets/favicon.svg             icon (also inlined as a data URI in each page)
 assets/apple-touch-icon.png    180×180
 tools/fee-calculator/index.html   platform fee maths both ways, payout badges, invoice wording
 tools/ai-cost-calculator/index.html   token pricing, budget reverse mode, January 2027 notice
 tools/contractor-vs-employee-calculator/index.html   1099 vs W-2 both directions, break-even hours table
 tools/self-employment-tax-calculator/index.html      Schedule SE, 2026 brackets, quarterly dates
+tools/invoice-generator/index.html     free invoice generator: live A4/Letter preview, print or save as PDF, 100% client-side
 about/index.html               who runs it, what it does not do, contact
 privacy/index.html             privacy and cookie policy (AdSense-ready)
 articles/index.html            guide hub
 articles/<slug>/index.html     13 long-form guides, Article + BreadcrumbList JSON-LD
 robots.txt                     allows everything, points at the sitemap
-sitemap.xml                    21 URLs
+sitemap.xml                    22 URLs
 ```
 
 ## Editing
@@ -84,7 +87,7 @@ Pushing to `main` is the deploy — GitHub Pages serves the repository root.
   new tax year and bump the year in both pages' copy and structured data.
 - The inner pages were generated once from fragments and are committed as plain HTML; they can now
   be edited directly. Reading times in the article headers are estimates at ~215 words per minute.
-- The planner promo card sits at the bottom of each result `<aside>` on the four income calculators.
+- The planner promo card sits at the bottom of each result `<aside>` on the four income calculators and below the preview on the invoice generator.
   Its styles are in `assets/tool.css` and inline in `index.html`; each page's `planner_click` script
   reads `data-promo-link` for the placement value. Update the price and code in all four together.
 

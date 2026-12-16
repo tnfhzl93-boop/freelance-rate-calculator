@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4LMCH5Y685"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4LMCH5Y685');
+</script>
+<title>Free Invoice Generator — Create &amp; Print a PDF Invoice | Ratecraft</title>
+<meta name="description" content="Make a free freelance invoice in your browser: sender and client details, line items, tax and discount in USD, EUR, GBP or KRW, with a live A4/Letter preview you can print or save as PDF. No sign-up, no watermark, nothing stored or sent.">
+<link rel="canonical" href="https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/invoice-generator/">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0f766e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ratecraft">
+<meta property="og:url" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/invoice-generator/">
+<meta property="og:title" content="Free Invoice Generator — Print or Save a PDF Invoice">
+<meta property="og:description" content="Type your details and line items, watch a clean A4 or Letter invoice build itself, then print or save it as a PDF. Free, no account, nothing leaves your browser.">
+<meta property="og:image" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-invoice.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ratecraft free invoice generator with a live A4 invoice preview and a Download / Print PDF button">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Invoice Generator — Print or Save a PDF Invoice">
+<meta name="twitter:description" content="A clean invoice in your browser: line items, tax, discount, USD/EUR/GBP/KRW, live A4 preview, print or save as PDF. Nothing stored.">
+<meta name="twitter:image" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-invoice.png">
+<meta name="twitter:image:alt" content="Ratecraft free invoice generator">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='45' font-family='Helvetica,Arial,sans-serif' font-size='38' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/tool.css">
+<style id="page-rule">@page{size:A4;margin:12mm 14mm}</style>
+<style>
+  /* ── form pieces not in tool.css ── */
+  textarea,input[type="email"]{
+    border:1px solid #d7dae0;border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;background:#fff;
+    color:var(--ink);width:100%;min-width:0;outline:0;line-height:1.5;transition:border-color .15s,box-shadow .15s
+  }
+  textarea{resize:vertical}
+  textarea:focus,input[type="email"]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+  .form-sec{margin:0 0 20px}
+  .form-sec:last-child{margin-bottom:0}
+  .form-sec-title{font-size:11.5px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .items-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .items-head .form-sec-title{margin:0;padding:0;border:0}
+  .items-list{display:flex;flex-direction:column;gap:10px}
+  .item-row{background:#fafaf9;border:1px solid var(--line);border-radius:11px;padding:9px 11px 9px}
+  .item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .item-no{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .remove-item{appearance:none;border:0;background:none;color:#b45309;font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:2px 4px;border-radius:5px}
+  .remove-item:hover{text-decoration:underline}
+  .item-nums{display:grid;grid-template-columns:1fr 1.35fr;gap:8px;margin-top:8px}
+  .mini-label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:3px}
+  .item-nums input[type="number"]{padding:8px 10px;font-size:14.5px}
+  .item-nums .prefix{padding:0 8px;font-size:12.5px}
+  .item-amt{font-size:12px;color:var(--muted);text-align:right;margin-top:6px}
+  .item-amt b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:650}
+  .btn-small{appearance:none;border:1px solid var(--accent);background:var(--accent-soft);color:#0b5f58;border-radius:8px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:.15s;white-space:nowrap}
+  .btn-small:hover{background:#d9ece9}
+  .field-row{margin-bottom:14px}
+  .field-row:last-child{margin-bottom:0}
+  .grid2 > .field{margin-bottom:0}
+  .quick{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:15px 18px;margin:22px 0 0;font-size:15.5px;color:#2b3138;max-width:none}
+  .quick .q-h{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+  .quick strong{color:var(--ink)}
+
+  /* ── two-column layout for this tool ── */
+  .tool.invoice-tool{grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:22px}
+  @media (max-width:920px){.tool.invoice-tool{grid-template-columns:minmax(0,1fr)}}
+
+  /* ── preview column ── */
+  .inv-side{display:flex;flex-direction:column;gap:16px;position:sticky;top:76px;min-width:0}
+  @media (max-width:920px){.inv-side{position:static}}
+  .inv-card{padding:15px 15px 13px}
+  .inv-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px}
+  .inv-h{margin:0;font-size:14px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .inv-sub{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+  #print-btn{white-space:nowrap}
+  @media (max-width:430px){.inv-toolbar{flex-direction:column;align-items:stretch}#print-btn{width:100%}}
+  .inv-warn{font-size:12.5px;color:var(--warn);background:var(--warn-soft);border:1px solid #f3ddb4;border-radius:8px;padding:7px 10px;margin:0 0 10px}
+  .preview-shell{position:relative;width:100%;overflow:hidden;background:#e9ecec;border:1px solid var(--line);border-radius:10px}
+  .inv-paper{
+    position:absolute;top:0;left:0;width:794px;min-height:1123px;background:#fff;color:#111827;
+    padding:48px 60px 52px;box-sizing:border-box;border-top:6px solid #0f766e;
+    font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    box-shadow:0 8px 22px rgba(16,24,40,.12);transform-origin:top left;display:flex;flex-direction:column;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  }
+  .inv-paper.letter{width:816px;min-height:1056px;padding:44px 58px 48px}
+  .inv-top{display:flex;justify-content:space-between;gap:26px;align-items:flex-start}
+  .inv-from{min-width:0}
+  .inv-from-name{font-size:21px;font-weight:750;letter-spacing:-.01em;line-height:1.25;color:#111827;overflow-wrap:anywhere}
+  .inv-from-meta{margin-top:6px;font-size:12.5px;color:#4b5563;white-space:pre-line;line-height:1.55;overflow-wrap:anywhere}
+  .inv-title-block{text-align:right;flex:0 0 auto}
+  .inv-title{font-size:34px;font-weight:800;letter-spacing:.08em;color:#0f766e;line-height:1}
+  .inv-meta-row{display:flex;justify-content:flex-end;gap:14px;margin-top:7px;font-size:12.5px;color:#4b5563}
+  .inv-meta-row b{color:#111827;font-weight:650;font-variant-numeric:tabular-nums;min-width:92px;text-align:right}
+  .inv-billto{margin-top:28px;padding-top:16px;border-top:1px solid #e4e6eb;max-width:58%}
+  .inv-label{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#0f766e;font-weight:750;margin-bottom:4px}
+  .inv-client-name{font-size:15.5px;font-weight:650;overflow-wrap:anywhere}
+  .inv-client-meta{font-size:12.5px;color:#4b5563;white-space:pre-line;margin-top:2px;line-height:1.55;overflow-wrap:anywhere}
+  .inv-items{width:100%;border-collapse:collapse;margin-top:24px}
+  .inv-items th{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#4b5563;font-weight:700;text-align:left;padding:0 8px 8px 0;border-bottom:2px solid #111827}
+  .inv-items th.num{text-align:right;padding-right:0;padding-left:12px}
+  .inv-items td{padding:10px 8px 10px 0;border-bottom:1px solid #e4e6eb;font-size:13.5px;vertical-align:top}
+  .inv-items td.num{text-align:right;padding-right:0;padding-left:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .inv-items td.desc{width:53%;white-space:pre-line;color:#1f2937;overflow-wrap:anywhere}
+  .inv-items td.empty-row{color:#9ca3af;font-style:italic;text-align:center;padding:18px 0}
+  .inv-items tr{break-inside:avoid}
+  .inv-summary{margin-left:auto;width:280px;margin-top:14px}
+  .inv-sum-row{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-size:13px;color:#374151}
+  .inv-sum-row span:last-child{font-variant-numeric:tabular-nums;font-weight:600;color:#111827}
+  .inv-sum-row.total{margin-top:6px;padding-top:11px;border-top:2px solid #0f766e;font-size:15.5px;font-weight:750;color:#111827}
+  .inv-sum-row.total span:last-child{font-size:19px;color:#0f766e}
+  .inv-notes-wrap{margin-top:auto;padding-top:28px}
+  .inv-notes{font-size:12.5px;color:#374151;white-space:pre-line;line-height:1.6;background:#f4f8f7;border:1px solid #dce9e6;border-radius:8px;padding:11px 14px;overflow-wrap:anywhere}
+  .inv-foot{margin-top:14px;padding-top:10px;border-top:1px solid #e4e6eb;font-size:11px;color:#6b7280;display:flex;justify-content:space-between;gap:12px}
+  .inv-foot span:last-child{text-align:right}
+
+  /* ── phones: let the preview reflow at a readable size instead of shrinking the page ── */
+  @media (max-width:600px){
+    .preview-shell{background:#fff;overflow:visible}
+    .inv-paper{position:static;transform:none;left:auto;width:100%;min-height:0;padding:22px 18px 20px;box-shadow:none;border-top-width:5px}
+    .inv-paper.letter{padding:22px 18px 20px}
+    .inv-top{flex-direction:column;gap:14px}
+    .inv-title-block{text-align:left}
+    .inv-title{font-size:27px}
+    .inv-meta-row{justify-content:flex-start}
+    .inv-meta-row b{text-align:left}
+    .inv-billto{max-width:100%;margin-top:18px}
+    .inv-items{margin-top:18px}
+    .inv-items th,.inv-items td{padding-left:6px}
+    .inv-summary{width:100%;max-width:280px}
+    .inv-notes-wrap{padding-top:20px}
+    .inv-foot{flex-wrap:wrap}
+  }
+
+  /* ── print: only the cloned invoice, with @page margins doing the framing ── */
+  #print-root{display:none}
+  @media print{
+    html,body{background:#fff !important}
+    body > *:not(#print-root){display:none !important}
+    #print-root{display:block !important}
+    #print-root .inv-paper{
+      position:static !important;width:auto !important;min-height:0 !important;padding:0 !important;
+      border-top:4px solid #0f766e;box-shadow:none !important;transform:none !important;left:auto !important;
+    }
+    #print-root .inv-notes-wrap{margin-top:16px;padding-top:0}
+    #print-root .inv-summary{break-inside:avoid}
+    #print-root .inv-top,#print-root .inv-billto,#print-root .inv-items thead{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../../"><span class="mark">R</span> Ratecraft</a>
+    <nav class="toc" aria-label="Site">
+      <a href="../../">Rate Calculator</a>
+      <a href="../fee-calculator/">Fee Calculator</a>
+      <a href="../ai-cost-calculator/">AI Cost Calculator</a>
+      <a href="../contractor-vs-employee-calculator/">Salary ↔ Contract</a>
+      <a href="../self-employment-tax-calculator/">1099 Tax</a>
+      <a href="./" aria-current="page">Invoice Generator</a>
+      <a href="../../articles/">Guides</a>
+      <a href="../../about/">About</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> <span>/</span> <span>Invoice generator</span></nav>
+
+    <div class="hero">
+      <span class="eyebrow">Free tool · No sign-up</span>
+      <h1>Free invoice generator</h1>
+      <p class="lede">Fill in who you are billing, what for, and how much. A clean, professional invoice builds itself as you type — then print it or save it as a PDF straight from your browser. No account, no watermark, and nothing you type leaves this page.</p>
+      <p class="hero-meta">For freelancers and small studios. USD, EUR, GBP or KRW · A4 or US Letter · tax and discount included · runs 100% in your browser.</p>
+    </div>
+
+    <div class="tool invoice-tool" id="calculator">
+      <!-- ───────── INPUT CARD ───────── -->
+      <form class="card card-pad" id="invoice-form" novalidate autocomplete="off">
+        <div class="form-sec">
+          <h2 class="form-sec-title">Your details (from)</h2>
+          <div class="field field-row">
+            <div class="label-row"><label for="from-name">Your name or business</label></div>
+            <input type="text" id="from-name" placeholder="Jordan Lee Studio">
+          </div>
+          <div class="grid2 field-row">
+            <div class="field">
+              <div class="label-row"><label for="from-email">Email</label></div>
+              <input type="email" id="from-email" inputmode="email" placeholder="hello@yourstudio.com">
+            </div>
+            <div class="field">
+              <div class="label-row"><label for="from-phone">Phone <span style="font-weight:400;color:var(--muted)">(optional)</span></label></div>
+              <input type="text" id="from-phone" inputmode="tel" placeholder="+1 555 0100">
+            </div>
+          </div>
+          <div class="field">
+            <div class="label-row"><label for="from-address">Address</label></div>
+            <textarea id="from-address" rows="2" placeholder="123 Market Street, Suite 400&#10;San Francisco, CA 94105"></textarea>
+          </div>
+        </div>
+
+        <div class="form-sec">
+          <h2 class="form-sec-title">Bill to (client)</h2>
+          <div class="field field-row">
+            <div class="label-row"><label for="to-name">Client or company name</label></div>
+            <input type="text" id="to-name" placeholder="Acme &amp; Co.">
+          </div>
+          <div class="field">
+            <div class="label-row"><label for="to-address">Client address</label></div>
+            <textarea id="to-address" rows="2" placeholder="500 Howard Street&#10;San Francisco, CA 94105"></textarea>
+          </div>
+        </div>
+
+        <div class="form-sec">
+          <h2 class="form-sec-title">Invoice details</h2>
+          <div class="grid2 field-row">
+            <div class="field">
+              <div class="label-row"><label for="inv-number">Invoice number</label></div>
+              <input type="text" id="inv-number" placeholder="INV-2026-001">
+            </div>
+            <div class="field">
+              <div class="label-row"><label for="currency">Currency</label></div>
+              <select id="currency">
+                <option value="USD" selected>$ USD — US dollar</option>
+                <option value="EUR">€ EUR — Euro</option>
+                <option value="GBP">£ GBP — British pound</option>
+                <option value="KRW">₩ KRW — Korean won</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid2 field-row">
+            <div class="field">
+              <div class="label-row"><label for="issue-date">Issue date</label></div>
+              <input type="date" id="issue-date" style="border:1px solid #d7dae0;border-radius:10px;padding:10px 12px;font:inherit;font-size:14.5px;width:100%;background:#fff;color:var(--ink)">
+            </div>
+            <div class="field">
+              <div class="label-row"><label for="due-date">Due date</label></div>
+              <input type="date" id="due-date" style="border:1px solid #d7dae0;border-radius:10px;padding:10px 12px;font:inherit;font-size:14.5px;width:100%;background:#fff;color:var(--ink)">
+            </div>
+          </div>
+          <div class="field">
+            <div class="label-row"><label for="paper">Paper size</label></div>
+            <select id="paper">
+              <option value="A4" selected>A4 — 210 × 297 mm (most of the world)</option>
+              <option value="Letter">US Letter — 8.5 × 11 in (United States, Canada)</option>
+            </select>
+            <p class="hint">Sets the preview shape and the page size the printer dialog opens with.</p>
+          </div>
+        </div>
+
+        <div class="form-sec">
+          <div class="items-head">
+            <h2 class="form-sec-title">Line items</h2>
+            <button type="button" class="btn-small" id="add-item">+ Add item</button>
+          </div>
+          <div class="items-list" id="items-list"></div>
+        </div>
+
+        <div class="form-sec">
+          <h2 class="form-sec-title">Tax, discount &amp; total</h2>
+          <div class="grid2">
+            <div class="field">
+              <div class="label-row"><label for="tax">Tax rate</label></div>
+              <div class="input-group">
+                <input type="number" id="tax" inputmode="decimal" min="0" max="100" step="0.1" value="0">
+                <span class="suffix">%</span>
+              </div>
+              <p class="hint">VAT, GST or sales tax — charged after any discount.</p>
+            </div>
+            <div class="field">
+              <div class="label-row"><label for="discount">Discount</label></div>
+              <div class="input-group">
+                <input type="number" id="discount" inputmode="decimal" min="0" max="100" step="0.1" value="0">
+                <span class="suffix">%</span>
+              </div>
+              <p class="hint">Taken off the subtotal before tax is added.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-sec">
+          <h2 class="form-sec-title">Notes &amp; payment details</h2>
+          <div class="field">
+            <div class="label-row"><label for="notes">Payment terms, bank details, thank-you</label></div>
+            <textarea id="notes" rows="4" placeholder="Payment due within 14 days.&#10;Bank transfer: Bank name · Account 000-000000 · Routing 000000000&#10;Please include the invoice number with your payment."></textarea>
+            <p class="hint">Shown in a box under the totals on the invoice. Line breaks are kept.</p>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn" id="load-sample">Load sample</button>
+          <button type="button" class="btn" id="clear-btn">Clear form</button>
+        </div>
+        <p class="sr-status" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <!-- ───────── LIVE PREVIEW + ACTIONS ───────── -->
+      <aside class="inv-side" aria-label="Invoice preview and download">
+        <div class="card inv-card">
+          <div class="inv-toolbar">
+            <div>
+              <h2 class="inv-h">Live preview</h2>
+              <span class="inv-sub" id="paper-label">A4 · 210 × 297 mm</span>
+            </div>
+            <button type="button" class="btn primary" id="print-btn">Download / Print PDF</button>
+          </div>
+          <p class="inv-warn hidden" id="inv-warn" role="status"></p>
+          <div class="preview-shell" id="preview-shell">
+            <div class="inv-paper" id="inv-paper">
+              <div class="inv-top">
+                <div class="inv-from">
+                  <div class="inv-from-name" id="p-from-name"></div>
+                  <div class="inv-from-meta" id="p-from-meta"></div>
+                </div>
+                <div class="inv-title-block">
+                  <div class="inv-title">INVOICE</div>
+                  <div class="inv-meta-row"><span>Invoice no.</span><b id="p-number"></b></div>
+                  <div class="inv-meta-row"><span>Issue date</span><b id="p-issue"></b></div>
+                  <div class="inv-meta-row"><span>Due date</span><b id="p-due"></b></div>
+                </div>
+              </div>
+              <div class="inv-billto">
+                <div class="inv-label">Bill to</div>
+                <div class="inv-client-name" id="p-to-name"></div>
+                <div class="inv-client-meta" id="p-to-meta"></div>
+              </div>
+              <table class="inv-items">
+                <thead>
+                  <tr><th>Description</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr>
+                </thead>
+                <tbody id="p-items"></tbody>
+              </table>
+              <div class="inv-summary">
+                <div class="inv-sum-row"><span>Subtotal</span><span id="p-subtotal">—</span></div>
+                <div class="inv-sum-row hidden" id="p-discount-row"><span id="p-discount-label">Discount</span><span id="p-discount">—</span></div>
+                <div class="inv-sum-row hidden" id="p-tax-row"><span id="p-tax-label">Tax</span><span id="p-tax">—</span></div>
+                <div class="inv-sum-row total"><span>Total due</span><span id="p-total">—</span></div>
+              </div>
+              <div class="inv-notes-wrap hidden" id="p-notes-wrap">
+                <div class="inv-label">Notes &amp; payment details</div>
+                <div class="inv-notes" id="p-notes"></div>
+              </div>
+              <div class="inv-foot">
+                <span id="p-foot-from"></span>
+                <span>Thank you for your business.</span>
+              </div>
+            </div>
+          </div>
+          <p class="note" id="print-note" style="margin-top:11px">In the print dialog choose <strong>Save as PDF</strong> (or <strong>Microsoft Print to PDF</strong>) as the destination. Turn off "Headers and footers" for a clean page. Nothing is uploaded — the invoice exists only in this tab.</p>
+        </div>
+
+        <a class="promo" href="https://ratecrafttools.gumroad.com/l/2027-reset-planner/RESET40" target="_blank" rel="sponsored noopener" data-promo-link="invoice-generator-result">
+          <span class="promo-k">From Ratecraft Studio · Launch offer</span>
+          <span class="promo-title">The 2027 Reset Planner</span>
+          <span class="promo-copy">Invoiced it — now the year around it. 106 printable pages: a 12-month money map, invoiced-vs-paid income tracker, floor-rate page, four quarterly resets and 53 dated weeks.</span>
+          <span class="promo-foot"><span class="promo-price"><s>$14</s> $8.40 — 40% off with code <code>RESET40</code></span><span class="promo-cta">View the planner →</span></span>
+        </a>
+      </aside>
+    </div>
+
+    <div class="quick">
+      <span class="q-h">Short answer</span>
+      To make an invoice: add your name and contact details, your client's name and address, a sequential invoice number, the issue and due dates, and one line per service with quantity and unit price. Add tax or a discount if they apply, put your payment terms and bank details in the notes, then press <strong>Download / Print PDF</strong> and pick <strong>Save as PDF</strong>. This generator adds everything up as you type and keeps every figure in your browser — no account, no upload, no stored copy.
+    </div>
+
+    <section id="how" class="prose">
+      <h2>How to make an invoice that gets paid</h2>
+      <p>An invoice has one job: to leave a client in no doubt about what they are paying for, how much, by when, and where the money should go. Everything else is decoration. The order below is the one that survives a dispute.</p>
+      <h3>1. Invoice the moment the work is delivered</h3>
+      <p>Every day between delivery and invoice is a free loan to the client. For a fixed project, invoice on the day you hand over; for a retainer, invoice on the same date every month so it becomes a routine payment rather than a decision. If the work runs longer than a month, invoice a portion at a milestone instead of waiting for the end.</p>
+      <h3>2. Number it and never reuse a number</h3>
+      <p>Sequential numbers — <code>INV-2026-001</code>, <code>INV-2026-002</code> — are what makes an invoice traceable in both your records and the client's accounts payable system. Clients who pay late often say the invoice "was not received"; a number lets you find it in one look. Keep one running sequence rather than restarting per client.</p>
+      <h3>3. Put the client's legal name on it</h3>
+      <p>Bill the entity that signs the contract or pays the bank transfer, not the person who briefed you. A company's accounts team cannot pay an invoice addressed to a nickname, and a mismatch between the invoice and the purchase order is the most common reason a payment sits on hold.</p>
+      <h3>4. Describe the work in the client's words</h3>
+      <p>"Design work" on a line invites a question. "Brand identity design — logo, typography and colour system (2 concepts, 3 revision rounds)" answers it before it is asked. One line per deliverable, with a quantity and a unit price, so the arithmetic on the page can be checked without asking you.</p>
+      <h3>5. Say when it is due and how to pay</h3>
+      <p>Put a real due date on the invoice — "Net 14" means 14 days from the issue date, so show the calendar date too. List the payment method you actually want, with the account details, and what to use as the payment reference. If you charge a late fee, say so on every invoice and check that it is permitted where you and the client are.</p>
+      <h3>6. Send a PDF, not an editable document</h3>
+      <p>A PDF renders the same on every device and cannot be quietly changed after the fact. Every invoice saved from this page is already formatted to A4 or US Letter, so it prints cleanly and stays legible when the client forwards it to their accountant.</p>
+    </section>
+
+    <section id="required" class="prose">
+      <h2>What a complete invoice needs</h2>
+      <p>Rules differ by country, but the parts below are what a client's accounts team and most tax authorities expect to see. Everything on the list is a field on this page except your tax registration number, which belongs in the notes or beside your name.</p>
+      <div class="table-wrap">
+        <table class="roles">
+          <thead><tr><th>Part</th><th>What to put</th><th>Where on this page</th></tr></thead>
+          <tbody>
+            <tr><td>The word "Invoice"</td><td>Not "bill" or "statement" — a document titled "Invoice" cannot be mistaken for a receipt</td><td>Printed automatically</td></tr>
+            <tr><td>Invoice number</td><td>A unique, sequential reference such as INV-2026-014</td><td>Invoice number</td></tr>
+            <tr><td>Issue date and due date</td><td>The day it was sent and the calendar day payment is due</td><td>Issue date / Due date</td></tr>
+            <tr><td>Your details</td><td>Trading name, email, address, phone; add VAT/GST number if registered</td><td>Your details</td></tr>
+            <tr><td>Client details</td><td>Legal name and billing address of the paying entity</td><td>Bill to</td></tr>
+            <tr><td>Line items</td><td>Description, quantity and unit price for each service or product</td><td>Line items</td></tr>
+            <tr><td>Currency</td><td>ISO currency, with decimals unless the currency has none (KRW)</td><td>Currency</td></tr>
+            <tr><td>Subtotal, discount, tax</td><td>The maths shown in full: subtotal, any discount, any tax, then total</td><td>Tax rate / Discount</td></tr>
+            <tr><td>Total due</td><td>The one number the client has to pay</td><td>Printed automatically</td></tr>
+            <tr><td>Payment instructions</td><td>Bank details or payment link, reference, payment terms, late-fee note</td><td>Notes &amp; payment details</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout"><strong>VAT, GST and sales tax.</strong> Only charge tax if you are registered and the supply is taxable. If you are VAT- or GST-registered, put your registration number and the rate on the invoice; the Tax rate field here adds a single percentage after any discount. This tool does not decide whether a service is taxable in your jurisdiction — check the rules where you and your client are, or ask an accountant.</div>
+    </section>
+
+    <section id="print" class="prose">
+      <h2>Save it as a PDF (or print it) properly</h2>
+      <p>The button above opens your browser's print dialog with the invoice alone on the page. A print dialog is not a PDF editor: how you answer its settings decides whether the file looks professional or has a URL stamped across it.</p>
+      <div class="cols">
+        <div>
+          <h3>On a computer</h3>
+          <ol>
+            <li>Choose the same paper size here as in the dialog — <strong>A4</strong> or <strong>US Letter</strong>. Both are selected above and set as the page size automatically.</li>
+            <li>Set the destination to <strong>Save as PDF</strong> (Chrome, Edge), <strong>Microsoft Print to PDF</strong> (Windows), or <strong>PDF → Save as PDF</strong> (Safari).</li>
+            <li>Open <em>More settings</em> and turn off <strong>Headers and footers</strong> so the date and URL are not printed in the margins.</li>
+            <li>Set margins to <strong>Default</strong> — the invoice supplies its own margins — and scale to 100%.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>On a phone</h3>
+          <ol>
+            <li>Tap <strong>Download / Print PDF</strong>. In Chrome on Android choose the printer dropdown at the top of the dialog and pick <strong>Save as PDF</strong>.</li>
+            <li>On iPhone and iPad, open the page in Safari, tap the print icon, then pinch out on the preview page and tap <strong>Share → Save to Files</strong> to store the PDF.</li>
+            <li>Check the top of the PDF: the sender name, invoice number and total due should all be right before you attach it to an email.</li>
+          </ol>
+        </div>
+      </div>
+      <p class="src-note">If the invoice runs to a second page, line items and the total block are set not to break across pages. Very long descriptions and notes are the usual reason an invoice spills over; trimming them keeps it to one page.</p>
+    </section>
+
+    <section id="fields" class="prose">
+      <h2>How the totals are calculated</h2>
+      <p>The arithmetic is deliberately plain, so you can check any invoice line by line:</p>
+      <div class="formula">
+line amount &nbsp;&nbsp;= quantity × unit price<br>
+subtotal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= sum of every line amount<br>
+discount &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= discount % × subtotal<br>
+taxable amount = subtotal − discount<br>
+tax &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= tax rate % × taxable amount<br>
+total due &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= subtotal − discount + tax
+      </div>
+      <p>Discount is applied first and tax is charged on what remains — the order tax authorities expect for a percentage discount. With the sample invoice loaded on this page ($1,800 + $950 + 2 × $85 = <strong>$2,920.00</strong>), a 10% discount takes $292.00 off, leaving $2,628.00; a 10% tax adds $262.80, so the total due is <strong>$2,890.80</strong>.</p>
+      <p>Quantities can be fractional (2.5 hours, 1.5 days) and unit prices can carry decimals. The currency sets what the decimals mean: USD, EUR and GBP show two decimal places, while KRW (won) shows none, because won is not divided into a smaller unit on an invoice.</p>
+    </section>
+
+    <section id="tips" class="prose">
+      <h2>Terms that shorten the wait</h2>
+      <div class="cols">
+        <div>
+          <h3>Set a short, clear due date</h3>
+          <p>Net 14 gets paid sooner than Net 30, and "due on receipt" is fine for small jobs. Whatever you choose, show the actual date, not just the term — it removes the client's arithmetic.</p>
+          <h3>Ask for a deposit before work starts</h3>
+          <p>A 30–50% deposit turns an invoice from a request into the second half of a decision the client already made. Invoice the deposit on the day of acceptance and the balance on delivery.</p>
+          <h3>Agree late fees up front</h3>
+          <p>A late fee written into the contract and repeated on the invoice changes behaviour even when you never charge it. Where it is legally allowed, 1–1.5% a month is a common figure.</p>
+        </div>
+        <div>
+          <h3>Make paying you easy</h3>
+          <p>Bank transfer details, a payment link, or the currency the client earns in. If you bill an overseas client in their currency, your own bank's conversion fee is worth pricing into your rate.</p>
+          <h3>Keep your own copy</h3>
+          <p>This page stores nothing, on purpose. Save the PDF to your own folder and log the invoice number, amount and date somewhere you will find them again — a spreadsheet or an invoiced-vs-paid tracker.</p>
+          <h3>Chase politely on day one late</h3>
+          <p>A short, factual reminder the day after the due date — restating the invoice number, due date and payment details — recovers most late payments without turning into a dispute.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="prose">
+      <h2>Questions people ask about invoicing</h2>
+
+      <details class="faq"><summary>Is this invoice generator really free?</summary>
+        <p>Yes. Unlimited invoices, every field, both paper sizes and no watermark on the printed page. There is no account and no trial to upgrade from. The site is paid for by display-free hosting and one optional paid planner; the tools themselves stay free.</p>
+      </details>
+
+      <details class="faq"><summary>Is my invoice data stored or sent anywhere?</summary>
+        <p>No. Your names, addresses, bank details and amounts are handled only in this browser tab. There is no upload, no server, no local storage and no account. Reload the page or close the tab and everything you typed is gone — the PDF you saved is the copy that stays. Google Analytics counts the page view like every other page on Ratecraft, but none of the invoice fields are sent to it. If your browser restores form fields after a crash, that is the browser's own setting, not this site.</p>
+      </details>
+
+      <details class="faq"><summary>What must be on an invoice?</summary>
+        <p>The word "Invoice", a unique invoice number, the issue and due dates, your name and contact details, the client's legal name and billing address, line items with description, quantity and unit price, the currency, subtotal, any discount or tax, the total due, and how to pay. If you are VAT- or GST-registered there are usually a few more local requirements, such as your tax registration number.</p>
+      </details>
+
+      <details class="faq"><summary>What is the difference between an invoice and a receipt?</summary>
+        <p>An invoice requests payment and comes before it. A receipt confirms that payment was received and comes after it. If a client asks for a receipt, a copy of the invoice marked "Paid" with the payment date is usually enough — this generator prints an invoice, not a formal receipt.</p>
+      </details>
+
+      <details class="faq"><summary>Do I need to charge VAT, GST or sales tax?</summary>
+        <p>Only when you are registered and the service is taxable in the place the rules apply to. Enter the rate in the Tax rate field and the calculator adds it after any discount; put your tax registration number in the notes box. Whether a freelance service is taxable depends on your country, the client's country and the type of work, so check the local rules or ask an accountant — this tool does not give tax advice.</p>
+      </details>
+
+      <details class="faq"><summary>Which currencies can I use?</summary>
+        <p>US dollars ($), euros (€), British pounds (£) and Korean won (₩). USD, EUR and GBP are shown with two decimals; KRW is shown without decimals, as won is not written in smaller units. Invoice in the currency you agreed with the client, and keep the same currency across the invoice.</p>
+      </details>
+
+      <details class="faq"><summary>How do I save the invoice as a PDF on my phone?</summary>
+        <p>Tap <strong>Download / Print PDF</strong> and pick the save-as-PDF destination in the print screen: in Chrome on Android, open the printer menu at the top and choose "Save as PDF"; on iPhone and iPad, use Safari's print preview, pinch out on the page, then tap Share → Save to Files. The PDF then sits in your Downloads or Files app ready to attach to an email.</p>
+      </details>
+
+      <details class="faq"><summary>Can I edit an invoice after I save it?</summary>
+        <p>Yes — while the tab is still open, just change the fields and save a new PDF. Nothing is stored here, so if you have already closed the page you will need to type the details again. For that reason, keep the PDF you sent, and if a correction is needed issue a revised invoice with the same number and the word "Revised" clearly visible in the notes.</p>
+      </details>
+
+      <details class="faq"><summary>Does the invoice need a signature?</summary>
+        <p>In most places no handwritten signature is required on a standard invoice — the document itself is the record. Some public-sector clients and some countries ask for a signed or stamped invoice; if yours does, print the PDF, sign it by hand and scan or photograph it back to a PDF.</p>
+      </details>
+    </section>
+
+    <section id="related" class="prose">
+      <h2>Keep going</h2>
+      <div class="guides">
+        <a class="guide" href="../../">
+          <span class="k">Tool</span>
+          <h3>Freelance hourly rate calculator</h3>
+          <p>Find the hourly and day rate behind the numbers on your invoice — costs, tax and time off included.</p>
+        </a>
+        <a class="guide" href="../fee-calculator/">
+          <span class="k">Tool</span>
+          <h3>Freelance &amp; payment fee calculator</h3>
+          <p>What PayPal, Stripe, Upwork, Fiverr or Gumroad take before the invoice money reaches you.</p>
+        </a>
+        <a class="guide" href="../self-employment-tax-calculator/">
+          <span class="k">Tool</span>
+          <h3>1099 self-employment tax calculator</h3>
+          <p>How much of each paid invoice to hold back for tax and quarterly payments.</p>
+        </a>
+        <a class="guide" href="../../articles/freelance-tax-reserve-and-expenses/">
+          <span class="k">Money</span>
+          <h3>How much tax to hold back</h3>
+          <p>Where to keep the reserve, which deductions get forgotten, and when to move the money.</p>
+        </a>
+        <a class="guide" href="../../articles/raise-your-rates-email-templates/">
+          <span class="k">Scripts</span>
+          <h3>How to raise your rates</h3>
+          <p>Five emails that announce a new rate without losing the client.</p>
+        </a>
+        <a class="guide" href="../../articles/paypal-vs-stripe-vs-gumroad-fees-2026/">
+          <span class="k">Fees</span>
+          <h3>PayPal vs Stripe vs Gumroad vs Etsy</h3>
+          <p>The same invoice on four rails, with the exact break-even worked out.</p>
+        </a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>© <span id="year">2026</span> Ratecraft · Free invoice generator</div>
+    <nav aria-label="Site">
+      <a href="../../">Rate Calculator</a>
+      <a href="../fee-calculator/">Fee Calculator</a>
+      <a href="../ai-cost-calculator/">AI Cost Calculator</a>
+      <a href="../contractor-vs-employee-calculator/">Salary ↔ Contract</a>
+      <a href="../self-employment-tax-calculator/">1099 Tax</a>
+      <a href="./" aria-current="page">Invoice Generator</a>
+      <a href="../../articles/">Guides</a>
+      <a href="../../about/">About</a>
+      <a href="../../privacy/">Privacy</a>
+    </nav>
+  </div>
+  <div class="wrap" style="margin-top:10px"><div>Free invoice generator with nothing stored or sent. Not tax or legal advice. Contact: <a href="mailto:tnfhzl931@naver.com">tnfhzl931@naver.com</a>.</div></div>
+</footer>
+
+<div id="print-root" aria-hidden="true"></div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/invoice-generator/#app",
+      "name": "Free Invoice Generator",
+      "url": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/invoice-generator/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Create a free freelance invoice in the browser with sender and client details, line items, tax, discount and notes in USD, EUR, GBP or KRW, with a live A4/Letter preview you can print or save as PDF.",
+      "featureList": [
+        "Live A4 and US Letter invoice preview",
+        "Sender and client details, invoice number, issue and due dates",
+        "Unlimited line items with description, quantity and unit price",
+        "Tax rate and percentage discount with automatic totals",
+        "USD, EUR, GBP and KRW currency formatting",
+        "Notes and payment instructions box",
+        "Download or print to PDF with print-optimised layout",
+        "100% client-side: nothing typed is stored or sent"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/" },
+        { "@type": "ListItem", "position": 2, "name": "Invoice generator", "item": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/invoice-generator/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is this invoice generator really free?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Unlimited invoices, every field, both paper sizes and no watermark. There is no account and no trial to upgrade from; the tools stay free." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is my invoice data stored or sent anywhere?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Names, addresses, bank details and amounts are handled only in your browser tab. There is no upload, no server, no local storage and no account. Reload or close the page and the entries are gone; the PDF you saved is the copy that stays." }
+        },
+        {
+          "@type": "Question",
+          "name": "What must be on an invoice?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The word Invoice, a unique invoice number, issue and due dates, your name and contact details, the client's legal name and billing address, line items with description, quantity and unit price, the currency, subtotal, any discount or tax, the total due, and payment instructions. VAT- or GST-registered businesses usually add their tax registration number." }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need to charge VAT, GST or sales tax?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Only when you are registered and the service is taxable under the rules that apply. Enter the rate in the Tax rate field, which adds it after any discount, and put your registration number in the notes. Whether a freelance service is taxable depends on your country, the client's country and the work, so check local rules or ask an accountant." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which currencies can I use?",
+          "acceptedAnswer": { "@type": "Answer", "text": "US dollars, euros, British pounds and Korean won. USD, EUR and GBP show two decimals; KRW shows none because won is not divided into smaller units." }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I save the invoice as a PDF on my phone?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Tap Download / Print PDF and pick the save-as-PDF destination in the print screen. In Chrome on Android open the printer menu and choose Save as PDF; on iPhone and iPad use Safari's print preview, pinch out on the page, then Share and Save to Files." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var CUR = {
+    USD: { sym: "$", dec: 2 },
+    EUR: { sym: "\u20AC", dec: 2 },
+    GBP: { sym: "\u00A3", dec: 2 },
+    KRW: { sym: "\u20A9", dec: 0 }
+  };
+
+  var PAPER = {
+    A4:     { w: 794, h: 1123, label: "A4 \u00B7 210 \u00D7 297 mm", rule: "@page{size:A4;margin:12mm 14mm}" },
+    Letter: { w: 816, h: 1056, label: "US Letter \u00B7 8.5 \u00D7 11 in", rule: "@page{size:letter;margin:0.5in 0.55in}" }
+  };
+
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  var el = {
+    form: document.getElementById("invoice-form"),
+    fromName: document.getElementById("from-name"),
+    fromEmail: document.getElementById("from-email"),
+    fromPhone: document.getElementById("from-phone"),
+    fromAddress: document.getElementById("from-address"),
+    toName: document.getElementById("to-name"),
+    toAddress: document.getElementById("to-address"),
+    number: document.getElementById("inv-number"),
+    currency: document.getElementById("currency"),
+    issue: document.getElementById("issue-date"),
+    due: document.getElementById("due-date"),
+    paper: document.getElementById("paper"),
+    itemsList: document.getElementById("items-list"),
+    addItem: document.getElementById("add-item"),
+    tax: document.getElementById("tax"),
+    discount: document.getElementById("discount"),
+    notes: document.getElementById("notes"),
+    loadSample: document.getElementById("load-sample"),
+    clearBtn: document.getElementById("clear-btn"),
+    status: document.getElementById("form-status"),
+    printBtn: document.getElementById("print-btn"),
+    paperLabel: document.getElementById("paper-label"),
+    warn: document.getElementById("inv-warn"),
+    shell: document.getElementById("preview-shell"),
+    paperEl: document.getElementById("inv-paper"),
+    printRoot: document.getElementById("print-root"),
+    pageRule: document.getElementById("page-rule"),
+    pFromName: document.getElementById("p-from-name"),
+    pFromMeta: document.getElementById("p-from-meta"),
+    pToName: document.getElementById("p-to-name"),
+    pToMeta: document.getElementById("p-to-meta"),
+    pNumber: document.getElementById("p-number"),
+    pIssue: document.getElementById("p-issue"),
+    pDue: document.getElementById("p-due"),
+    pItems: document.getElementById("p-items"),
+    pSubtotal: document.getElementById("p-subtotal"),
+    pDiscountRow: document.getElementById("p-discount-row"),
+    pDiscountLabel: document.getElementById("p-discount-label"),
+    pDiscount: document.getElementById("p-discount"),
+    pTaxRow: document.getElementById("p-tax-row"),
+    pTaxLabel: document.getElementById("p-tax-label"),
+    pTax: document.getElementById("p-tax"),
+    pTotal: document.getElementById("p-total"),
+    pNotesWrap: document.getElementById("p-notes-wrap"),
+    pNotes: document.getElementById("p-notes"),
+    pFootFrom: document.getElementById("p-foot-from")
+  };
+
+  /* ── dates ── */
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  function isoDate(d) {
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function addDays(d, days) {
+    var c = new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
+    return isoDate(c);
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return "\u2014";
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if (!m) return iso;
+    var mo = parseInt(m[2], 10) - 1;
+    if (mo < 0 || mo > 11) return iso;
+    return parseInt(m[3], 10) + " " + MONTHS[mo] + " " + m[1];
+  }
+
+  /* ── numbers ── */
+
+  function numVal(raw, fallback) {
+    var v = parseFloat(String(raw).replace(/,/g, ""));
+    if (!isFinite(v) || v < 0) return fallback;
+    return v;
+  }
+
+  function currencyCode() {
+    return CUR[el.currency.value] ? el.currency.value : "USD";
+  }
+
+  function money(v) {
+    var c = CUR[currencyCode()];
+    if (!isFinite(v)) v = 0;
+    var neg = v < 0;
+    var n = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: c.dec, maximumFractionDigits: c.dec });
+    return (neg ? "\u2212" : "") + c.sym + n;
+  }
+
+  function qtyText(v) {
+    if (!isFinite(v)) return "0";
+    var r = Math.round(v * 100) / 100;
+    return (Math.abs(r - Math.round(r)) < 0.005 ? String(Math.round(r)) : String(r));
+  }
+
+  function pctLabel(v) {
+    var r = Math.round(v * 100) / 100;
+    return (Math.abs(r - Math.round(r)) < 0.005 ? String(Math.round(r)) : String(r)) + "%";
+  }
+
+  /* ── line items (form side) ── */
+
+  function makeItemRow(item) {
+    var row = document.createElement("div");
+    row.className = "item-row";
+
+    var head = document.createElement("div");
+    head.className = "item-head";
+    var no = document.createElement("span");
+    no.className = "item-no";
+    var rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "remove-item";
+    rm.textContent = "Remove";
+    head.appendChild(no);
+    head.appendChild(rm);
+
+    var desc = document.createElement("input");
+    desc.type = "text";
+    desc.className = "item-desc";
+    desc.placeholder = "Description \u2014 e.g. Brand identity design";
+    desc.setAttribute("autocomplete", "off");
+
+    var nums = document.createElement("div");
+    nums.className = "item-nums";
+
+    var qWrap = document.createElement("div");
+    var qLbl = document.createElement("span");
+    qLbl.className = "mini-label";
+    qLbl.textContent = "Qty";
+    var qGroup = document.createElement("div");
+    qGroup.className = "input-group";
+    var qty = document.createElement("input");
+    qty.type = "number";
+    qty.className = "item-qty";
+    qty.inputMode = "decimal";
+    qty.min = "0";
+    qty.step = "any";
+    qty.value = item && item.qty !== undefined ? String(item.qty) : "1";
+    qGroup.appendChild(qty);
+    qWrap.appendChild(qLbl);
+    qWrap.appendChild(qGroup);
+
+    var rWrap = document.createElement("div");
+    var rLbl = document.createElement("span");
+    rLbl.className = "mini-label";
+    rLbl.textContent = "Unit price";
+    var rGroup = document.createElement("div");
+    rGroup.className = "input-group";
+    var prefix = document.createElement("span");
+    prefix.className = "prefix";
+    prefix.setAttribute("data-cur", "");
+    prefix.textContent = CUR[currencyCode()].sym;
+    var rate = document.createElement("input");
+    rate.type = "number";
+    rate.className = "item-rate";
+    rate.inputMode = "decimal";
+    rate.min = "0";
+    rate.step = "any";
+    rate.value = item && item.rate !== undefined ? String(item.rate) : "";
+    rGroup.appendChild(prefix);
+    rGroup.appendChild(rate);
+    rWrap.appendChild(rLbl);
+    rWrap.appendChild(rGroup);
+
+    nums.appendChild(qWrap);
+    nums.appendChild(rWrap);
+
+    var amt = document.createElement("div");
+    amt.className = "item-amt";
+    amt.appendChild(document.createTextNode("Line total "));
+    var b = document.createElement("b");
+    b.className = "item-amt-val";
+    b.textContent = money(0);
+    amt.appendChild(b);
+
+    row.appendChild(head);
+    row.appendChild(desc);
+    row.appendChild(nums);
+    row.appendChild(amt);
+
+    desc.value = item && item.desc ? item.desc : "";
+    return row;
+  }
+
+  function refreshItemLabels() {
+    var rows = el.itemsList.querySelectorAll(".item-row");
+    for (var i = 0; i < rows.length; i++) {
+      var n = i + 1;
+      var no = rows[i].querySelector(".item-no");
+      if (no) no.textContent = "Item " + n;
+      var rm = rows[i].querySelector(".remove-item");
+      if (rm) rm.setAttribute("aria-label", "Remove item " + n);
+      var d = rows[i].querySelector(".item-desc");
+      if (d) d.setAttribute("aria-label", "Item " + n + " description");
+      var q = rows[i].querySelector(".item-qty");
+      if (q) q.setAttribute("aria-label", "Item " + n + " quantity");
+      var r = rows[i].querySelector(".item-rate");
+      if (r) r.setAttribute("aria-label", "Item " + n + " unit price");
+    }
+  }
+
+  function addItemRow(item) {
+    var row = makeItemRow(item);
+    el.itemsList.appendChild(row);
+    refreshItemLabels();
+    return row;
+  }
+
+  function readItems() {
+    var out = [];
+    var rows = el.itemsList.querySelectorAll(".item-row");
+    for (var i = 0; i < rows.length; i++) {
+      var d = rows[i].querySelector(".item-desc");
+      var q = rows[i].querySelector(".item-qty");
+      var r = rows[i].querySelector(".item-rate");
+      out.push({
+        row: rows[i],
+        desc: (d.value || "").trim(),
+        qty: numVal(q.value, 0),
+        rate: numVal(r.value, 0)
+      });
+    }
+    return out;
+  }
+
+  /* ── sample / clear ── */
+
+  function sampleData() {
+    var today = new Date();
+    return {
+      fromName: "Jordan Lee Studio",
+      fromEmail: "hello@jordanleestudio.com",
+      fromPhone: "+1 (415) 555-0148",
+      fromAddress: "123 Market Street, Suite 400\nSan Francisco, CA 94105",
+      toName: "Acme & Co.",
+      toAddress: "500 Howard Street\nSan Francisco, CA 94105",
+      number: "INV-2026-014",
+      currency: "USD",
+      issue: isoDate(today),
+      due: addDays(today, 14),
+      paper: el.paper.value in PAPER ? el.paper.value : "A4",
+      tax: 0,
+      discount: 0,
+      notes: "Payment due within 14 days.\nBank transfer: First National Bank \u00B7 Account 000-123456 \u00B7 Routing 021000021\nPlease include the invoice number with your payment.",
+      items: [
+        { desc: "Brand identity design \u2014 logo, typography and colour system", qty: 1, rate: 1800 },
+        { desc: "Landing page UI design (desktop and mobile)", qty: 1, rate: 950 },
+        { desc: "Additional revision round", qty: 2, rate: 85 }
+      ]
+    };
+  }
+
+  function applyData(data) {
+    el.fromName.value = data.fromName || "";
+    el.fromEmail.value = data.fromEmail || "";
+    el.fromPhone.value = data.fromPhone || "";
+    el.fromAddress.value = data.fromAddress || "";
+    el.toName.value = data.toName || "";
+    el.toAddress.value = data.toAddress || "";
+    el.number.value = data.number || "";
+    el.currency.value = CUR[data.currency] ? data.currency : "USD";
+    el.issue.value = data.issue || "";
+    el.due.value = data.due || "";
+    if (PAPER[data.paper]) el.paper.value = data.paper;
+    el.tax.value = String(data.tax || 0);
+    el.discount.value = String(data.discount || 0);
+    el.notes.value = data.notes || "";
+    el.itemsList.innerHTML = "";
+    if (data.items && data.items.length) {
+      for (var i = 0; i < data.items.length; i++) addItemRow(data.items[i]);
+    } else {
+      addItemRow();
+    }
+    refreshItemLabels();
+    render();
+  }
+
+  function flash(msg) {
+    el.status.textContent = msg;
+    window.setTimeout(function () { if (el.status.textContent === msg) el.status.textContent = ""; }, 2600);
+  }
+
+  /* ── render ── */
+
+  var lastCur = null;
+
+  function render() {
+    var code = currencyCode();
+    var items = readItems();
+
+    /* currency symbols on the form */
+    if (code !== lastCur) {
+      var symNodes = document.querySelectorAll("[data-cur]");
+      for (var s = 0; s < symNodes.length; s++) symNodes[s].textContent = CUR[code].sym;
+      lastCur = code;
+    }
+
+    /* sender */
+    var fromName = (el.fromName.value || "").trim();
+    el.pFromName.textContent = fromName || "Your name or business";
+    el.pFromName.style.color = fromName ? "" : "#9ca3af";
+
+    var metaParts = [];
+    var fe = (el.fromEmail.value || "").trim();
+    var fp = (el.fromPhone.value || "").trim();
+    var fa = (el.fromAddress.value || "").trim();
+    if (fe) metaParts.push(fe);
+    if (fp) metaParts.push(fp);
+    if (fa) metaParts.push(fa);
+    el.pFromMeta.textContent = metaParts.join("\n");
+
+    /* client */
+    var toName = (el.toName.value || "").trim();
+    el.pToName.textContent = toName || "Client name";
+    el.pToName.style.color = toName ? "" : "#9ca3af";
+    el.pToMeta.textContent = (el.toAddress.value || "").trim();
+
+    /* meta */
+    var invNo = (el.number.value || "").trim();
+    el.pNumber.textContent = invNo || "\u2014";
+    el.pIssue.textContent = fmtDate(el.issue.value);
+    el.pDue.textContent = fmtDate(el.due.value);
+    el.pFootFrom.textContent = fromName;
+
+    /* items table */
+    var tbody = el.pItems;
+    while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+
+    var subtotal = 0;
+    var shown = 0;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var line = it.qty * it.rate;
+      it.amount = line;
+      subtotal += line;
+
+      var amtB = it.row.querySelector(".item-amt-val");
+      if (amtB) amtB.textContent = money(line);
+
+      if (!it.desc && it.rate === 0) continue;
+      shown++;
+
+      var tr = document.createElement("tr");
+      var tdDesc = document.createElement("td");
+      tdDesc.className = "desc";
+      tdDesc.textContent = it.desc || "\u2014";
+      var tdQty = document.createElement("td");
+      tdQty.className = "num";
+      tdQty.textContent = qtyText(it.qty);
+      var tdRate = document.createElement("td");
+      tdRate.className = "num";
+      tdRate.textContent = money(it.rate);
+      var tdAmt = document.createElement("td");
+      tdAmt.className = "num";
+      tdAmt.textContent = money(line);
+      tr.appendChild(tdDesc);
+      tr.appendChild(tdQty);
+      tr.appendChild(tdRate);
+      tr.appendChild(tdAmt);
+      tbody.appendChild(tr);
+    }
+    if (!shown) {
+      var etr = document.createElement("tr");
+      var etd = document.createElement("td");
+      etd.colSpan = 4;
+      etd.className = "empty-row";
+      etd.textContent = "Add a line item to see it here.";
+      etr.appendChild(etd);
+      tbody.appendChild(etr);
+    }
+
+    /* totals */
+    var discPct = Math.min(100, numVal(el.discount.value, 0));
+    var taxPct = Math.min(100, numVal(el.tax.value, 0));
+    var discAmt = subtotal * discPct / 100;
+    var taxable = subtotal - discAmt;
+    var taxAmt = taxable * taxPct / 100;
+    var total = taxable + taxAmt;
+
+    el.pSubtotal.textContent = money(subtotal);
+
+    if (discPct > 0) {
+      el.pDiscountRow.classList.remove("hidden");
+      el.pDiscountLabel.textContent = "Discount (" + pctLabel(discPct) + ")";
+      el.pDiscount.textContent = "\u2212" + money(discAmt);
+    } else {
+      el.pDiscountRow.classList.add("hidden");
+    }
+
+    if (taxPct > 0) {
+      el.pTaxRow.classList.remove("hidden");
+      el.pTaxLabel.textContent = "Tax (" + pctLabel(taxPct) + ")";
+      el.pTax.textContent = money(taxAmt);
+    } else {
+      el.pTaxRow.classList.add("hidden");
+    }
+
+    el.pTotal.textContent = money(total);
+
+    /* notes */
+    var notes = (el.notes.value || "").trim();
+    if (notes) {
+      el.pNotes.textContent = notes;
+      el.pNotesWrap.classList.remove("hidden");
+    } else {
+      el.pNotesWrap.classList.add("hidden");
+      el.pNotes.textContent = "";
+    }
+
+    /* paper */
+    var pKey = PAPER[el.paper.value] ? el.paper.value : "A4";
+    el.paperEl.classList.toggle("letter", pKey === "Letter");
+    el.paperLabel.textContent = PAPER[pKey].label;
+    el.pageRule.textContent = PAPER[pKey].rule;
+
+    /* gentle completeness note above the preview */
+    var missing = [];
+    if (!fromName) missing.push("your name");
+    if (!toName) missing.push("the client's name");
+    if (!invNo) missing.push("an invoice number");
+    if (!el.issue.value) missing.push("the issue date");
+    if (!shown) missing.push("at least one line item");
+    if (missing.length) {
+      el.warn.textContent = "Still to add before sending: " + missing.join(", ") + ".";
+      el.warn.classList.remove("hidden");
+    } else {
+      el.warn.classList.add("hidden");
+      el.warn.textContent = "";
+    }
+
+    fitPreview();
+  }
+
+  /* ── preview scaling ── */
+
+  function fitPreview() {
+    var pKey = PAPER[el.paper.value] ? el.paper.value : "A4";
+    var pw = PAPER[pKey].w;
+    var ph = PAPER[pKey].h;
+    if (window.innerWidth <= 600) {
+      /* phone: CSS reflows the invoice to the column width */
+      el.paperEl.style.transform = "none";
+      el.paperEl.style.left = "";
+      el.shell.style.height = "";
+      return;
+    }
+    var sw = el.shell.clientWidth;
+    if (!sw) return;
+
+    var scale = sw / pw;
+    if (window.innerWidth > 920) {
+      var availH = window.innerHeight - 220;
+      if (availH > 240) scale = Math.min(scale, availH / ph);
+    }
+    scale = Math.max(0.25, Math.min(1, scale));
+
+    el.paperEl.style.transform = "scale(" + scale + ")";
+    var drawnW = pw * scale;
+    el.paperEl.style.left = Math.max(0, Math.round((sw - drawnW) / 2)) + "px";
+    el.shell.style.height = Math.round(el.paperEl.offsetHeight * scale) + "px";
+  }
+
+  /* ── print ── */
+
+  function syncPrintRoot() {
+    var clone = el.paperEl.cloneNode(true);
+    clone.removeAttribute("style");
+    var withIds = clone.querySelectorAll("[id]");
+    for (var i = 0; i < withIds.length; i++) withIds[i].removeAttribute("id");
+    el.printRoot.innerHTML = "";
+    el.printRoot.appendChild(clone);
+  }
+
+  function doPrint() {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    render();
+    syncPrintRoot();
+    window.print();
+  }
+
+  window.addEventListener("beforeprint", syncPrintRoot);
+  el.printBtn.addEventListener("click", doPrint);
+
+  /* ── events ── */
+
+  el.form.addEventListener("input", render);
+  el.form.addEventListener("change", render);
+  el.form.addEventListener("submit", function (e) { e.preventDefault(); });
+
+  el.addItem.addEventListener("click", function () {
+    var row = addItemRow({ desc: "", qty: 1, rate: 0 });
+    render();
+    var d = row.querySelector(".item-desc");
+    if (d && d.focus) d.focus();
+  });
+
+  el.itemsList.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest(".remove-item") : null;
+    if (!btn) return;
+    var row = btn.closest(".item-row");
+    if (!row) return;
+    var rows = el.itemsList.querySelectorAll(".item-row");
+    if (rows.length <= 1) {
+      var d = row.querySelector(".item-desc");
+      var q = row.querySelector(".item-qty");
+      var r = row.querySelector(".item-rate");
+      if (d) d.value = "";
+      if (q) q.value = "1";
+      if (r) r.value = "";
+    } else {
+      el.itemsList.removeChild(row);
+    }
+    refreshItemLabels();
+    render();
+  });
+
+  el.loadSample.addEventListener("click", function () {
+    applyData(sampleData());
+    flash("Sample invoice loaded \u2014 edit anything.");
+  });
+
+  el.clearBtn.addEventListener("click", function () {
+    var today = new Date();
+    applyData({
+      issue: isoDate(today),
+      due: "",
+      currency: "USD",
+      paper: el.paper.value,
+      tax: 0,
+      discount: 0,
+      items: [{ desc: "", qty: 1, rate: 0 }]
+    });
+    flash("Form cleared.");
+    if (el.fromName.focus) el.fromName.focus();
+  });
+
+  document.getElementById("year").textContent = String(new Date().getFullYear());
+
+  /* ── init: sample invoice so the preview is never empty ── */
+
+  applyData(sampleData());
+
+  if (window.ResizeObserver) {
+    try {
+      var ro = new ResizeObserver(function () { fitPreview(); });
+      ro.observe(el.shell);
+    } catch (e) { /* older browsers use the resize listener below */ }
+  }
+  var t = null;
+  window.addEventListener("resize", function () {
+    window.clearTimeout(t);
+    t = window.setTimeout(fitPreview, 80);
+  });
+  window.addEventListener("load", fitPreview);
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+    document.fonts.ready.then(fitPreview);
+  }
+})();
+</script>
+<script>
+  /* GA4 outbound click on the planner promo card */
+  document.querySelectorAll("[data-promo-link]").forEach(function (a) {
+    a.addEventListener("click", function () {
+      if (typeof gtag === "function") {
+        var t = a.querySelector(".promo-title");
+        gtag("event", "planner_click", {
+          link_url: a.href,
+          link_text: t ? t.textContent.trim() : "The 2027 Reset Planner",
+          placement: a.getAttribute("data-promo-link")
+        });
+      }
+    });
+  });
+</script>
+</body>
+</html>
