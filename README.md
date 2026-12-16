@@ -5,8 +5,9 @@ and platform fees into the hourly, day and project rate you actually need — th
 email that quotes it.
 
 - **Live:** https://tnfhzl93-boop.github.io/freelance-rate-calculator/
-- **Stack:** static HTML + one stylesheet. No framework, no build step, no tracking script.
-- **Privacy:** every calculation runs in the browser; nothing is sent or stored.
+- **Stack:** static HTML + one stylesheet. No framework, no build step. Google Analytics 4 (measurement ID `G-4LMCH5Y685`) counts page views.
+- **Privacy:** every calculation runs in the browser; the numbers you type are never sent or stored (see `/privacy/`).
+- **Search:** Google Search Console URL-prefix property for the path above, verified with `google07a908c5105b1cb7.html`; `sitemap.xml` submitted 16 December 2026.
 - **Contact:** tnfhzl931@naver.com (or the issue tracker for a public fix).
 
 ## What it does
