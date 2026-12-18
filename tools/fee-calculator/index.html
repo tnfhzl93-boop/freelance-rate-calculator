@@ -280,12 +280,15 @@
 
         <p class="note" id="out-note">Fees are estimates from published US rates. Your invoice may also carry tax the platform collects, which is not your money and is not modelled here.</p>
 
-        <a class="promo" href="https://ratecrafttools.gumroad.com/l/2027-reset-planner/RESET40" target="_blank" rel="sponsored noopener" data-promo-link="fee-calculator-result">
-          <span class="promo-k">From Ratecraft Studio · Launch offer</span>
-          <span class="promo-title">The 2027 Reset Planner</span>
-          <span class="promo-copy">You know what lands after the fee. The planner tracks it across the year: a 12-month money map, invoiced-vs-paid income tracker, floor-rate page and 53 dated weeks in 106 printable pages.</span>
-          <span class="promo-foot"><span class="promo-price"><s>$14</s> $8.40 — 40% off with code <code>RESET40</code></span><span class="promo-cta">View the planner →</span></span>
-        </a>
+        <div class="promo-stack">
+          <a class="promo promo-free" href="https://ratecrafttools.gumroad.com/l/2027-reset-starter-kit" target="_blank" rel="sponsored noopener" data-starter-link="fee-calculator-result">
+            <span class="promo-k">Free download · $0+</span>
+            <span class="promo-title">The 2027 Reset Starter Kit — 5 free pages</span>
+            <span class="promo-copy">You know what lands after the fee — here is where to put it. The 2027 year-at-a-glance calendar, a one-page year plan and January with a money snapshot, free.</span>
+            <span class="promo-foot"><span class="promo-price">$0 — free, or name a price</span><span class="promo-cta">Get the free pages →</span></span>
+          </a>
+          <a class="promo-upsell" href="https://ratecrafttools.gumroad.com/l/2027-reset-planner/RESET40" target="_blank" rel="sponsored noopener" data-promo-link="fee-calculator-result">The full 106-page planner adds the money map and income tracker: <s>$14</s> $8.40 with <code>RESET40</code> →</a>
+        </div>
       </aside>
     </div>
 
@@ -1264,6 +1267,20 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
           link_url: a.href,
           link_text: t ? t.textContent.trim() : "The 2027 Reset Planner",
           placement: a.getAttribute("data-promo-link")
+        });
+      }
+    });
+  });
+</script>
+<script>
+  /* GA4 outbound click on the free starter kit card */
+  document.querySelectorAll("[data-starter-link]").forEach(function (a) {
+    a.addEventListener("click", function () {
+      if (typeof gtag === "function") {
+        gtag("event", "starter_kit_click", {
+          link_url: a.href,
+          link_text: "The 2027 Reset Starter Kit",
+          placement: a.getAttribute("data-starter-link")
         });
       }
     });

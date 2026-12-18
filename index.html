@@ -227,6 +227,15 @@
   .promo .promo-price code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;background:#fff;border:1px solid #cfe3df;border-radius:5px;padding:1px 5px}
   .promo .promo-cta{font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap}
   .promo:hover .promo-cta{text-decoration:underline}
+  /* free starter kit first, paid planner as a quiet upsell line */
+  .promo-stack{display:flex;flex-direction:column;gap:9px;margin-top:18px}
+  .promo-stack .promo{margin-top:0}
+  .promo.promo-free{border:1px solid var(--accent);border-left:3px solid var(--accent);background:#edf7f4}
+  .promo.promo-free .promo-k{color:#fff;background:var(--accent);display:inline-block;font-size:10.5px;letter-spacing:.08em;padding:2px 8px;border-radius:999px;margin:0 0 7px}
+  .promo-upsell{display:block;font-size:12.5px;line-height:1.5;font-weight:600;color:var(--muted);text-decoration:none;padding:9px 12px;border:1px dashed #cfe3df;border-radius:8px;text-align:center;transition:border-color .15s,color .15s}
+  .promo-upsell:hover{color:var(--accent);border-color:#9cc9c1}
+  .promo-upsell s{color:var(--muted);font-weight:500}
+  .promo-upsell code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;background:#fff;border:1px solid #cfe3df;border-radius:5px;padding:1px 5px}
 </style>
 </head>
 <body>
@@ -486,12 +495,15 @@
         <p class="note" id="round-note" style="margin-top:8px;color:var(--ink)"></p>
         <p class="note"><a href="#quote">Jump to the client quote →</a></p>
 
-        <a class="promo" href="https://ratecrafttools.gumroad.com/l/2027-reset-planner/RESET40" target="_blank" rel="sponsored noopener" data-promo-link="rate-calculator-result">
-          <span class="promo-k">From Ratecraft Studio · Launch offer</span>
-          <span class="promo-title">The 2027 Reset Planner</span>
-          <span class="promo-copy">Your rate is set — this is the year around it. 106 printable pages: a 12-month money map, invoiced-vs-paid income tracker, floor-rate page and 53 dated weeks.</span>
-          <span class="promo-foot"><span class="promo-price"><s>$14</s> $8.40 — 40% off with code <code>RESET40</code></span><span class="promo-cta">View the planner →</span></span>
-        </a>
+        <div class="promo-stack">
+          <a class="promo promo-free" href="https://ratecrafttools.gumroad.com/l/2027-reset-starter-kit" target="_blank" rel="sponsored noopener" data-starter-link="rate-calculator-result">
+            <span class="promo-k">Free download · $0+</span>
+            <span class="promo-title">The 2027 Reset Starter Kit — 5 free pages</span>
+            <span class="promo-copy">Rate's set. Now the year around it: the 2027 year-at-a-glance calendar, a one-page year plan and January with a money snapshot — free to download. No account, no card.</span>
+            <span class="promo-foot"><span class="promo-price">$0 — free, or name a price</span><span class="promo-cta">Get the free pages →</span></span>
+          </a>
+          <a class="promo-upsell" href="https://ratecrafttools.gumroad.com/l/2027-reset-planner/RESET40" target="_blank" rel="sponsored noopener" data-promo-link="rate-calculator-result">Like the pages? The full 106-page planner is <s>$14</s> $8.40 with code <code>RESET40</code> →</a>
+        </div>
       </aside>
     </div>
 
@@ -1417,6 +1429,20 @@ hourly rate      = gross to invoice ÷ billable hours
           link_url: a.href,
           link_text: t ? t.textContent.trim() : "The 2027 Reset Planner",
           placement: a.getAttribute("data-promo-link")
+        });
+      }
+    });
+  });
+</script>
+<script>
+  /* GA4 outbound click on the free starter kit card */
+  document.querySelectorAll("[data-starter-link]").forEach(function (a) {
+    a.addEventListener("click", function () {
+      if (typeof gtag === "function") {
+        gtag("event", "starter_kit_click", {
+          link_url: a.href,
+          link_text: "The 2027 Reset Starter Kit",
+          placement: a.getAttribute("data-starter-link")
         });
       }
     });
