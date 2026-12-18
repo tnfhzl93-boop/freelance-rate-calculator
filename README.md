@@ -15,7 +15,7 @@ email that quotes it.
 
 | Mode | Input | Output |
 |---|---|---|
-| Find my rate | income goal, costs, billable hours/week, working weeks, tax reserve, optional paid time off, health insurance, retirement and platform fee | hourly, day, week, annual revenue to invoice and the split of keep / tax / costs / fee |
+| Find my rate | income goal, costs, billable hours/week, working weeks, tax reserve (free % or a country preset), optional paid time off, gap weeks, health insurance, retirement and platform/payment/currency fee | hourly, day, week, annual revenue to invoice, the split of keep / tax / costs / fee, the billable-hours assumption, and a live step-by-step breakdown |
 | Check my rate | current hourly rate and capacity | annual revenue, tax, costs, take-home, monthly take-home |
 | Client quote | client name, estimated project hours | copy-ready quote email with hourly, day rate and project range |
 
@@ -30,7 +30,7 @@ calculation" button, so a result can be posted to Reddit, Discord, Slack or X an
 
 | Page | Example |
 |---|---|
-| Rate calculator | `/?mode=find&cur=USD&goal=72000&exp=14000&h=24&w=48&tax=28&pto=10&health=4800&ret=6000` |
+| Rate calculator | `/?mode=find&cur=USD&goal=72000&exp=14000&h=24&w=48&tax=28&pto=10&gap=2&health=4800&ret=6000` |
 | Rate calculator (check) | `/?mode=check&rate=65&h=25&w=46&exp=12000&tax=25` |
 | Fee calculator | `/tools/fee-calculator/?plat=etsy&mode=forward&amt=100&eads=15` |
 | AI cost calculator | `/tools/ai-cost-calculator/?mode=cost&in=1500&out=400&pd=500&days=30&jan=1` |
@@ -38,8 +38,10 @@ calculation" button, so a result can be posted to Reddit, Discord, Slack or X an
 | 1099 self-employment tax | `/tools/self-employment-tax-calculator/?mode=profit&profit=80000&st=single&w2=0&state=0` |
 | Invoice generator | `/tools/invoice-generator/` (no shareable query string — invoice data is never put in a URL or stored) |
 
-Keys — rate: `mode` (find/check), `cur`, `goal`, `exp`, `h`, `w`, `tax`, `rate`, `pto`, `health`,
-`ret`, `pfee`, plus the older `role` preset link. Fee: `plat`, `mode` (forward/reverse), `amt`,
+Keys — rate: `mode` (find/check), `cur`, `goal`, `exp`, `h`, `w`, `tax`, `rate`, `pto`, `gap`,
+`health`, `ret`, `pfee`, plus the older `role` preset link. The tax preset dropdown (`TAX_PRESETS` in the
+script: US 15.3% SE-only or 25%, UK 30%, EU 35%, Canada 28%, Australia 30%) only fills the `tax` box,
+so the shared link stores the resulting number, not the preset. Fee: `plat`, `mode` (forward/reverse), `amt`,
 `pp`, `ppi`, `si`, `sc`, `eads`, `elist`, `uw`, `uwf`, `gd`, `gv`, `cp`, `cf`, `xp`, `xf`.
 AI: `mode` (cost/budget), `in`, `iu`, `out`, `ou`, `pd`, `budget`, `days`, `cache`, `batch`, `jan`.
 Contractor vs employee: `mode` (salary/rate), `st`, `sal`, `rate`, `h`, `w`, `ben`, `match`, `cost`,

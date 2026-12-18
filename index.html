@@ -12,7 +12,7 @@
   gtag('config', 'G-4LMCH5Y685');
 </script>
 <title>Freelance Hourly Rate Calculator — Day Rate &amp; Client Quote | Ratecraft</title>
-<meta name="description" content="Free freelance hourly rate calculator with six role presets, paid time off, health insurance, retirement and Upwork/Fiverr fee maths — plus a copy-ready client quote. No sign-up, nothing stored.">
+<meta name="description" content="Free freelance hourly rate calculator with six role presets, a custom tax % or country tax presets (US, UK, EU, CA, AU), paid time off, gap weeks, health insurance, retirement and platform/payment fee maths — plus a live step-by-step breakdown and a copy-ready client quote. No sign-up, nothing stored.">
 <link rel="canonical" href="https://tnfhzl93-boop.github.io/freelance-rate-calculator/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#0f766e">
@@ -20,7 +20,7 @@
 <meta property="og:site_name" content="Ratecraft">
 <meta property="og:url" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/">
 <meta property="og:title" content="Freelance Hourly Rate Calculator">
-<meta property="og:description" content="Work out the hourly rate you actually need — from income goal, costs, tax, time off and the hours you can really bill. Then copy a client-ready quote.">
+<meta property="og:description" content="Work out the hourly rate you actually need — from income goal, costs, your own tax rate, time off, gap weeks and the hours you can really bill, with every step shown. Then copy a client-ready quote.">
 <meta property="og:image" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -166,6 +166,18 @@
   button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
   button.btn.primary:hover{background:#0b5f58}
   .note{font-size:12.5px;color:var(--muted);margin:14px 0 0}
+  .assume{font-size:13px;line-height:1.55;color:var(--ink);background:#f4faf8;border:1px solid #cfe3df;border-radius:9px;padding:9px 11px;margin:0 0 14px}
+  .assume strong{font-weight:700}
+  details.steps{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:#fafaf9;padding:0 12px}
+  details.steps summary{cursor:pointer;font-size:13px;font-weight:700;padding:10px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  details.steps summary::-webkit-details-marker{display:none}
+  details.steps summary::after{content:"+";font-size:17px;color:var(--muted);line-height:1}
+  details.steps[open] summary::after{content:"\2013"}
+  .steps ol{margin:0 0 8px;padding-left:18px;font-size:12.5px;line-height:1.6;color:#374151}
+  .steps li{margin-bottom:5px}
+  .steps li strong{color:var(--ink)}
+  .steps .src{font-size:11.5px;color:var(--muted);margin:0 0 11px}
+  .tax-note{font-size:12.5px;color:var(--ink);background:#f4faf8;border:1px solid #cfe3df;border-radius:9px;padding:8px 10px;margin:6px 0 0}
 
   section{padding:34px 0}
   section h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.02em;margin:0 0 14px}
@@ -348,16 +360,29 @@
                 <input type="number" id="weeks" name="weeks" inputmode="decimal" min="1" max="52" step="1" value="46" aria-describedby="weeks-hint">
                 <span class="suffix">weeks</span>
               </div>
-              <p class="hint" id="weeks-hint">52 minus holidays and unpaid time off.</p>
+              <p class="hint" id="weeks-hint">Weeks you are available to work: 52 minus holidays and time off. Gap weeks go in the optional section below.</p>
             </div>
             <div class="field">
               <div class="label-row"><label for="tax">Tax &amp; social reserve</label></div>
               <div class="input-group">
-                <input type="number" id="tax" name="tax" inputmode="decimal" min="0" max="60" step="1" value="25" aria-describedby="tax-hint">
+                <input type="number" id="tax" name="tax" inputmode="decimal" min="0" max="60" step="0.1" value="25" aria-describedby="tax-hint">
                 <span class="suffix">%</span>
               </div>
-              <p class="hint" id="tax-hint">Share of revenue you set aside for tax.</p>
+              <p class="hint" id="tax-hint">Share of revenue (after platform fees) you set aside for income tax and social contributions. Type any rate.</p>
             </div>
+          </div>
+          <div class="field">
+            <div class="label-row"><label for="tax-preset">Tax preset by country (optional)</label></div>
+            <select id="tax-preset" data-tax-preset="tax">
+              <option value="custom" selected>Custom — type any combined tax + social % above</option>
+              <option value="us-se">United States — self-employment tax only (15.3%)</option>
+              <option value="us">United States — self-employed incl. income tax (25%)</option>
+              <option value="uk">United Kingdom — self-employed (30%)</option>
+              <option value="eu">European Union — typical (35%)</option>
+              <option value="ca">Canada — self-employed (28%)</option>
+              <option value="au">Australia — self-employed (30%)</option>
+            </select>
+            <p class="tax-note" id="tax-preset-note" data-tax-note="tax">Picking a country fills the tax box with a planning reserve — overwrite it with your own combined income tax + social contribution rate any time.</p>
           </div>
         </fieldset>
 
@@ -397,9 +422,23 @@
           <div class="field">
             <div class="label-row"><label for="tax2">Tax &amp; social reserve</label></div>
             <div class="input-group">
-              <input type="number" id="tax2" name="tax2" inputmode="decimal" min="0" max="60" step="1" value="25">
+              <input type="number" id="tax2" name="tax2" inputmode="decimal" min="0" max="60" step="0.1" value="25" aria-describedby="tax2-hint">
               <span class="suffix">%</span>
             </div>
+            <p class="hint" id="tax2-hint">Share of revenue (after platform fees) you set aside for income tax and social contributions. Type any rate.</p>
+          </div>
+          <div class="field">
+            <div class="label-row"><label for="tax-preset2">Tax preset by country (optional)</label></div>
+            <select id="tax-preset2" data-tax-preset="tax2">
+              <option value="custom" selected>Custom — type any combined tax + social % above</option>
+              <option value="us-se">United States — self-employment tax only (15.3%)</option>
+              <option value="us">United States — self-employed incl. income tax (25%)</option>
+              <option value="uk">United Kingdom — self-employed (30%)</option>
+              <option value="eu">European Union — typical (35%)</option>
+              <option value="ca">Canada — self-employed (28%)</option>
+              <option value="au">Australia — self-employed (30%)</option>
+            </select>
+            <p class="tax-note" data-tax-note="tax2">Picking a country fills the tax box with a planning reserve — overwrite it with your own combined income tax + social contribution rate any time.</p>
           </div>
         </fieldset>
 
@@ -416,13 +455,21 @@
                 <p class="hint" id="pto-hint">Days off you still want your income to cover. 10 days takes 2 weeks out of your billable year. Leave at 0 if your weeks figure already excludes them.</p>
               </div>
               <div class="field">
-                <div class="label-row"><label for="fee">Platform fee</label></div>
+                <div class="label-row"><label for="gap">Weeks without a client (gap weeks / year)</label></div>
                 <div class="input-group">
-                  <input type="number" id="fee" name="fee" inputmode="decimal" min="0" max="50" step="1" value="0" aria-describedby="fee-hint">
-                  <span class="suffix">%</span>
+                  <input type="number" id="gap" name="gap" inputmode="numeric" min="0" max="52" step="1" value="0" aria-describedby="gap-hint">
+                  <span class="suffix">weeks</span>
                 </div>
-                <p class="hint" id="fee-hint">Taken from what the client pays: Upwork 10%, Fiverr 20%, agency cut whatever you agreed.</p>
+                <p class="hint" id="gap-hint">Weeks between contracts with nothing billed. Taken off your working weeks above — enter each week once and leave at 0 if your weeks figure already excludes them.</p>
               </div>
+            </div>
+            <div class="field">
+              <div class="label-row"><label for="fee">Platform, payment &amp; currency fees</label></div>
+              <div class="input-group">
+                <input type="number" id="fee" name="fee" inputmode="decimal" min="0" max="50" step="0.1" value="0" aria-describedby="fee-hint">
+                <span class="suffix">%</span>
+              </div>
+              <p class="hint" id="fee-hint">Taken from what the client pays before the money reaches you: Upwork 10%, Fiverr 20%, Gumroad 10%, plus payment or currency conversion fees (PayPal, Wise, card FX — often 2–4%). Add them together. <a href="tools/fee-calculator/">Work out PayPal, Stripe, Upwork or Gumroad fees →</a></p>
             </div>
             <div class="grid2">
               <div class="field">
@@ -460,6 +507,7 @@
         </div>
         <p class="big"><span id="out-rate">—</span><span class="per" id="out-per">/ hour</span></p>
         <p class="sub" id="out-sub">Enter your numbers to see the rate you need.</p>
+        <p class="assume" id="out-assume">The billable-hours assumption appears here.</p>
 
         <dl class="mini-grid">
           <div class="mini"><dt id="lbl-day">Day rate (8h)</dt><dd id="out-day">—</dd></div>
@@ -493,6 +541,11 @@
 
         <p class="note" id="out-note">Figures are gross revenue you must invoice, split into what you keep, your tax reserve and business costs.</p>
         <p class="note" id="round-note" style="margin-top:8px;color:var(--ink)"></p>
+        <details class="steps" id="calc-steps" open>
+          <summary>How this number is calculated</summary>
+          <ol id="calc-steps-list"></ol>
+          <p class="src" id="calc-steps-src">Every figure on screen comes from these steps — nothing is stored or sent.</p>
+        </details>
         <p class="note"><a href="#quote">Jump to the client quote →</a></p>
 
         <div class="promo-stack">
@@ -549,23 +602,33 @@
 
       <h3>The formula</h3>
       <div class="formula">
-billable hours   = billable hours per week × (weeks worked − time off ÷ 5)<br>
-revenue after fee = (take-home goal + all costs) ÷ (1 − tax reserve)<br>
-gross to invoice = revenue after fee ÷ (1 − platform fee)<br>
-hourly rate      = gross to invoice ÷ billable hours
+billable hours    = billable hours per week × (weeks worked − paid time off ÷ 5 − gap weeks)<br>
+revenue after tax = (take-home goal + all costs) ÷ (1 − tax reserve)<br>
+gross to invoice  = revenue after tax ÷ (1 − platform &amp; payment fee)<br>
+hourly rate       = gross to invoice ÷ billable hours
       </div>
+      <p>The result card shows the same steps with your own numbers under <strong>How this number is calculated</strong>, so every figure can be checked by hand.</p>
 
       <h3>A worked example</h3>
       <p>Say you want to keep $70,000 a year, your software, workspace, insurance and pension cost $24,800, and you reserve 25% of revenue for tax. You must invoice ($70,000 + $24,800) ÷ 0.75 = <strong>$126,400</strong>. At 25 billable hours a week for 46 weeks you have 1,150 billable hours, so your rate is about <strong>$110</strong> per hour — not the $61 that $70,000 ÷ 1,150 suggests. The gap between those two numbers is why so many freelancers feel busy and broke at the same time.</p>
+      <p>Coming from a salary? A $60,000 salary with 25% of benefits on top is a $75,000 take-home goal (or keep the goal at $60,000 and put the $15,000 of benefits in costs — both give the same rate). Use your combined income tax and social contribution rate as the reserve, and count only the hours you can invoice.</p>
+
+      <h3>Tax is a share of the invoice, not a markup on income</h3>
+      <p>A 15.3% reserve does not mean "add 15.3%". On $75,000, $75,000 × 1.153 = $86,475, but a true 15.3% reserve on revenue is $75,000 ÷ (1 − 0.153) = <strong>$88,548</strong> — $2,073 more, because the tax is paid out of the invoice that also has to cover your income. The calculator divides by (1 − rate) for exactly that reason, and the step-by-step panel in the result card spells it out.</p>
+      <p><strong>US self-employed?</strong> The tax box is a flat reserve on revenue. The actual IRS self-employment tax is 15.3% (12.4% Social Security + 2.9% Medicare) on <strong>92.35%</strong> of net profit, and its 12.4% Social Security part stops once net earnings reach the <strong>$184,500</strong> wage base for 2026 (less any W-2 wages); the 2.9% Medicare part has no cap, and 0.9% Additional Medicare applies above $200,000 single / $250,000 joint. For that exact Schedule SE arithmetic — and the 92.35% factor, half-SE and QBI deductions — use the free <a href="tools/self-employment-tax-calculator/">1099 self-employment tax calculator</a>. Outside the US, pick your country in the tax preset dropdown or type your own combined income tax + social contribution %.</p>
 
       <h3>Why billable hours matter more than total hours</h3>
       <p>A 40-hour week is rarely 40 billable hours. Prospecting, proposals, invoicing, email, learning a new tool and the odd unbillable revision all come out of the same week. Most solo freelancers can invoice 20–30 hours in a full week; anyone who claims 40 is usually counting admin as work. If you enter an optimistic number here, you get an optimistic rate — and a rude surprise in month three.</p>
+      <p>The result card prints the assumption next to the rate: for example <strong>24 billable hours a week × 46 weeks = 1,104 billable hours a year (53% of a 2,080-hour work year)</strong>. That already excludes holidays, admin time and time off, so do not subtract them a second time.</p>
+
+      <h3>Weeks worked, paid time off and gap weeks</h3>
+      <p><strong>Weeks worked</strong> is the number of weeks you are available to work — 52 minus holidays and leave. <strong>Paid time off</strong> (days a year) is taken out of that at 5 days per week, for days off you still want your income to cover. <strong>Gap weeks</strong> — weeks between clients with nothing billed — come off the same total, which is how the rate stays honest for consultants whose income arrives in lumps. Enter each week once: if your weeks figure already excludes a week off, leave paid time off and gap weeks at 0. Nothing is subtracted twice.</p>
 
       <h3>What to include in business expenses</h3>
       <p>Everything you pay for because you freelance: software subscriptions, hardware and its replacement cycle, workspace or a share of your home, accounting and tax filing, bank and payment fees, professional memberships, courses, advertising, and the tools you write off each year. Health insurance and pension contributions have their own fields because they are the two costs freelancers most often forget to price.</p>
 
-      <h3>What the platform fee field does</h3>
-      <p>If a marketplace takes 10% of what the client pays, invoicing $100 puts $90 in your account. To keep the same take-home you have to charge 11% more, not 10% — percentages on the gross always cost more than they look. Enter the marketplace's cut and the calculator lifts the rate until the money left after the fee still covers your goal. For the full reverse calculation, see <a href="articles/upwork-fiverr-fees-hourly-rate/">how Upwork and Fiverr fees change your rate</a>.</p>
+      <h3>What the platform, payment and currency fee field does</h3>
+      <p>If a marketplace takes 10% of what the client pays, invoicing $100 puts $90 in your account. To keep the same take-home you have to charge 11% more, not 10% — percentages on the gross always cost more than they look. Enter the marketplace's cut and the calculator lifts the rate until the money left after the fee still covers your goal. The same box takes payment and currency conversion fees (PayPal, Wise, card FX — often 2–4%): add them to the platform's cut and enter the total. For the full reverse calculation on PayPal, Stripe, Etsy, Upwork, Fiverr and Gumroad, see the <a href="tools/fee-calculator/">fee calculator</a> and <a href="articles/upwork-fiverr-fees-hourly-rate/">how Upwork and Fiverr fees change your rate</a>.</p>
 
       <div class="callout"><strong>Use the tax reserve line honestly.</strong> It is a reserve, not a tax calculation. Your real liability depends on your country, entity type, deductions and other income. A reserve of 25–35% of revenue is a common starting point for self-employed people in the US, UK and EU; check your own rules or ask an accountant before you treat any of these figures as final.</div>
     </section>
@@ -735,6 +798,22 @@ hourly rate      = gross to invoice ÷ billable hours
         <p>It depends on where you live, your legal structure and your other income. A common planning range for self-employed people is 25–35% of revenue, covering income tax and self-employment or social contributions. This calculator treats your entry as a reserve, not as tax advice; confirm your actual rate with a local accountant.</p>
       </details>
 
+      <details class="faq"><summary>Can I use this outside the United States, or set my own tax rate?</summary>
+        <p>Yes. The tax box is a plain percentage you can type yourself — it is not locked to US rules. The tax preset dropdown fills it with a typical combined income tax + social contribution reserve for the US (self-employment tax only at 15.3%, or 25% including federal income tax), the UK (30%), the EU (35%), Canada (28%) and Australia (30%). Those presets are planning starting points, not a tax return: overwrite the box with your own combined rate at any time.</p>
+      </details>
+
+      <details class="faq"><summary>Does the calculator handle the 92.35% self-employment tax base and the $184,500 Social Security cap?</summary>
+        <p>Not inside the rate calculator: its tax box applies a flat reserve to the revenue that reaches you, and it does not model a progressive tax return. The actual US self-employment tax is 15.3% (12.4% Social Security + 2.9% Medicare) on 92.35% of net profit. For 2026 the 12.4% Social Security part stops at the $184,500 wage base (reduced by any W-2 wages), Medicare has no cap, and 0.9% Additional Medicare applies above $200,000 single / $250,000 joint. The free <a href="tools/self-employment-tax-calculator/">1099 self-employment tax calculator</a> does that Schedule SE arithmetic and the income tax on top.</p>
+      </details>
+
+      <details class="faq"><summary>What about weeks without a client (gap weeks) and unpaid admin time?</summary>
+        <p>Unpaid admin time is already inside the billable-hours figure: enter the hours you can actually invoice, not the hours you sit at the desk. Weeks without a client go in the optional "Weeks without a client" field and are taken off your working weeks once, together with paid time off (5 days = 1 week). If your "weeks worked" figure already leaves out holidays or gap weeks, leave those fields at 0 so nothing is subtracted twice.</p>
+      </details>
+
+      <details class="faq"><summary>Does the calculator include platform, payment and currency conversion fees?</summary>
+        <p>Yes — the optional "Platform, payment &amp; currency fees" field takes any percentage taken from what the client pays before the money reaches you. Upwork is 10% (Direct Contracts 5%, some contracts up to 15%), Fiverr 20%, Gumroad 10% plus card processing, and PayPal, Wise or card currency conversion commonly adds 2–4%. Add them together and enter the total: the calculator grosses the rate up by fee ÷ (1 − fee), not by the fee itself. For exact rates by platform, use the <a href="tools/fee-calculator/">fee calculator</a>.</p>
+      </details>
+
       <details class="faq"><summary>Does the calculator include pension, sick days or holidays?</summary>
         <p>Yes, through three fields. Weeks worked handles holidays and unpaid time off. The paid time off field funds days off you still want to be paid for, by taking them out of your billable year. Retirement contribution adds a pension you pay yourself to your costs. Anything else you want funded — sick leave, parental leave, a slow month — belongs in the income goal or in a higher cost figure.</p>
       </details>
@@ -802,13 +881,16 @@ hourly rate      = gross to invoice ÷ billable hours
       "operatingSystem": "Any",
       "browserRequirements": "Requires JavaScript",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-      "description": "Calculate the freelance hourly rate required to reach a take-home income goal, including business expenses, tax reserve, paid time off, health insurance, retirement and platform fees.",
+      "description": "Calculate the freelance hourly rate required to reach a take-home income goal, including business expenses, country tax presets or a custom tax reserve, paid time off, gap weeks, health insurance, retirement and platform, payment or currency fees — with every step of the arithmetic shown.",
       "featureList": [
         "Role presets for six freelance niches",
         "Hourly rate from a take-home income goal",
         "Day, week and annual revenue breakdown",
-        "Paid time off, health insurance and retirement contributions",
-        "Upwork and Fiverr platform fee reverse calculation",
+        "Country tax presets (US, UK, EU, CA, AU) and a free custom tax + social contribution % box",
+        "Billable-hours assumption and utilization shown next to the result",
+        "Paid time off, gap weeks without a client, health insurance and retirement contributions",
+        "Platform, payment and currency fee reverse calculation",
+        "Step-by-step breakdown of the current calculation",
         "Copy-ready client quote email",
         "Check an existing rate against a take-home goal",
         "Shareable link that reopens the exact calculation",
@@ -841,6 +923,26 @@ hourly rate      = gross to invoice ÷ billable hours
           "@type": "Question",
           "name": "What tax percentage should I reserve?",
           "acceptedAnswer": { "@type": "Answer", "text": "It depends on your country, legal structure and other income. A common planning range for self-employed people is 25 to 35 percent of revenue, covering income tax and social contributions. Treat it as a reserve, not tax advice." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use this outside the United States, or set my own tax rate?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The tax box is a plain percentage you can type yourself. The tax preset dropdown fills it with a typical combined income tax and social contribution reserve for the US (15.3% self-employment tax only, or 25% including federal income tax), the UK (30%), the EU (35%), Canada (28%) and Australia (30%). Presets are planning starting points, not a tax return; overwrite the box with your own combined rate at any time." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the calculator handle the 92.35% self-employment tax base and the $184,500 Social Security cap?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Not inside the rate calculator: its tax box applies a flat reserve to the revenue that reaches you. The US self-employment tax is 15.3% on 92.35% of net profit; for 2026 the 12.4% Social Security part stops at the $184,500 wage base (less any W-2 wages), Medicare has no cap, and 0.9% Additional Medicare applies above $200,000 single or $250,000 joint. The 1099 self-employment tax calculator does that Schedule SE arithmetic." }
+        },
+        {
+          "@type": "Question",
+          "name": "What about weeks without a client (gap weeks) and unpaid admin time?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Unpaid admin time is already inside the billable-hours figure: enter the hours you can actually invoice. Weeks without a client go in the optional gap-weeks field and are taken off your working weeks once, together with paid time off at 5 days per week. If your weeks-worked figure already leaves them out, leave those fields at 0 so nothing is subtracted twice." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the calculator include platform, payment and currency conversion fees?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The optional platform, payment and currency fees field takes any percentage taken from what the client pays before the money reaches you: Upwork 10%, Fiverr 20%, Gumroad 10% plus processing, and PayPal, Wise or card currency conversion of 2 to 4%. Add them together; the calculator grosses the rate up by fee divided by one minus fee." }
         },
         {
           "@type": "Question",
@@ -880,6 +982,16 @@ hourly rate      = gross to invoice ÷ billable hours
     photo:     { goal: 55000, expenses: 18000, hours: 18, weeks: 46, tax: 25, pto: 15, health: 4800, retire: 0 }
   };
 
+  var TAX_PRESETS = {
+    "custom":  { rate: null, note: "Picking a country fills the tax box with a planning reserve — overwrite it with your own combined income tax + social contribution rate any time." },
+    "us-se":   { rate: 15.3, note: "US self-employment tax: 15.3% (12.4% Social Security + 2.9% Medicare) on 92.35% of net profit — the effective rate is about 14.1% of profit. Social Security stops at the $184,500 wage base in 2026; this box is a flat reserve on revenue, not a Schedule SE calculation." },
+    "us":      { rate: 25, note: "US self-employed: the 15.3% self-employment tax (on 92.35% of net profit, Social Security capped at the $184,500 wage base in 2026) plus federal income tax. 25% is a common planning reserve — edit it for your bracket and state." },
+    "uk":      { rate: 30, note: "UK self-employed: Income Tax (20–40%) plus Class 4 National Insurance on profits. 30% is a planning reserve — edit it for your own band." },
+    "eu":      { rate: 35, note: "EU: income tax and social contributions vary widely by country (roughly 25–45% combined). 35% is a planning reserve — edit it for your country." },
+    "ca":      { rate: 28, note: "Canada self-employed: CPP contributions (both the employee and employer halves) plus federal and provincial income tax. 28% is a planning reserve — edit it for your province." },
+    "au":      { rate: 30, note: "Australia self-employed: income tax plus the 2% Medicare levy. 30% is a planning reserve — edit it for your bracket." }
+  };
+
   var els = {
     lblDay: document.getElementById("lbl-day"),
     lblWeek: document.getElementById("lbl-week"),
@@ -897,9 +1009,12 @@ hourly rate      = gross to invoice ÷ billable hours
     expenses2: document.getElementById("expenses2"),
     tax2: document.getElementById("tax2"),
     pto: document.getElementById("pto"),
+    gap: document.getElementById("gap"),
     health: document.getElementById("health"),
     retire: document.getElementById("retire"),
     fee: document.getElementById("fee"),
+    taxPreset: document.getElementById("tax-preset"),
+    taxPreset2: document.getElementById("tax-preset2"),
     currency: document.getElementById("currency"),
     panelFind: document.getElementById("panel-find"),
     panelCheck: document.getElementById("panel-check"),
@@ -908,6 +1023,9 @@ hourly rate      = gross to invoice ÷ billable hours
     outRate: document.getElementById("out-rate"),
     outPer: document.getElementById("out-per"),
     outSub: document.getElementById("out-sub"),
+    outAssume: document.getElementById("out-assume"),
+    calcStepsList: document.getElementById("calc-steps-list"),
+    calcStepsSrc: document.getElementById("calc-steps-src"),
     outDay: document.getElementById("out-day"),
     outWeek: document.getElementById("out-week"),
     outRevenue: document.getElementById("out-revenue"),
@@ -960,6 +1078,34 @@ hourly rate      = gross to invoice ÷ billable hours
     }
   }
 
+  function money2(v) {
+    if (!isFinite(v)) v = 0;
+    try {
+      return new Intl.NumberFormat("en-US", {
+        style: "currency", currency: currency,
+        minimumFractionDigits: 2, maximumFractionDigits: 2
+      }).format(v);
+    } catch (e) {
+      return (symbols[currency] || "$") + v.toFixed(2);
+    }
+  }
+
+  function pctText(v) {
+    var r = Math.round(v * 100) / 100;
+    return (Math.abs(r - Math.round(r)) < 0.005 ? String(Math.round(r)) : r.toFixed(2)) + "%";
+  }
+
+  function fmtRate(x) {
+    return String(Math.round(x * 10000) / 10000);
+  }
+
+  function weekBreak(w, ptoWeeks, gapWeeks) {
+    var parts = [];
+    if (ptoWeeks > 0) parts.push(weekFmt(ptoWeeks) + " paid time off");
+    if (gapWeeks > 0) parts.push(weekFmt(gapWeeks) + " gap weeks");
+    return parts.length ? " (out of " + weekFmt(w) + " weeks, less " + parts.join(" and ") + ")" : "";
+  }
+
   function weekFmt(v) {
     var r = Math.round(v * 10) / 10;
     return Math.abs(r - Math.round(r)) < 0.01 ? intFmt(r) : r.toFixed(1);
@@ -1004,16 +1150,20 @@ hourly rate      = gross to invoice ÷ billable hours
     var taxRate = clamp(num(mode === "find" ? els.tax : els.tax2, 0), 0, 60) / 100;
     var feeRate = clamp(num(els.fee, 0), 0, 50) / 100;
     var ptoWeeks = clamp(num(els.pto, 0), 0, 60) / 5;
+    var gapWeeks = clamp(num(els.gap, 0), 0, 52);
     var healthV = num(els.health, 0);
     var retireV = num(els.retire, 0);
     var showFee = feeRate > 0;
+    var taxPctText = pctText(taxRate * 100);
+    var feePctText = pctText(feeRate * 100);
+    var stepItems = [];
 
     if (mode === "find") {
       var goal = num(els.goal, 0);
       var exp = num(els.expenses, 0);
       var h = clamp(num(els.hours, 0), 0, 80);
       var w = clamp(num(els.weeks, 0), 0, 52);
-      var weeksAdj = Math.max(0, w - ptoWeeks);
+      var weeksAdj = Math.max(0, w - ptoWeeks - gapWeeks);
       var totalHours = h * weeksAdj;
 
       var costs = exp + healthV + retireV;
@@ -1023,6 +1173,7 @@ hourly rate      = gross to invoice ÷ billable hours
       var rounded = roundUp(hourly);
       var fee = Math.max(0, billed - netRevenue);
       var taxes = Math.max(0, netRevenue - goal - costs);
+      var util = Math.round((totalHours / 2080) * 100);
 
       quoteRate = rounded;
 
@@ -1042,18 +1193,34 @@ hourly rate      = gross to invoice ÷ billable hours
         els.outSub.textContent = "At " + intFmt(h) + " billable hours a week for " +
           weekFmt(weeksAdj) +
           " weeks, that rate pays your goal, " + money(costs) + " of costs and a " +
-          Math.round(taxRate * 100) + "% tax reserve" + (showFee ? ", after the platform's cut." : ".");
+          taxPctText + " tax reserve" + (showFee ? ", after the platform's cut." : ".");
       } else {
         els.outSub.textContent = "Add your billable hours and weeks to see the rate you need.";
       }
 
+      els.outAssume.innerHTML = totalHours > 0
+        ? "Based on <strong>" + intFmt(totalHours) + " billable hours a year</strong> \u2014 " + intFmt(h) + " h/week \u00D7 " + weekFmt(weeksAdj) + " weeks" + weekBreak(w, ptoWeeks, gapWeeks) + " = " + util + "% utilization of a 2,080-hour year. Holidays and admin are already out; don't subtract them twice."
+        : "Enter billable hours and working weeks to see the billable-hours assumption.";
+
       setBars(goal, taxes, costs, fee, showFee);
-      els.outNote.textContent = "Gross to invoice " + money(billed) + " is split into what you keep, your tax reserve, business costs" + (showFee ? " and the platform fee" : "") + ".";
+      els.outNote.textContent = "Gross to invoice " + money(billed) + " is split into what you keep, your tax reserve, business costs" + (showFee ? " and the platform & payment fee" : "") + ".";
 
       if (hourly > 0) {
-        els.roundNote.textContent = "Quote it at " + money(rounded) + " / hour → " + money(rounded * 8) + " a day.";
+        els.roundNote.textContent = "Quote it at " + money(rounded) + " / hour \u2192 " + money(rounded * 8) + " a day.";
       } else {
         els.roundNote.textContent = "";
+      }
+
+      if (totalHours > 0 && hourly > 0) {
+        stepItems.push("Take-home goal + costs: " + money2(goal) + " + " + money2(costs) + " = <strong>" + money2(goal + costs) + "</strong>");
+        stepItems.push("Gross up for the " + taxPctText + " tax reserve \u2014 tax is a share of the invoice, so divide by (1 \u2212 " + fmtRate(taxRate) + "): " + money2(goal + costs) + " \u00F7 " + fmtRate(1 - taxRate) + " = <strong>" + money2(netRevenue) + "</strong>");
+        if (showFee) {
+          stepItems.push("Gross up for the " + feePctText + " platform & payment fee: " + money2(netRevenue) + " \u00F7 (1 \u2212 " + fmtRate(feeRate) + ") = <strong>" + money2(billed) + "</strong>");
+        }
+        stepItems.push("Billable hours: " + intFmt(h) + " h/week \u00D7 (" + weekFmt(w) + " weeks \u2212 " + weekFmt(ptoWeeks) + " paid time off \u2212 " + weekFmt(gapWeeks) + " gap weeks) = <strong>" + intFmt(totalHours) + " h/year</strong>");
+        stepItems.push("Hourly rate: " + money2(billed) + " \u00F7 " + intFmt(totalHours) + " h = <strong>" + money2(hourly) + " / hour</strong> \u2192 suggested quote " + money(rounded) + " / hour");
+      } else {
+        stepItems.push("Add billable hours and working weeks to see the calculation.");
       }
 
       lastSummary =
@@ -1061,10 +1228,11 @@ hourly rate      = gross to invoice ÷ billable hours
         "Take-home goal: " + money(goal) + " / year\n" +
         "Costs (expenses, insurance, pension): " + money(costs) + " / year\n" +
         "Billable time: " + intFmt(h) + " h/week \u00D7 " + weekFmt(weeksAdj) + " weeks = " + intFmt(totalHours) + " h/year\n" +
-        "Tax reserve: " + Math.round(taxRate * 100) + "%\n" +
-        (showFee ? "Platform fee: " + Math.round(feeRate * 100) + "%\n" : "") +
+        (gapWeeks > 0 ? "Gap weeks without a client: " + weekFmt(gapWeeks) + "\n" : "") +
+        "Tax reserve: " + taxPctText + "\n" +
+        (showFee ? "Platform & payment fee: " + feePctText + "\n" : "") +
         "Revenue to invoice: " + money(billed) + "\n" +
-        "Hourly rate: " + money(hourly) + "  (day rate " + money(hourly * 8) + ")\n" +
+        "Hourly rate: " + money2(hourly) + "  (day rate " + money(hourly * 8) + ")\n" +
         "Suggested quoted rate: " + money(rounded) + " / hour";
 
     } else {
@@ -1072,7 +1240,7 @@ hourly rate      = gross to invoice ÷ billable hours
       var h2 = clamp(num(els.hours2, 0), 0, 80);
       var w2 = clamp(num(els.weeks2, 0), 0, 52);
       var exp2 = num(els.expenses2, 0);
-      var weeksAdj2 = Math.max(0, w2 - ptoWeeks);
+      var weeksAdj2 = Math.max(0, w2 - ptoWeeks - gapWeeks);
       var totalHours2 = h2 * weeksAdj2;
 
       var billed2 = r * totalHours2;
@@ -1081,6 +1249,7 @@ hourly rate      = gross to invoice ÷ billable hours
       var taxes2 = net2 * taxRate;
       var costs2 = exp2 + healthV + retireV;
       var keep2 = net2 - taxes2 - costs2;
+      var util2 = Math.round((totalHours2 / 2080) * 100);
 
       quoteRate = r;
 
@@ -1094,29 +1263,49 @@ hourly rate      = gross to invoice ÷ billable hours
       els.outSub.textContent = totalHours2 > 0
         ? "At " + money(r) + "/hour for " + intFmt(totalHours2) + " billable hours, you invoice " + money(billed2) + " and keep " + money(keep2) + "."
         : "Add billable hours and weeks to see the result.";
-      els.outDay.textContent = money(keep2 / 12);
-      els.outWeek.textContent = money(billed2 / 52);
-      els.outRevenue.textContent = money(billed2);
+      els.outDay.textContent = totalHours2 > 0 ? money(keep2 / 12) : "\u2014";
+      els.outWeek.textContent = totalHours2 > 0 ? money(billed2 / 52) : "\u2014";
+      els.outRevenue.textContent = totalHours2 > 0 ? money(billed2) : "\u2014";
       els.outTotalHours.textContent = totalHours2 > 0 ? intFmt(totalHours2) + " h" : "\u2014";
 
+      els.outAssume.innerHTML = totalHours2 > 0
+        ? "Based on <strong>" + intFmt(totalHours2) + " billable hours a year</strong> \u2014 " + intFmt(h2) + " h/week \u00D7 " + weekFmt(weeksAdj2) + " weeks" + weekBreak(w2, ptoWeeks, gapWeeks) + " = " + util2 + "% utilization of a 2,080-hour year. Holidays and admin are already out; don't subtract them twice."
+        : "Enter billable hours and working weeks to see the billable-hours assumption.";
+
       setBars(Math.max(0, keep2), Math.max(0, taxes2), costs2, fee2, showFee);
-      els.outNote.textContent = "Revenue is split into what you keep, your tax reserve, business costs" + (showFee ? " and the platform fee" : "") + " for the year.";
-      els.roundNote.textContent = keep2 < 0 ? "At this rate you are paying to work — costs and tax exceed revenue." : "";
+      els.outNote.textContent = "Revenue is split into what you keep, your tax reserve, business costs" + (showFee ? " and the platform & payment fee" : "") + " for the year.";
+      els.roundNote.textContent = keep2 < 0 ? "At this rate you are paying to work \u2014 costs and tax exceed revenue." : "";
+
+      if (totalHours2 > 0) {
+        stepItems.push("Billable hours: " + intFmt(h2) + " h/week \u00D7 (" + weekFmt(w2) + " weeks \u2212 " + weekFmt(ptoWeeks) + " paid time off \u2212 " + weekFmt(gapWeeks) + " gap weeks) = <strong>" + intFmt(totalHours2) + " h/year</strong>");
+        stepItems.push("Revenue: " + money(r) + " / hour \u00D7 " + intFmt(totalHours2) + " h = <strong>" + money2(billed2) + "</strong>");
+        if (showFee) {
+          stepItems.push("Platform & payment fee (" + feePctText + "): " + money2(billed2) + " \u00D7 " + fmtRate(feeRate) + " = " + money2(fee2) + " \u2192 after fees <strong>" + money2(net2) + "</strong>");
+        }
+        stepItems.push("Tax reserve (" + taxPctText + "): " + money2(net2) + " \u00D7 " + fmtRate(taxRate) + " = " + money2(taxes2) + " \u2192 after tax <strong>" + money2(net2 - taxes2) + "</strong>");
+        stepItems.push("Costs: " + money2(exp2) + " expenses + " + money2(healthV) + " health + " + money2(retireV) + " retirement = <strong>" + money2(costs2) + "</strong>");
+        stepItems.push("You keep: " + money2(net2 - taxes2) + " \u2212 " + money2(costs2) + " = <strong>" + money2(keep2) + " / year</strong> (" + money(keep2 / 12) + " / month)");
+      } else {
+        stepItems.push("Add billable hours and working weeks to see the calculation.");
+      }
 
       lastSummary =
         "Freelance rate check\n" +
         "Hourly rate: " + money(r) + "\n" +
         "Billable time: " + intFmt(h2) + " h/week \u00D7 " + weekFmt(weeksAdj2) + " weeks = " + intFmt(totalHours2) + " h/year\n" +
+        (gapWeeks > 0 ? "Gap weeks without a client: " + weekFmt(gapWeeks) + "\n" : "") +
         "Revenue: " + money(billed2) + "\n" +
-        "Tax reserve (" + Math.round(taxRate * 100) + "%): " + money(taxes2) + "\n" +
+        (showFee ? "Platform & payment fee (" + feePctText + "): " + money(fee2) + "\n" : "") +
+        "Tax reserve (" + taxPctText + "): " + money(taxes2) + "\n" +
         "Costs: " + money(costs2) + "\n" +
         "You keep: " + money(keep2) + " / year (" + money(keep2 / 12) + " per month)";
     }
 
+    els.calcStepsList.innerHTML = stepItems.map(function (s) { return "<li>" + s + "</li>"; }).join("");
+
     updateQuote();
     syncUrl();
   }
-
   function updateQuote() {
     var r = quoteRate;
     if (!(r > 0)) {
@@ -1185,6 +1374,30 @@ hourly rate      = gross to invoice ÷ billable hours
     for (var i = 0; i < chips.length; i++) chips[i].setAttribute("aria-pressed", "false");
   }
 
+  function taxNoteFor(inputId) {
+    return document.querySelector('[data-tax-note="' + inputId + '"]');
+  }
+
+  function resetTaxPresetUI() {
+    if (els.taxPreset) els.taxPreset.value = "custom";
+    if (els.taxPreset2) els.taxPreset2.value = "custom";
+    var n1 = taxNoteFor("tax"), n2 = taxNoteFor("tax2");
+    if (n1) n1.textContent = TAX_PRESETS.custom.note;
+    if (n2) n2.textContent = TAX_PRESETS.custom.note;
+  }
+
+  function applyTaxPreset(sel) {
+    var key = sel.value;
+    var p = TAX_PRESETS[key];
+    if (!p) return;
+    var target = document.getElementById(sel.getAttribute("data-tax-preset"));
+    if (target && p.rate !== null) target.value = p.rate;
+    var note = taxNoteFor(sel.getAttribute("data-tax-preset"));
+    if (note) note.textContent = p.note;
+    clearPresets();
+    compute();
+  }
+
   function applyPreset(key) {
     var p = PRESETS[key];
     if (!p) return;
@@ -1195,8 +1408,10 @@ hourly rate      = gross to invoice ÷ billable hours
     els.weeks.value = p.weeks;
     els.tax.value = p.tax;
     els.pto.value = p.pto;
+    els.gap.value = 0;
     els.health.value = p.health;
     els.retire.value = p.retire;
+    resetTaxPresetUI();
     setMode("find");
     var chips = els.chips.querySelectorAll(".chip");
     for (var i = 0; i < chips.length; i++) {
@@ -1231,8 +1446,19 @@ hourly rate      = gross to invoice ÷ billable hours
     compute();
   });
 
+  var taxPresetSelects = document.querySelectorAll("[data-tax-preset]");
+  for (var tp = 0; tp < taxPresetSelects.length; tp++) {
+    taxPresetSelects[tp].addEventListener("change", function () { applyTaxPreset(this); });
+  }
+
   form.addEventListener("input", function (e) {
     if (e.target && e.target.closest && e.target.closest("#preset-chips")) return;
+    if (e.target === els.tax || e.target === els.tax2) {
+      var sel = e.target === els.tax ? els.taxPreset : els.taxPreset2;
+      if (sel) sel.value = "custom";
+      var note = taxNoteFor(e.target === els.tax ? "tax" : "tax2");
+      if (note) note.textContent = TAX_PRESETS.custom.note;
+    }
     clearPresets();
     compute();
   });
@@ -1247,6 +1473,7 @@ hourly rate      = gross to invoice ÷ billable hours
       currency = els.currency.value;
       syncSymbols();
       clearPresets();
+      resetTaxPresetUI();
       compute();
       try { window.history.replaceState(null, "", window.location.pathname); } catch (e) { /* ignore */ }
       urlReady = true;
@@ -1282,6 +1509,7 @@ hourly rate      = gross to invoice ÷ billable hours
       p.set("tax", v(els.tax2));
     }
     if (num(els.pto, 0) > 0) p.set("pto", v(els.pto));
+    if (num(els.gap, 0) > 0) p.set("gap", v(els.gap));
     if (num(els.health, 0) > 0) p.set("health", v(els.health));
     if (num(els.retire, 0) > 0) p.set("ret", v(els.retire));
     if (num(els.fee, 0) > 0) p.set("pfee", v(els.fee));
@@ -1350,13 +1578,15 @@ hourly rate      = gross to invoice ÷ billable hours
     }
 
     setNum(els.pto, "pto", 0, 60);
+    setNum(els.gap, "gap", 0, 52);
     setNum(els.health, "health", 0);
     setNum(els.retire, "ret", 0);
     setNum(els.fee, "pfee", 0, 50);
 
     if (!got) return false;
 
-    if (num(els.pto, 0) > 0 || num(els.health, 0) > 0 || num(els.retire, 0) > 0 || num(els.fee, 0) > 0) {
+    resetTaxPresetUI();
+    if (num(els.pto, 0) > 0 || num(els.gap, 0) > 0 || num(els.health, 0) > 0 || num(els.retire, 0) > 0 || num(els.fee, 0) > 0) {
       els.advanced.open = true;
     }
     setMode(nextMode);

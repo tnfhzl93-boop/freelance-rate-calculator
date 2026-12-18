@@ -677,7 +677,7 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
   /* fee lines for a platform, as published. Each line: {label, note, pct, fixed, cap} */
   function linesFor(plat) {
     var L = [];
-    var xPct = num(el.xPct, 0);
+    var xPct = Math.min(90, num(el.xPct, 0));
     var xFix = num(el.xFix, 0);
 
     if (plat === "paypal") {
@@ -736,7 +736,7 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
     }
 
     if (plat === "custom") {
-      var cp = num(el.cuPct, 0), cf = num(el.cuFix, 0);
+      var cp = Math.min(90, num(el.cuPct, 0)), cf = num(el.cuFix, 0);
       L.push({ label: "Your fee", note: pctText(cp) + (cf > 0 ? " + " + money(cf) : ""), pct: cp, fixed: cf });
     }
 
@@ -762,6 +762,9 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
   /* reverse: find the invoice whose fee leaves exactly `net` — fixed-point iteration
      so per-order caps (Offsite Ads) are handled correctly */
   function grossFor(net, lines) {
+    var pctSum = 0;
+    for (var j = 0; j < lines.length; j++) pctSum += (lines[j].pct || 0);
+    if (pctSum >= 100) return NaN; /* no invoice can leave a positive net after a 100%+ cut */
     var g = net;
     for (var i = 0; i < 60; i++) {
       var next = net + feeBreakdown(g, lines).total;
@@ -784,7 +787,7 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
 
   /* comparison table: every platform at its standard rate, no optional extras */
   function compareSet() {
-    var cp = num(el.cuPct, 5), cf = num(el.cuFix, 0);
+    var cp = Math.min(90, num(el.cuPct, 5)), cf = num(el.cuFix, 0);
     return [
       { key: "paypal", name: "PayPal Checkout", lines: [{ pct: 3.49, fixed: 0.49 }] },
       { key: "stripe", name: "Stripe (domestic card)", lines: [{ pct: 2.9, fixed: 0.30 }] },
@@ -988,6 +991,26 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
     } else {
       net = amount;
       gross = grossFor(net, lines);
+      if (!isFinite(gross)) {
+        el.outMain.textContent = "\u2014";
+        el.outSub.textContent = "Combined percentage fees of 100% or more cannot be grossed up \u2014 lower one of the fee percentages.";
+        el.outGross.textContent = "\u2014";
+        el.outFee.textContent = "\u2014";
+        el.outEff.textContent = "\u2014";
+        el.outMarkup.textContent = "\u2014";
+        el.splitKeep.style.width = "0%";
+        el.splitCut.style.width = "100%";
+        el.legendKeep.textContent = "You keep \u2014";
+        el.legendCut.textContent = "Fees \u2014";
+        el.lines.innerHTML = "";
+        el.outNote.textContent = "A fee of 100% or more leaves nothing to keep. Enter fees that add up to less than 100% of the invoice.";
+        last = { gross: 0, net: 0, fee: 0, eff: 0, markup: 0 };
+        renderCompare(amount);
+        renderBadges();
+        updateInvoice();
+        syncUrl();
+        return;
+      }
       br = feeBreakdown(gross, lines);
       net = gross - br.total;
     }
