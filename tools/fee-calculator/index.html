@@ -992,6 +992,7 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
       net = amount;
       gross = grossFor(net, lines);
       if (!isFinite(gross)) {
+        el.resultLabel.textContent = "You must charge";
         el.outMain.textContent = "\u2014";
         el.outSub.textContent = "Combined percentage fees of 100% or more cannot be grossed up \u2014 lower one of the fee percentages.";
         el.outGross.textContent = "\u2014";
