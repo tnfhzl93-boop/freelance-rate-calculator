@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="AI 단톡방">
 <meta name="robots" content="noindex, nofollow">
+<meta name="app-version" content="v2-gemini-backup">
 <title>AI 단톡방</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
@@ -107,6 +108,7 @@
   .meta{display:flex; align-items:center; gap:5px; font-size:10.5px; color:var(--muted); margin:0 2px 2px}
   .meta .who2{font-weight:800; color:var(--mc)}
   .role-tag{font-size:9.5px; padding:1px 5px; border-radius:999px; background:color-mix(in srgb, var(--accent) 16%, transparent); color:var(--accent)}
+  .role-tag.backup{background:color-mix(in srgb, var(--warn) 16%, transparent); color:var(--warn)}
   .bubble{
     background:var(--bubble-in); border:1px solid var(--line); border-radius:15px 15px 15px 5px;
     padding:8px 11px; font-size:13.5px; line-height:1.55; white-space:pre-wrap; word-break:break-word; box-shadow:var(--shadow);
@@ -178,6 +180,12 @@
   .btnrow{display:flex; gap:8px; margin-bottom:10px}
   .btnrow .primary{flex:1}
   .ghost2{flex:1; background:var(--bg2); border:1px solid var(--line); color:var(--ink); border-radius:12px; padding:10px 14px; font-family:inherit; font-size:13.5px; font-weight:700}
+  .keyrow{display:flex; gap:6px; align-items:stretch; margin-bottom:8px}
+  .keyrow input{flex:1; min-width:0; margin-bottom:0 !important}
+  .keyrow .keyeye{flex:0 0 auto; padding:10px 12px; min-width:46px}
+  .keystate{font-weight:700; color:var(--ok)}
+  .keystate.none{color:var(--muted); font-weight:400}
+  .sheet a{color:var(--accent); font-weight:700; text-decoration:underline}
   .divider{height:1px; background:var(--line); margin:6px 0 10px}
   .wide{display:block; width:100%; background:var(--bg2); border:1px solid var(--line); color:var(--ink); font-family:inherit;
     font-size:13px; font-weight:700; border-radius:12px; padding:11px; margin-bottom:8px; text-align:center}
@@ -214,7 +222,7 @@
 
     <div class="empty" id="emptyCard" hidden>
       <h2>여기서 말 걸면 돼요</h2>
-      <p>이름 없이 보내면 <b>대리(뮤즈)</b>가 한 명만 가볍게 받아요. <b>@제미나이</b>처럼 부르거나 아래 칩으로 고르면 그 사원이 답해요. <b>🗂 회의</b>를 켜고 보내면 <b>1라운드 초안 → 2라운드 상호 검수 → 최종안 확정</b>까지 자동으로 돌아요. 피클 크레딧은 안 써요 — 집 PC의 무료 AI가 답해요.</p>
+      <p>이름 없이 보내면 <b>대리(뮤즈)</b>가 한 명만 가볍게 받아요. <b>@제미나이</b>처럼 부르거나 아래 칩으로 고르면 그 사원이 답해요. <b>🗂 회의</b>를 켜고 보내면 <b>1라운드 초안 → 2라운드 상호 검수 → 최종안 확정</b>까지 자동으로 돌아요. 피클 크레딧은 안 써요 — 집 PC의 무료 AI가 답하고, 집 PC가 꺼져 있으면 제미나이 무료 API 백업이 대신 답해요.</p>
       <div class="starters">
         <button class="starter" data-fill="@제미나이 이번 주에 할 만한 수익 아이템 3개만 짧게">@제미나이 이번 주 수익 아이템 3개</button>
         <button class="starter" data-fill="12월 남은 기간 뭐에 집중할까? 다들 어떻게 생각해?">12월 마무리, 다들 생각은?</button>
@@ -262,6 +270,17 @@
     <button class="ghost2" id="btnTest" type="button">연결 확인</button>
     <button class="primary" id="btnSave" type="button">저장</button>
   </div>
+  <div class="divider"></div>
+  <label class="lbl" for="inGeminiKey">제미나이 무료 API 키 (PC 꺼졌을 때 백업) <span class="keystate none" id="gemKeyState">저장 안 됨</span></label>
+  <div class="keyrow">
+    <input id="inGeminiKey" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="AIza… 무료 키 붙여넣기">
+    <button class="ghost2 keyeye" id="btnGemKeyEye" type="button" aria-label="키 보기" aria-pressed="false">👁</button>
+  </div>
+  <div class="btnrow">
+    <button class="ghost2" id="btnGemKeyClear" type="button">키 지우기</button>
+    <button class="primary" id="btnGemKeySave" type="button">저장</button>
+  </div>
+  <p class="note">키는 <b>이 폰 브라우저(localStorage)</b>에만 저장되고 공개 저장소·집 PC에는 안 들어가요. 집 PC가 꺼져 있거나 브리지가 안 되면 제미나이가 이 키로 대신 답해요. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio에서 무료 키 받기 ↗</a></p>
   <div class="divider"></div>
   <button class="wide" id="btnResetThreads" type="button">집 PC 전용 스레드 초기화 (AI 대화 기억 새로 시작)</button>
   <button class="wide danger" id="btnClearChat" type="button">이 폰 대화 비우기</button>
@@ -398,11 +417,12 @@
   /* =====================================================================
    * 2) 상태 저장 (localStorage)
    * ===================================================================== */
-  var LS_URL = "bridge_url", LS_TOKEN = "bridge_token", LS_STATE = "aiteam.v1";
+  var LS_URL = "bridge_url", LS_TOKEN = "bridge_token", LS_STATE = "aiteam.v1", LS_GEMINI = "gemini_api_key";
 
   var state = {
     bridgeUrl: localStorage.getItem(LS_URL) || "",
     bridgeToken: localStorage.getItem(LS_TOKEN) || "",
+    geminiKey: localStorage.getItem(LS_GEMINI) || "",
     messages: [], seq: 0, cursor: {}, jobs: [], meeting: null,
     selection: "auto", mode: "normal", turn: 0,
     roster: null, manager: DEFAULT_MANAGER,
@@ -470,6 +490,24 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove("on"); }, 2200);
   }
 
+  /* ---------- 제미나이 무료 API 백업 키 (이 폰 localStorage 에만) ---------- */
+  var NO_PC_MSG = "집 PC가 꺼져 있거나 잠들어 있어요. PC를 켜거나 ⚙ 설정에 제미나이 무료 API 키를 넣으면 바로 답할 수 있어요.";
+  var BACKUP_NOTICE = "지금 집 PC가 꺼져 있어 제미나이(무료 API 백업)로 대신 답할게요.";
+  var GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
+  var GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
+
+  function getGeminiKey() {
+    var k = state.geminiKey || "";
+    if (!k) { try { k = localStorage.getItem(LS_GEMINI) || ""; } catch (e) {} }
+    return String(k).trim();
+  }
+  function hasGeminiKey() { return !!getGeminiKey(); }
+  function setGeminiKey(k) {
+    k = String(k || "").trim();
+    state.geminiKey = k;
+    try { if (k) localStorage.setItem(LS_GEMINI, k); else localStorage.removeItem(LS_GEMINI); } catch (e) {}
+  }
+
   /* =====================================================================
    * 4) 글 다듬기 · 이름표 제거 (app.py clean_reply 이식)
    * ===================================================================== */
@@ -507,6 +545,9 @@
    * 5) 라우팅 (누가 받을까) — app.py 이식
    * ===================================================================== */
   function onlineKeys() {
+    // 집 PC 브리지가 안 될 때: 제미나이 백업 키가 있으면 제미나이 혼자 백업 모드로 받는다
+    var bridgeUp = !!(state.bridgeUrl && state.bridgeToken) && state.connected !== false;
+    if (!bridgeUp) return hasGeminiKey() ? ["gemini"] : [];
     var out = [];
     MEMBERS.forEach(function (m) {
       var r = state.roster && state.roster[m.key];
@@ -736,6 +777,8 @@
         var part = u.slice(u.indexOf("#") + 1);
         var p = new URLSearchParams(part);
         if (p.get("token")) { state.bridgeToken = p.get("token"); localStorage.setItem(LS_TOKEN, state.bridgeToken); }
+        var gk = p.get("gemini_key") || p.get("geminiKey");
+        if (gk) setGeminiKey(gk);
         var b = p.get("bridge") || p.get("url");
         if (b) u = b;
       } catch (e) {}
@@ -765,7 +808,155 @@
       return data;
     } catch (e) {
       clearTimeout(timer);
+      if (e && (e.name === "AbortError" || String(e.message || "").toLowerCase().indexOf("abort") >= 0)) e.code = "timeout";
       throw e;
+    }
+  }
+
+  /* =====================================================================
+   * 7.5) 제미나이 무료 API 백업 (집 PC 꺼짐·브리지 오류일 때 자동 폴백)
+   *  · 키는 사용자가 ⚙ 설정에서 직접 넣은 것만 이 폰 localStorage('gemini_api_key')에서 읽는다.
+   *  · 코드·저장소에는 키를 절대 넣지 않는다.
+   * ===================================================================== */
+  function isBridgeDownErr(e) {
+    if (!e) return false;
+    if (e.code === "noconfig" || e.code === 401) return false;
+    var c = e.code;
+    if (c === "timeout") return true;
+    if (typeof c === "number" && c >= 500) return true;      // 502/530/503/504 침묵 5xx 포함
+    var m = String(e.message || e).toLowerCase();
+    if (m.indexOf("failed to fetch") >= 0 || m.indexOf("networkerror") >= 0 || m.indexOf("load failed") >= 0 || m.indexOf("network") >= 0 || m.indexOf("abort") >= 0) return true;
+    return false;
+  }
+  function backupActive() {
+    var bridgeUp = !!(state.bridgeUrl && state.bridgeToken) && state.connected === true;
+    return hasGeminiKey() && !bridgeUp;
+  }
+  function geminiBackupSystem(job) {
+    var extra = (job && job.instruction) || "";
+    var note = "지금은 집 PC 브리지가 안 돼서 제미나이 무료 API 백업으로 직접 답하는 중이야. 대화록과 지시를 그대로 따라.";
+    var sys = memberSystem("gemini", ["gemini"], (extra ? extra + "\n" : "") + note);
+    if (job && job.target && job.target !== "gemini") {
+      sys += "\n사장님이 원래 " + shortName(job.target) + "을(를) 찾았지만 PC가 꺼져 있어 네가 대신 답해. 그 점을 한마디로 알려줘도 좋아.";
+    }
+    return sys;
+  }
+  function geminiBackupContents(job) {
+    var lines = [];
+    for (var i = state.messages.length - 1; i >= 0 && lines.length < 14; i--) {
+      var m = state.messages[i];
+      if (!m || m.side === "sys" || m.sender === "system") continue;
+      var who = m.side === "out" ? "나(사장님)" : shortName(m.sender);
+      lines.unshift("[" + who + "] " + clip(m.text, 500));
+    }
+    var text = "지금까지 단톡방 대화야:\n" + (lines.join("\n") || "(대화 없음)") +
+      "\n\n위 대화에 이어서, 마지막 사장님 말에 제미나이로서 답해줘.";
+    if (job && job.instruction) text += "\n\n[지시] " + job.instruction;
+    return [{ role: "user", parts: [{ text: text }] }];
+  }
+  function geminiRequestBody(job, model) {
+    var cfg = { temperature: 0.85, maxOutputTokens: 1024 };
+    if (String(model).indexOf("2.5") >= 0) cfg.thinkingConfig = { thinkingBudget: 0 };
+    return {
+      systemInstruction: { parts: [{ text: geminiBackupSystem(job) }] },
+      contents: geminiBackupContents(job),
+      generationConfig: cfg
+    };
+  }
+  async function geminiCall(model, body, key, timeoutMs) {
+    var url = GEMINI_API_BASE + model + ":generateContent";
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var init = { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(body), cache: "no-store", mode: "cors" };
+    if (ctrl) init.signal = ctrl.signal;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeoutMs || 30000);
+    var res, txt;
+    try {
+      res = await fetch(url, init);
+      txt = await res.text();
+    } catch (e) {
+      clearTimeout(timer);
+      var aborted = e && e.name === "AbortError";
+      var ne = new Error(aborted ? "제미나이 응답 시간 초과" : "제미나이 API에 연결하지 못했어요");
+      ne.code = aborted ? "timeout" : "network";
+      throw ne;
+    }
+    clearTimeout(timer);
+    var data = null;
+    try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+    if (!res.ok) {
+      var msg = (data && data.error && data.error.message) || ("HTTP " + res.status);
+      var ge = new Error(String(msg));
+      ge.code = res.status;
+      ge.fatal = (res.status === 400 || res.status === 401 || res.status === 403);
+      throw ge;
+    }
+    var cands = (data && data.candidates) || [];
+    var text = "";
+    if (cands.length && cands[0] && cands[0].content && cands[0].content.parts) {
+      text = cands[0].content.parts.map(function (p) { return (p && p.text) ? p.text : ""; }).join("");
+    }
+    if (!text) {
+      var br = data && data.promptFeedback && data.promptFeedback.blockReason;
+      var ee = new Error(br ? ("안전 정책으로 답이 막혔어요 (" + br + ")") : "제미나이가 빈 답을 보냈어요");
+      ee.code = "empty";
+      throw ee;
+    }
+    return String(text).trim();
+  }
+  async function generateWithGemini(job) {
+    var key = getGeminiKey();
+    if (!key) { var e0 = new Error("no gemini key"); e0.code = "nokey"; throw e0; }
+    var lastErr = null;
+    for (var i = 0; i < GEMINI_MODELS.length; i++) {
+      var model = GEMINI_MODELS[i];
+      var body = geminiRequestBody(job, model);
+      try {
+        var t0 = Date.now();
+        var text = await geminiCall(model, body, key);
+        return { text: cleanReply(text), model: model, tookMs: Date.now() - t0 };
+      } catch (e) {
+        lastErr = e;
+        if (e && e.fatal) break;      // 키 오류는 다른 모델로 재시도해도 같은 결과
+      }
+    }
+    throw lastErr || new Error("제미나이 호출 실패");
+  }
+  async function runGeminiBackup(job) {
+    job.backup = true;
+    job.state = "sending";
+    job.sentAt = Date.now();
+    saveChat();
+    renderTyping();
+    if (job.target !== "gemini" && !job.auto) addSys(BACKUP_NOTICE, { backup: true });
+    try {
+      var out = await generateWithGemini(job);
+      if (!out.text) { var empty = new Error("제미나이가 빈 답을 보냈어요"); empty.code = "empty"; throw empty; }
+      var meta = {
+        target: "gemini", backup: true, from: (job.target && job.target !== "gemini") ? job.target : null,
+        stage: job.stage || null, mode: job.mode || "normal", channel: "gemini-free-api", model: out.model, tookMs: out.tookMs
+      };
+      if (job.meetingId) {
+        meta.meeting = true; meta.meetingId = job.meetingId; meta.round = job.round || null;
+        if (job.round === "final") meta.final = true;
+      }
+      var m = pushMessage("gemini", shortName("gemini"), "in", out.text, meta);
+      appendMessageEl(m, true);
+      removeJob(job.id);
+      if (job.chain && job.chain.length) spawnChain(job.chain, job);
+      finishJobEffects(job, true);
+      saveChat(); renderEmpty(); renderTyping();
+      return { ok: true, data: { ok: true, via: "gemini-api", model: out.model } };
+    } catch (e) {
+      removeJob(job.id);
+      var msg;
+      if (e && e.code === "nokey") msg = "제미나이 무료 API 키가 없어요.";
+      else if (e && e.fatal) msg = "제미나이 무료 API 키가 올바르지 않거나 권한이 없어요. ⚙ 설정에서 키를 다시 확인해 주세요. (" + String(e.message || "").slice(0, 120) + ")";
+      else if (e && e.code === 429) msg = "제미나이 무료 API 사용량 한도를 넘었어요. 잠시 뒤 다시 시도하거나 내일 다시 보내 주세요.";
+      else msg = "제미나이 무료 API 백업으로도 답하지 못했어요. (" + String((e && e.message) || e).slice(0, 140) + ")";
+      addSys("제미나이 백업 실패 — " + msg);
+      finishJobEffects(job, false);
+      saveChat(); renderEmpty(); renderTyping();
+      return { ok: false, error: msg };
     }
   }
 
@@ -822,6 +1013,11 @@
         st.className = "role-tag"; st.textContent = meta.stage;
         head.appendChild(st);
       }
+      if (meta.backup) {
+        var bt = document.createElement("span");
+        bt.className = "role-tag backup"; bt.textContent = "무료 API 백업";
+        head.appendChild(bt);
+      }
       var tm = document.createElement("span");
       tm.textContent = hhmm(m.ts);
       head.appendChild(tm);
@@ -864,7 +1060,7 @@
     scrollDown(true);
   }
   function renderEmpty() {
-    var hasCfg = !!(state.bridgeUrl && state.bridgeToken);
+    var hasCfg = !!(state.bridgeUrl && state.bridgeToken) || hasGeminiKey();
     $("#onboardCard").hidden = hasCfg;
     $("#emptyCard").hidden = !hasCfg || state.messages.length > 0;
   }
@@ -882,7 +1078,8 @@
     var active = state.jobs.filter(function (j) { return j.state === "queued" || j.state === "sending" || j.state === "sent"; });
     if (!active.length) return;
     active.forEach(function (j) {
-      var what = j.stage === "1라운드" ? "1라운드 초안 쓰는 중"
+      var what = j.backup ? "무료 API 백업으로 답하는 중"
+        : j.stage === "1라운드" ? "1라운드 초안 쓰는 중"
         : (j.stage === "2라운드 검수" || j.stage === "2라운드") ? "2라운드 검수 중"
         : j.stage === "최종안" ? "최종안 정리하는 중"
         : j.stage === "반박" ? "반박하는 중"
@@ -925,7 +1122,9 @@
       info.className = "info";
       var nm = document.createElement("div"); nm.className = "nm"; nm.textContent = m.short;
       var dept = document.createElement("div"); dept.className = "dept";
-      dept.textContent = m.dept + (st === "need" ? " · 로그인 필요" : "");
+      var deptTxt = m.dept + (st === "need" ? " · 로그인 필요" : "");
+      if (m.key === "gemini" && hasGeminiKey() && state.connected !== true) deptTxt += " · 백업 대기";
+      dept.textContent = deptTxt;
       info.appendChild(nm); info.appendChild(dept);
       var dot = document.createElement("span"); dot.className = "st";
       b.appendChild(ava); b.appendChild(info); b.appendChild(dot);
@@ -974,12 +1173,20 @@
   function renderConn() {
     var connected = state.connected === true;
     var configured = !!(state.bridgeUrl && state.bridgeToken);
-    var cls = connected ? "on" : (configured ? (state.connected === null ? "wait" : "off") : "off");
+    var hasKey = hasGeminiKey();
+    var cls;
+    if (connected) cls = "on";
+    else if (hasKey) cls = "wait";                                  // 제미나이 백업 대기
+    else cls = configured ? (state.connected === null ? "wait" : "off") : "off";
     var d1 = $("#dotConn"), d2 = $("#dotConn2");
     if (d1) d1.className = "dot " + cls;
     if (d2) d2.className = "dot " + cls;
-    var tag = connected ? ("집 PC 연결됨" + (state.health && state.health.busy ? " · 답하는 중" : ""))
-      : (configured ? (state.connected === null ? "집 PC 확인 중" : "집 PC 연결 끊김") : "연결 설정 필요");
+    var tag;
+    if (connected) tag = "집 PC 연결됨" + (state.health && state.health.busy ? " · 답하는 중" : "");
+    else if (configured) {
+      if (state.connected === null) tag = "집 PC 확인 중" + (hasKey ? " · 제미나이 백업 대기" : "");
+      else tag = hasKey ? "집 PC 끊김 · 제미나이 백업 대기" : "집 PC 연결 끊김";
+    } else tag = hasKey ? "제미나이 백업 API 대기" : "연결 설정 필요";
     if ($("#tagConn")) $("#tagConn").textContent = tag;
     var ct = $("#connText");
     if (ct) {
@@ -993,9 +1200,16 @@
           if (s === "ready" || s === "busy") ready.push(shortName(k));
         });
         ct.textContent = "연결됨 · " + (h.host || "집 PC") + " · v" + (h.version || "?") +
-          (ext.alive ? (" · 크롬 확장 켜짐(" + (ready.join(", ") || "대기") + ")") : " · 크롬 확장 꺼짐");
+          (ext.alive ? (" · 크롬 확장 켜짐(" + (ready.join(", ") || "대기") + ")") : " · 크롬 확장 꺼짐") +
+          (hasKey ? " · 제미나이 백업 준비됨" : "");
       } else if (configured) {
-        ct.textContent = "연결 안 됨" + (state.lastError ? " · " + state.lastError : "") + " — 집 PC가 켜져 있는지, 주소가 바뀌지 않았는지 확인해 주세요.";
+        if (hasKey) {
+          ct.textContent = "집 PC 연결 안 됨" + (state.lastError ? " · " + state.lastError : "") + " — 집 PC가 꺼져 있어도 제미나이 무료 API 백업으로 바로 답해요.";
+        } else {
+          ct.textContent = "연결 안 됨" + (state.lastError ? " · " + state.lastError : "") + " — 집 PC가 켜져 있는지, 주소가 바뀌지 않았는지 확인해 주세요. PC가 꺼져 있다면 아래에 제미나이 무료 API 키를 넣으면 바로 답할 수 있어요.";
+        }
+      } else if (hasKey) {
+        ct.textContent = "집 PC 연결 없이 제미나이 무료 API 백업으로만 답하는 중이에요. (집 PC 주소·토큰을 넣으면 다시 집 PC의 AI들이 답해요.)";
       } else {
         ct.textContent = "아직 주소와 토큰이 없어요. 피클이 보내 준 연결 링크를 열거나 아래에 직접 넣어 주세요.";
       }
@@ -1014,6 +1228,7 @@
       id: o.id || newJobId(), target: o.target, kind: o.kind || "ask", mode: o.mode || "normal",
       stage: o.stage || null, round: o.round || null, meetingId: o.meetingId || null,
       instruction: o.instruction || "", system: o.system || "", chain: o.chain || [],
+      auto: !!o.auto, backup: false,
       state: "queued", created: Date.now(), notBefore: o.notBefore || Date.now()
     };
     state.jobs.push(job);
@@ -1042,6 +1257,8 @@
 
   async function dispatchJob(job) {
     if (!job || job.state !== "queued") return { ok: false, error: "already" };
+    // 집 PC가 꺼져 있거나 아직 확인 전이고 제미나이 백업 키가 있으면 무료 API로 바로 답한다
+    if (backupActive()) return runGeminiBackup(job);
     var b = buildSpec(job.target, job.system, job.instruction);
     b.spec.id = job.id;
     job.state = "sending";
@@ -1061,8 +1278,18 @@
       finishJobEffects(job, false);
       return { ok: false, error: errMsg };
     } catch (e) {
-      removeJob(job.id);
       rollbackCursor(job);
+      if (isBridgeDownErr(e)) {
+        // /ask 호출 실패(502/530/네트워크/타임아웃) → 집 PC 꺼짐으로 보고 백업으로 전환
+        state.connected = false; state.health = null; state.lastError = (e && e.message) ? e.message : String(e);
+        renderConn(); renderTeam(); renderChips();
+        if (hasGeminiKey()) return runGeminiBackup(job);
+        removeJob(job.id);
+        addSys(NO_PC_MSG);
+        finishJobEffects(job, false);
+        return { ok: false, error: NO_PC_MSG };
+      }
+      removeJob(job.id);
       var msg = (e && e.code === "noconfig") ? "먼저 ⚙ 설정에서 집 PC 주소·토큰을 넣어 주세요."
         : "집 PC에 연결하지 못했어요. (" + String((e && e.message) || e).slice(0, 100) + ") 잠시 뒤 다시 보내 주세요.";
       addSys(msg);
@@ -1101,8 +1328,25 @@
       var job = sent[i];
       if (!job) continue;
       var data;
-      try { data = await api("/result?id=" + encodeURIComponent(job.id), { timeout: 5000 }); }
-      catch (e) { continue; }
+      try { data = await api("/result?id=" + encodeURIComponent(job.id), { timeout: 5000 }); job._pollFails = 0; }
+      catch (e) {
+        // /result 호출 실패가 이어지면 집 PC가 꺼진 것으로 보고 백업 전환(또는 즉시 안내)
+        if (isBridgeDownErr(e)) {
+          job._pollFails = (job._pollFails || 0) + 1;
+          if (job._pollFails >= 2) {
+            state.connected = false; state.health = null; state.lastError = (e && e.message) ? e.message : String(e);
+            renderConn(); renderTeam(); renderChips();
+            rollbackCursor(job);
+            if (hasGeminiKey()) { await runGeminiBackup(job); }
+            else {
+              removeJob(job.id);
+              addSys(NO_PC_MSG);
+              finishJobEffects(job, false);
+            }
+          }
+        }
+        continue;
+      }
       if (!data) continue;
       if (data.state === "unknown") {
         removeJob(job.id);
@@ -1162,7 +1406,7 @@
       makeJob({
         target: it.target, kind: parent.kind || "ask", mode: parent.mode || "normal",
         stage: it.stage || null, round: parent.round || null, meetingId: parent.meetingId || null,
-        instruction: it.instruction || "", system: it.system || "", chain: it.chain || [],
+        instruction: it.instruction || "", system: it.system || "", chain: it.chain || [], auto: parent.auto,
         notBefore: Date.now() + Math.round((it.delay || 1.5) * 1000)
       });
     });
@@ -1291,10 +1535,10 @@
     tickTimer = setTimeout(tick, delay == null ? 300 : delay);
   }
 
-  async function refreshHealth(verbose) {
+  async function refreshHealth(verbose, timeoutMs) {
     if (!state.bridgeUrl || !state.bridgeToken) { state.connected = null; renderConn(); return false; }
     try {
-      var h = await api("/health", { timeout: verbose ? 9000 : 6000 });
+      var h = await api("/health", { timeout: timeoutMs || (verbose ? 9000 : 6000) });
       state.lastHealthAt = Date.now();
       if (h && h.ok) {
         state.connected = true; state.health = h; state.lastError = "";
@@ -1324,11 +1568,14 @@
     if (document.hidden) return;
     ticking = true;
     try {
-      if (state.bridgeUrl && state.bridgeToken) {
-        await pollResults();
+      var bridgeCfg = !!(state.bridgeUrl && state.bridgeToken);
+      if (bridgeCfg || hasGeminiKey()) {
+        if (bridgeCfg) await pollResults();
         await dispatchQueued();
-        var since = Date.now() - state.lastHealthAt;
-        if (since > 25000 || (hasActive() && since > 6000)) await refreshHealth(false);
+        if (bridgeCfg) {
+          var since = Date.now() - state.lastHealthAt;
+          if (since > 25000 || (hasActive() && since > 6000)) await refreshHealth(false);
+        }
       } else {
         renderConn();
       }
@@ -1357,7 +1604,8 @@
     var text = (ta.value || "").trim();
     if (!text) return;
     if (state.sending) return;
-    if (!state.bridgeUrl || !state.bridgeToken) { toast("먼저 ⚙ 설정에서 집 PC 연결을 해 주세요"); openSettings(); return; }
+    var bridgeCfg = !!(state.bridgeUrl && state.bridgeToken);
+    if (!bridgeCfg && !hasGeminiKey()) { toast("먼저 ⚙ 설정에서 집 PC 연결을 해 주세요"); openSettings(); return; }
     if (text.length > 2000) text = text.slice(0, 2000);
 
     state.sending = true;
@@ -1377,15 +1625,25 @@
     var m = pushMessage("user", "나희 (사장님)", "out", text, { mentions: pm.keys, all: pm.all, mode: mode });
     appendMessageEl(m, true);
     renderEmpty();
+    var isAuto = pm.keys.length === 0 && !pm.all;
 
     try {
-      if (mode === "meeting") {
+      // 보내기 전에 집 PC가 살아 있는지 빠르게 확인 — 꺼져 있으면 기다리지 않고 백업/안내로 바로
+      var bridgeUp = false;
+      if (bridgeCfg) {
+        if (state.connected === true && (Date.now() - state.lastHealthAt) < 12000) bridgeUp = true;
+        else bridgeUp = await refreshHealth(false, 3000);
+        renderTeam(); renderChips();
+      }
+      if (!bridgeUp && !hasGeminiKey()) {
+        addSys(NO_PC_MSG);
+      } else if (mode === "meeting") {
         startMeeting(text, pm.keys);
       } else {
         var asks = buildAsks(text, mode, pm.keys, pm.all);
         var jobs = asks.map(function (a) {
           return makeJob({
-            target: a.target, kind: "ask", mode: a.route.mode, stage: a.route.stage,
+            target: a.target, kind: "ask", mode: a.route.mode, stage: a.route.stage, auto: isAuto,
             instruction: a.instruction, system: a.system, chain: a.chain || [], notBefore: Date.now()
           });
         });
@@ -1417,8 +1675,59 @@
   function openSettings() {
     $("#inUrl").value = state.bridgeUrl || "";
     $("#inToken").value = state.bridgeToken || "";
+    var gi = $("#inGeminiKey");
+    if (gi) { gi.value = ""; gi.type = "password"; }
+    var eb = $("#btnGemKeyEye");
+    if (eb) { eb.textContent = "👁"; eb.setAttribute("aria-pressed", "false"); eb.setAttribute("aria-label", "키 보기"); }
+    renderGemKeyState();
     renderConn();
     openSheet("#sheetSettings");
+  }
+
+  function renderGemKeyState() {
+    var el = $("#gemKeyState");
+    if (el) {
+      if (hasGeminiKey()) { el.textContent = "✓ 저장됨 (백업 준비)"; el.className = "keystate"; }
+      else { el.textContent = "저장 안 됨"; el.className = "keystate none"; }
+    }
+    var inp = $("#inGeminiKey");
+    if (inp) inp.placeholder = hasGeminiKey() ? "저장됨 — 바꾸려면 새 키를 붙여넣으세요" : "AIza… 무료 키 붙여넣기";
+  }
+
+  function saveGeminiKeyFromInput() {
+    var inp = $("#inGeminiKey");
+    var v = String((inp && inp.value) || "").trim().replace(/^["']+|["']+$/g, "");
+    if (!v) {
+      if (hasGeminiKey()) { toast("이미 키가 저장돼 있어요. 바꾸려면 새 키를 붙여넣어 주세요"); return; }
+      toast("제미나이 API 키를 붙여넣어 주세요"); return;
+    }
+    if (v.length < 20 || /\s/.test(v)) { toast("키 형식이 아닌 것 같아요. AI Studio에서 받은 키(AIza…)를 붙여넣어 주세요"); return; }
+    setGeminiKey(v);
+    if (inp) { inp.value = ""; inp.type = "password"; }
+    var eb = $("#btnGemKeyEye");
+    if (eb) { eb.textContent = "👁"; eb.setAttribute("aria-pressed", "false"); eb.setAttribute("aria-label", "키 보기"); }
+    renderGemKeyState(); renderConn(); renderTeam(); renderChips();
+    toast("제미나이 백업 키를 이 폰에 저장했어요");
+    if (state.bridgeUrl && state.bridgeToken) refreshHealth(true).then(function () { kick(300); });
+    else kick(300);
+  }
+
+  function clearGeminiKey() {
+    if (!hasGeminiKey()) { toast("저장된 키가 없어요"); return; }
+    if (!confirm("이 폰에 저장된 제미나이 API 키를 지울까요?\n(나중에 다시 넣으려면 AI Studio에서 받은 키를 다시 붙여넣으면 돼요.)")) return;
+    setGeminiKey("");
+    renderGemKeyState(); renderConn(); renderTeam(); renderChips();
+    toast("제미나이 API 키를 지웠어요");
+  }
+
+  function toggleGemKeyEye() {
+    var inp = $("#inGeminiKey"), btn = $("#btnGemKeyEye");
+    if (!inp || !btn) return;
+    var show = inp.type === "password";
+    inp.type = show ? "text" : "password";
+    btn.textContent = show ? "🙈" : "👁";
+    btn.setAttribute("aria-pressed", show ? "true" : "false");
+    btn.setAttribute("aria-label", show ? "키 숨기기" : "키 보기");
   }
 
   async function testConnection() {
@@ -1473,9 +1782,11 @@
     var params = new URLSearchParams(q);
     var b = params.get("bridge") || params.get("url") || params.get("bridge_url");
     var t = params.get("token") || params.get("bridge_token");
-    if (!b && !t) return false;
+    var g = params.get("gemini_key") || params.get("geminiKey") || params.get("gemini");
+    if (!b && !t && !g) return false;
     if (b) { state.bridgeUrl = normalizeUrl(b); localStorage.setItem(LS_URL, state.bridgeUrl); }
     if (t) { state.bridgeToken = String(t).trim(); localStorage.setItem(LS_TOKEN, state.bridgeToken); }
+    if (g) setGeminiKey(g);
     try { history.replaceState(null, "", location.pathname + location.search); }
     catch (e) { location.hash = ""; }
     return true;
@@ -1498,6 +1809,10 @@
     $("#btnSave").addEventListener("click", saveConnection);
     $("#btnResetThreads").addEventListener("click", resetThreads);
     $("#btnClearChat").addEventListener("click", clearChat);
+    var bgs = $("#btnGemKeySave"), bgc = $("#btnGemKeyClear"), bge = $("#btnGemKeyEye");
+    if (bgs) bgs.addEventListener("click", saveGeminiKeyFromInput);
+    if (bgc) bgc.addEventListener("click", clearGeminiKey);
+    if (bge) bge.addEventListener("click", toggleGemKeyEye);
 
     document.querySelectorAll("[data-sel]").forEach(function (c) {
       c.addEventListener("click", function () {
@@ -1569,7 +1884,11 @@
     buildSpec: buildSpec, isInterjection: isInterjection, wantsGroup: wantsGroup,
     meetingR1Instr: meetingR1Instr, meetingR2Instr: meetingR2Instr, meetingFinalInstr: meetingFinalInstr,
     onlineKeys: onlineKeys, pickResponder: pickResponder, normalizeUrl: normalizeUrl,
-    dayLabel: dayLabel, hhmm: hhmm
+    dayLabel: dayLabel, hhmm: hhmm,
+    geminiModels: GEMINI_MODELS, hasGeminiKey: hasGeminiKey, getGeminiKey: getGeminiKey, setGeminiKey: setGeminiKey,
+    geminiBackupSystem: geminiBackupSystem, geminiBackupContents: geminiBackupContents, geminiRequestBody: geminiRequestBody,
+    generateWithGemini: generateWithGemini, runGeminiBackup: runGeminiBackup, backupActive: backupActive,
+    isBridgeDownErr: isBridgeDownErr, renderConn: renderConn, refreshHealth: refreshHealth
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

@@ -1,9 +1,11 @@
 /* AI 단톡방 PWA 서비스 워커
  *  · 앱 껍데기(HTML·매니페스트·아이콘)만 오프라인 캐시에 둔다.
- *  · 집 PC 브리지(다른 출처)로 가는 API 요청(POST/GET /ask, /result, /health …)은
+ *  · 집 PC 브리지(다른 출처)로 가는 API 요청(POST/GET /ask, /result, /health …)과
+ *    제미나이 무료 API 백업(https://generativelanguage.googleapis.com) 요청은
  *    브라우저가 네트워크로 직접 보내게 그대로 통과시킨다(캐시 금지·가로채지 않음).
+ *  · v2: 제미나이 무료 API 백업 모드가 들어간 새 index.html 을 폰에 바로 반영하려고 캐시 이름을 올림.
  */
-var CACHE = "ai-team-pwa-v1";
+var CACHE = "ai-team-pwa-v2";
 var SHELL = [
   "./",
   "./index.html",
