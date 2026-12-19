@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /freelance-rate-calculator/ai-team/
 
 Sitemap: https://tnfhzl93-boop.github.io/freelance-rate-calculator/sitemap.xml
