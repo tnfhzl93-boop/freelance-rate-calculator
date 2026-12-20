@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#F4F1EA">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="AI 단톡방">
 <meta name="robots" content="noindex, nofollow">
-<meta name="app-version" content="v2-gemini-backup">
+<meta name="app-version" content="v3-ui-refresh">
 <title>AI 단톡방</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
@@ -74,7 +74,9 @@
     background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow); cursor:pointer;
   }
   .badge.sel{border-color:var(--mc); box-shadow:0 0 0 2px color-mix(in srgb, var(--mc) 30%, transparent)}
-  .badge.is-need{opacity:.72}
+  .badge.is-need{opacity:.65}
+  .badge.is-off{opacity:.58}
+  .badge.is-need .ava, .badge.is-off .ava{filter:grayscale(1)}
   .ava{
     width:26px; height:26px; flex:0 0 auto; border-radius:8px; display:grid; place-items:center;
     font-size:12px; font-weight:800; color:#fff; background:var(--mc);
@@ -118,8 +120,15 @@
   }
   .row.in.final .bubble{border-color:color-mix(in srgb, var(--accent) 55%, var(--line));
     box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 16%, transparent), var(--shadow)}
-  .row.sys{align-self:center; max-width:92%}
+  .acts{display:flex; gap:6px; margin:5px 2px 0; flex-wrap:wrap}
+  .act{font-family:inherit; font-size:10.5px; padding:3px 9px; border-radius:999px; border:1px solid var(--line);
+    background:var(--surface); color:var(--muted); line-height:1.35}
+  .act:active{background:var(--bg2)}
+  .row.sys{align-self:center; max-width:92%; flex-direction:column; align-items:center; gap:5px}
   .row.sys .bubble{background:var(--sys); border-color:transparent; color:var(--muted); font-size:11.5px; border-radius:11px; text-align:center; box-shadow:none}
+  .retrybtn{font-family:inherit; font-size:11.5px; font-weight:800; padding:5px 12px; border-radius:999px;
+    border:1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); background:var(--surface); color:var(--accent)}
+  .retrybtn:active{background:var(--bg2)}
   .typing{display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--muted); padding:1px 4px 6px}
   .typing .tdot{display:inline-flex; gap:3px}
   .typing i{width:4.5px;height:4.5px;border-radius:50%;background:var(--muted); animation:bl 1.2s infinite}
@@ -154,7 +163,25 @@
     font-size:18px; font-weight:800; display:grid; place-items:center; flex:0 0 auto; box-shadow:var(--shadow);
   }
   .send:disabled{opacity:.45}
-  .hintline{font-size:10px; color:var(--muted); text-align:center; padding-top:5px}
+  .stopbtn{flex:0 0 auto; height:42px; padding:0 12px; border-radius:21px; font-family:inherit; font-size:12.5px; font-weight:800;
+    white-space:nowrap; border:1px solid color-mix(in srgb, var(--bad) 45%, var(--line));
+    background:color-mix(in srgb, var(--bad) 12%, var(--surface)); color:var(--bad)}
+  .hintline{font-size:10px; color:var(--muted); text-align:center; padding-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+  /* ---------- 읽던 중 새 메시지로 건너뛰기 ---------- */
+  .jumpwrap{position:absolute; left:0; right:0; top:-44px; height:0; z-index:16; pointer-events:none}
+  .jumpbtn{position:absolute; left:50%; top:0; transform:translateX(-50%); z-index:16; white-space:nowrap; pointer-events:auto;
+    font-family:inherit; font-size:11.5px; font-weight:800; padding:6px 13px; border-radius:999px; border:none;
+    background:var(--accent); color:var(--accent-ink); box-shadow:0 4px 14px rgba(0,0,0,.18)}
+
+  /* ---------- 모바일 키보드: 앱 전체가 화면 높이에 맞춰지고 #feed만 스크롤 ---------- */
+  html,body{height:100%; overflow:hidden; overscroll-behavior:none}
+  body{height:100dvh}
+  .app{height:var(--app-h, 100dvh); min-height:0; overflow:hidden}
+  header.top{position:relative; flex:0 0 auto}
+  .teamstrip{flex:0 0 auto}
+  main{overscroll-behavior:contain; -webkit-overflow-scrolling:touch}
+  .composer{position:relative; flex:0 0 auto}
 
   /* ---------- 시트 ---------- */
   .scrim{position:fixed; inset:0; background:rgba(0,0,0,.42); z-index:40; opacity:0; pointer-events:none; transition:opacity .18s}
@@ -222,7 +249,7 @@
 
     <div class="empty" id="emptyCard" hidden>
       <h2>여기서 말 걸면 돼요</h2>
-      <p>이름 없이 보내면 <b>대리(뮤즈)</b>가 한 명만 가볍게 받아요. <b>@제미나이</b>처럼 부르거나 아래 칩으로 고르면 그 사원이 답해요. <b>🗂 회의</b>를 켜고 보내면 <b>1라운드 초안 → 2라운드 상호 검수 → 최종안 확정</b>까지 자동으로 돌아요. 피클 크레딧은 안 써요 — 집 PC의 무료 AI가 답하고, 집 PC가 꺼져 있으면 제미나이 무료 API 백업이 대신 답해요.</p>
+      <p>그냥 보내면 <b>지금 연결된 팀원 전체</b>가 함께 답해요. 한 명만 부르고 싶으면 위 <b>사원 배지</b>를 탭하거나 <b>@제미나이</b>처럼 이름을 불러 주세요. <b>🗂 회의</b>를 켜고 보내면 <b>1라운드 초안 → 2라운드 상호 검수 → 최종안 확정</b>까지 자동으로 진행돼요. 피클 크레딧은 안 써요 — 집 PC의 무료 AI가 답하고, PC가 꺼져 있으면 모바일 모드의 무료 API 백업이 대신 답해요.</p>
       <div class="starters">
         <button class="starter" data-fill="@제미나이 이번 주에 할 만한 수익 아이템 3개만 짧게">@제미나이 이번 주 수익 아이템 3개</button>
         <button class="starter" data-fill="12월 남은 기간 뭐에 집중할까? 다들 어떻게 생각해?">12월 마무리, 다들 생각은?</button>
@@ -236,21 +263,18 @@
 
   <div class="composer">
     <div class="chips" id="chips">
-      <button class="chip" data-sel="auto">자동</button>
-      <button class="chip" data-sel="muse">뮤즈</button>
-      <button class="chip" data-sel="gemini">제미나이</button>
-      <button class="chip" data-sel="claude">클로드</button>
-      <button class="chip" data-sel="chatgpt">GPT</button>
-      <button class="chip" data-sel="pickle">피클</button>
-      <button class="chip" data-sel="all">@전체</button>
+      <button class="chip" data-sel="all">전체(기본)</button>
+      <button class="chip" id="chipSelected" hidden></button>
       <span class="chipsep"></span>
       <button class="chip meet" id="chipDebate">💬 토론</button>
       <button class="chip meeting" id="chipMeeting">🗂 회의</button>
     </div>
     <div class="inputrow">
       <textarea id="input" rows="1" placeholder="여기에 말 걸어주세요" enterkeyhint="enter"></textarea>
+      <button type="button" class="stopbtn" id="btnStop" hidden aria-label="응답 멈추기">⏹ 정지</button>
       <button type="button" class="send" id="btnSend" aria-label="보내기">↑</button>
     </div>
+    <div class="jumpwrap"><button type="button" class="jumpbtn" id="btnJump" hidden>↓ 새 메시지</button></div>
     <div class="hintline" id="hintline"></div>
   </div>
 </div>
@@ -431,10 +455,10 @@
     bridgeToken: localStorage.getItem(LS_TOKEN) || "",
     geminiKey: localStorage.getItem(LS_GEMINI) || "",
     messages: [], seq: 0, cursor: {}, jobs: [], meeting: null,
-    selection: "auto", mode: "normal", turn: 0,
+    selection: "all", mode: "normal", turn: 0,
     roster: null, manager: DEFAULT_MANAGER,
     health: null, connected: null, lastHealthAt: 0, lastError: "",
-    syncing: false, sending: false
+    syncing: false, sending: false, stopEpoch: 0, lastNtfyAt: 0, retryShownFor: 0
   };
 
   function loadChat() {
@@ -448,7 +472,8 @@
       if (d.cursor && typeof d.cursor === "object") state.cursor = d.cursor;
       if (Array.isArray(d.jobs)) state.jobs = d.jobs;
       state.meeting = d.meeting || null;
-      state.selection = d.selection || "auto";
+      var sel = d.selection;
+      state.selection = (sel && sel !== "auto" && (sel === "all" || MEMBER_BY_KEY[sel])) ? sel : "all";
       state.mode = (d.mode === "debate" || d.mode === "meeting") ? d.mode : "normal";
       state.turn = parseInt(d.turn, 10) || 0;
       state.roster = d.roster || null;
@@ -495,6 +520,93 @@
   function toast(t) {
     var el = $("#toast"); el.textContent = t; el.classList.add("on");
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove("on"); }, 2200);
+  }
+
+  /* ---------- 영어 에러 원문를 사용자 친화적인 한국어로 ---------- */
+  function friendlyError(raw) {
+    var s = String(raw == null ? "" : raw).trim();
+    var low = s.toLowerCase();
+    if (!s) return "잠시 뒤 다시 시도해 주세요.";
+    if (/high demand|overloaded|try again later|temporarily unavailable|service unavailable|resource[ _]?exhausted|\b429\b|\b503\b/.test(low))
+      return "지금 AI 서버가 잠깐 혼잡해요. 잠시 뒤 다시 시도해 주세요.";
+    if (/needs_login|not logged in|로그인이 필요|입력창|로그인/.test(low))
+      return "아직 로그인이 안 된 사원이에요. 집 PC에서 한 번 로그인하면 답할 수 있어요.";
+    if (/timeout|timed out|abort|시간 초과|시간이 너무 오래/.test(low))
+      return "응답이 너무 늦어요. 잠시 뒤 다시 시도해 주세요.";
+    if (/\b401\b|토큰이 맞지/.test(low))
+      return "인증 정보가 맞지 않아요. ⚙ 설정의 토큰을 다시 확인해 주세요.";
+    if (/failed to fetch|networkerror|load failed|network|err_|econn|\b502\b|\b530\b|\b504\b|bad gateway|noinput|no_config|noconfig/.test(low))
+      return "연결이 잠깐 끊겼어요. 잠시 뒤 다시 시도해 주세요.";
+    if (/\bempty\b|빈 답/.test(low)) return "답이 비어 있어요. 한 번 더 보낸다면 다시 시도해 보세요.";
+    var hangul = (s.match(/[가-힣]/g) || []).length;
+    var latin = (s.match(/[A-Za-z]/g) || []).length;
+    if (latin > hangul) return "잠시 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.";
+    return s;
+  }
+
+  /* ---------- 복사 · 피클에 넘기기 ---------- */
+  function legacyCopy(t) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = t; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.top = "-9999px"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function copyText(t) {
+    t = String(t == null ? "" : t);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return legacyCopy(t); });
+    }
+    return Promise.resolve(legacyCopy(t));
+  }
+  function pickleHandoffText(m) {
+    var meta = m.meta || {};
+    if (meta.meetingId) {
+      var startIdx = -1;
+      for (var i = 0; i < state.messages.length; i++) {
+        var x = state.messages[i];
+        if (x.side === "sys" && x.meta && x.meta.meetingId === meta.meetingId && x.meta.kind === "meeting_start") { startIdx = i; break; }
+      }
+      if (startIdx >= 0) {
+        var out = [];
+        if (startIdx > 0 && state.messages[startIdx - 1].side === "out") out.push("[사장님] " + state.messages[startIdx - 1].text);
+        for (var j = startIdx + 1; j < state.messages.length; j++) {
+          var y = state.messages[j];
+          if (y.side === "sys") { if (y.meta && y.meta.meetingId === meta.meetingId) break; continue; }
+          var ym = y.meta || {};
+          if (y.side === "in" && ym.meetingId === meta.meetingId) {
+            var tag = ym.final ? "최종안" : (ym.stage || "");
+            out.push("[" + shortName(y.sender) + (tag ? " · " + tag : "") + "] " + y.text);
+          }
+        }
+        if (out.length) return "회의 결과 — 이 내용으로 진행해 줘:\n\n" + out.join("\n\n");
+      }
+    }
+    return "[" + shortName(m.sender) + "] " + m.text;
+  }
+  function lastOutId() {
+    for (var i = state.messages.length - 1; i >= 0; i--) if (state.messages[i].side === "out") return state.messages[i].id;
+    return 0;
+  }
+  function lastOutRetry() {
+    for (var i = state.messages.length - 1; i >= 0; i--) {
+      var x = state.messages[i];
+      if (x.side === "out") return { text: x.text, mode: (x.meta && x.meta.mode) || "normal", id: x.id };
+    }
+    return null;
+  }
+  function resend(text, mode) {
+    if (state.sending) { toast("아직 응답을 기다리는 중이에요"); return; }
+    var ta = $("#input");
+    if (!ta) return;
+    ta.value = String(text || "");
+    autoGrow();
+    if (mode === "meeting" || mode === "debate") state.mode = mode;
+    send();
   }
 
   /* ---------- 제미나이 무료 API 백업 키 (이 폰 localStorage 에만) ---------- */
@@ -669,11 +781,14 @@
     if (mentions.length) {
       targets = mentions.slice();
       targets.forEach(function (k) { if (live.indexOf(k) < 0) live = live.concat([k]); });
-    } else if (allFlag) {
-      targets = live.slice();
-    } else {
+    } else if (brief) {
+      // "ㅇㅇ", "응" 같은 추임새에는 한 명만 가볍게 받아친다
       targets = [pickResponder()];
+    } else {
+      // 기본: 이름을 부르지 않으면 지금 연결된 팀원 전체가 함께 답한다
+      targets = live.slice();
     }
+    var groupAsk = !brief && targets.length > 1;
 
     var asks = [];
     targets.forEach(function (k) {
@@ -684,7 +799,7 @@
         sysText = SYSTEM_BRIEF.replace("{name}", shortName(k)).replace("{persona}", PERSONA[k] || "")
           .replace("{role}", role).replace("{roster}", roster);
         instr = INSTR_BRIEF;
-      } else if (allFlag && targets.length > 1) {
+      } else if (groupAsk) {
         sysText = memberSystem(k, live, SYSTEM_ALL);
         instr = SYSTEM_ALL;
       } else {
@@ -695,7 +810,7 @@
         route: { mode: "normal", targets: [k], stage: null, chain: [] }, chain: [] });
     });
 
-    if (!mentions.length && !allFlag && !brief && wantsGroup(text) && live.length >= 2) {
+    if (targets.length === 1 && !brief && wantsGroup(text) && live.length >= 2) {
       var second = pickResponder(targets[0]);
       if (second && second !== targets[0]) {
         asks[0].chain = [{ target: second, stage: null, instruction: GROUPSECOND,
@@ -804,6 +919,16 @@
     return u.replace(/\/+$/, "");
   }
 
+  /* 지금 진행 중인 네트워크 요청(브리지·제미나이)의 AbortController 목록 — ⏹ 정지 때 모두 끊는다 */
+  var activeCtrls = [];
+  function trackCtrl(ctrl) { if (ctrl) activeCtrls.push(ctrl); }
+  function untrackCtrl(ctrl) { if (!ctrl) return; var ix = activeCtrls.indexOf(ctrl); if (ix >= 0) activeCtrls.splice(ix, 1); }
+  function abortAllFetches() {
+    var list = activeCtrls.slice();
+    activeCtrls = [];
+    list.forEach(function (c) { try { c.abort(); } catch (e) {} });
+  }
+
   async function api(path, opts) {
     opts = opts || {};
     var base = String(state.bridgeUrl || "").replace(/\/+$/, "");
@@ -812,7 +937,7 @@
     var init = { method: opts.method || "GET", headers: headers, cache: "no-store", mode: "cors" };
     if (opts.body !== undefined) { headers["Content-Type"] = "application/json"; init.body = JSON.stringify(opts.body); }
     var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-    if (ctrl) init.signal = ctrl.signal;
+    if (ctrl) { init.signal = ctrl.signal; trackCtrl(ctrl); }
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, opts.timeout || 8000);
     try {
       var res = await fetch(base + path, init);
@@ -827,6 +952,8 @@
       clearTimeout(timer);
       if (e && (e.name === "AbortError" || String(e.message || "").toLowerCase().indexOf("abort") >= 0)) e.code = "timeout";
       throw e;
+    } finally {
+      untrackCtrl(ctrl);
     }
   }
 
@@ -889,7 +1016,7 @@
     var url = GEMINI_API_BASE + model + ":generateContent";
     var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
     var init = { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(body), cache: "no-store", mode: "cors" };
-    if (ctrl) init.signal = ctrl.signal;
+    if (ctrl) { init.signal = ctrl.signal; trackCtrl(ctrl); }
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeoutMs || 12000);
     var res, txt;
     try {
@@ -897,12 +1024,14 @@
       txt = await res.text();
     } catch (e) {
       clearTimeout(timer);
+      untrackCtrl(ctrl);
       var aborted = e && e.name === "AbortError";
       var ne = new Error(aborted ? "제미나이 응답 시간 초과" : "제미나이 API에 연결하지 못했어요");
       ne.code = aborted ? "timeout" : "network";
       throw ne;
     }
     clearTimeout(timer);
+    untrackCtrl(ctrl);
     var data = null;
     try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
     if (!res.ok) {
@@ -955,26 +1084,31 @@
       tried[model] = true;
       var body = geminiRequestBody(job, model);
       try {
+        if (job && job._stopped) { var se = new Error("stopped"); se.code = "stopped"; throw se; }
         var t0 = Date.now();
         var text = await geminiCall(model, body, key);
         return { text: cleanReply(text), model: model, tookMs: Date.now() - t0 };
       } catch (e) {
+        if (e && e.code === "stopped") throw e;
+        if (job && job._stopped) throw e;
         lastErr = e;
         if (e && e.fatal) break;      // 키 오류는 다른 모델로 재시도해도 같은 결과
       }
     }
-    if (!lastErr || !lastErr.fatal) {
+    if ((!lastErr || !lastErr.fatal) && !(job && job._stopped)) {
       var dynamicModels = await discoverGeminiFlashModels(key);
       var extraTries = 0;
       for (var j = 0; j < dynamicModels.length && extraTries < 2; j++) {
         var dm = dynamicModels[j];
         if (tried[dm]) continue;
+        if (job && job._stopped) break;
         extraTries++;
         try {
           var t1 = Date.now();
           var text2 = await geminiCall(dm, geminiRequestBody(job, dm), key, 12000);
           return { text: cleanReply(text2), model: dm, tookMs: Date.now() - t1 };
         } catch (e2) {
+          if (job && job._stopped) throw e2;
           lastErr = e2;
           if (e2 && e2.fatal) break;
         }
@@ -991,6 +1125,7 @@
     if (job.target !== "gemini" && !job.auto) addSys(BACKUP_NOTICE, { backup: true });
     try {
       var out = await generateWithGemini(job);
+      if (job._stopped) return { ok: false, error: "stopped" };
       if (!out.text) { var empty = new Error("제미나이가 빈 답을 보냈어요"); empty.code = "empty"; throw empty; }
       var meta = {
         target: "gemini", backup: true, from: (job.target && job.target !== "gemini") ? job.target : null,
@@ -1008,13 +1143,14 @@
       saveChat(); renderEmpty(); renderTyping();
       return { ok: true, data: { ok: true, via: "gemini-api", model: out.model } };
     } catch (e) {
+      if (job._stopped) { removeJob(job.id); saveChat(); renderTyping(); return { ok: false, error: "stopped" }; }
       removeJob(job.id);
       var msg;
-      if (e && e.code === "nokey") msg = "제미나이 무료 API 키가 없어요.";
-      else if (e && e.fatal) msg = "제미나이 무료 API 키가 올바르지 않거나 권한이 없어요. ⚙ 설정에서 키를 다시 확인해 주세요. (" + String(e.message || "").slice(0, 120) + ")";
-      else if (e && e.code === 429) msg = "제미나이 무료 API 사용량 한도를 넘었어요. 잠시 뒤 다시 시도하거나 내일 다시 보내 주세요.";
-      else msg = "제미나이 무료 API 백업으로도 답하지 못했어요. (" + String((e && e.message) || e).slice(0, 140) + ")";
-      addSys("제미나이 백업 실패 — " + msg);
+      if (e && e.code === "nokey") msg = "저장된 무료 API 키가 없어요. ⚙ 설정에서 키를 넣어 주세요.";
+      else if (e && e.fatal) msg = "저장된 키가 올바르지 않아요. ⚙ 설정에서 키를 다시 확인해 주세요.";
+      else if (e && e.code === 429) msg = "지금 AI 서버가 잠깐 혼잡해요. 잠시 뒤 다시 시도해 주세요.";
+      else msg = friendlyError((e && e.message) || e);
+      addSys("답을 받지 못했어요. " + msg, { retry: true });
       finishJobEffects(job, false);
       saveChat(); renderEmpty(); renderTyping();
       return { ok: false, error: msg };
@@ -1034,7 +1170,18 @@
     return m;
   }
   function addSys(text, meta) {
-    var m = pushMessage("system", "안내", "sys", text, meta || null);
+    meta = meta ? Object.assign({}, meta) : null;
+    var lid = lastOutId();
+    if (meta && meta.retry === true) {
+      var rr = lastOutRetry();
+      if (rr) meta.retry = { text: rr.text, mode: rr.mode }; else delete meta.retry;
+    }
+    if (meta && meta.retry) {
+      // 같은 질문 말풍선 아래에 "다시 보내기" 버튼은 한 번만
+      if (state.retryShownFor && state.retryShownFor === lid) delete meta.retry;
+      else state.retryShownFor = lid;
+    }
+    var m = pushMessage("system", "안내", "sys", text, meta);
     if (stream) appendMessageEl(m, true);
     renderEmpty();
     return m;
@@ -1049,6 +1196,12 @@
       b.className = "bubble";
       b.textContent = m.text;
       row.appendChild(b);
+      if (m.meta && m.meta.retry && m.meta.retry.text) {
+        var rb = document.createElement("button");
+        rb.type = "button"; rb.className = "retrybtn"; rb.textContent = "↻ 다시 보내기";
+        rb.addEventListener("click", function () { resend(m.meta.retry.text, m.meta.retry.mode); });
+        row.appendChild(rb);
+      }
       return row;
     }
     var out = m.side === "out";
@@ -1093,11 +1246,30 @@
     bubble.className = "bubble";
     bubble.textContent = m.text;
     body.appendChild(bubble);
+    if (!out) {
+      var acts = document.createElement("div");
+      acts.className = "acts";
+      var bCopy = document.createElement("button");
+      bCopy.type = "button"; bCopy.className = "act"; bCopy.textContent = "📋 복사";
+      bCopy.addEventListener("click", function () {
+        copyText(m.text).then(function (ok) { toast(ok ? "복사했어요" : "복사하지 못했어요 — 길게 눌러 복사해 주세요"); });
+      });
+      var bPick = document.createElement("button");
+      bPick.type = "button"; bPick.className = "act"; bPick.textContent = "🚀 피클에 넘기기";
+      bPick.addEventListener("click", function () {
+        copyText(pickleHandoffText(m)).then(function (ok) {
+          toast(ok ? "복사됐어요! 피클 채팅에 붙여넣어 주세요" : "복사하지 못했어요 — 길게 눌러 복사해 주세요");
+        });
+      });
+      acts.appendChild(bCopy); acts.appendChild(bPick);
+      body.appendChild(acts);
+    }
     row.appendChild(body);
     return row;
   }
 
   var lastDayKey = null;
+  var hasUnreadBelow = false;
   function appendMessageEl(m, doScroll) {
     if (!stream) return;
     var dk = dayKey(m.ts);
@@ -1109,7 +1281,12 @@
       stream.appendChild(note);
     }
     stream.appendChild(msgEl(m));
-    if (doScroll) scrollDown(true);
+    if (doScroll) {
+      // 내가 보낸 말은 바로 보이게 맨 아래로. AI 답장·안내는 읽던 위치를 지키고,
+      // 바닥 근처에 있을 때만 자동으로 내려간다.
+      if (m.side === "out") scrollDown(true);
+      else scrollDown(false, true);
+    }
   }
   function renderStream() {
     if (!stream) return;
@@ -1127,17 +1304,40 @@
   }
   function nearBottom() {
     if (!feed) return true;
-    return feed.scrollHeight - feed.scrollTop - feed.clientHeight < 160;
+    return feed.scrollHeight - feed.scrollTop - feed.clientHeight < 120;
   }
-  function scrollDown(force) {
-    if (force || nearBottom()) requestAnimationFrame(function () { if (feed) feed.scrollTop = feed.scrollHeight; });
+  function showJump(on) {
+    hasUnreadBelow = !!on;
+    var b = $("#btnJump");
+    if (b) b.hidden = !on;
+  }
+  function scrollDown(force, incoming) {
+    if (force) {
+      showJump(false);
+      requestAnimationFrame(function () { if (feed) feed.scrollTop = feed.scrollHeight; });
+      return;
+    }
+    if (nearBottom()) {
+      showJump(false);
+      requestAnimationFrame(function () { if (feed) feed.scrollTop = feed.scrollHeight; });
+    } else if (incoming) {
+      // 위로 올려 읽고 있으면 끌어내리지 않고 "↓ 새 메시지" 버튼만 띄운다
+      showJump(true);
+    }
+  }
+
+  function renderStop() {
+    var btn = $("#btnStop");
+    if (!btn) return;
+    var busy = hasActive() || state.sending;
+    btn.hidden = !busy;
   }
 
   function renderTyping() {
     if (!typingWrap) return;
     typingWrap.innerHTML = "";
     var active = state.jobs.filter(function (j) { return j.state === "queued" || j.state === "sending" || j.state === "sent"; });
-    if (!active.length) return;
+    if (!active.length) { renderStop(); return; }
     active.forEach(function (j) {
       var what = j.backup ? "무료 API 백업으로 답하는 중"
         : j.stage === "1라운드" ? "1라운드 초안 쓰는 중"
@@ -1158,6 +1358,7 @@
       el.appendChild(dots); el.appendChild(txt);
       typingWrap.appendChild(el);
     });
+    renderStop();
     scrollDown(false);
   }
 
@@ -1169,11 +1370,15 @@
     if (!strip) return;
     strip.innerHTML = "";
     var liveMgr = state.manager || DEFAULT_MANAGER;
-    MEMBERS.forEach(function (m) {
-      var st = memberStatus(m.key);
+    // 연결된 사원이 앞, 로그인 전·대기 사원은 뒤로 차분하게
+    var rank = { on: 0, need: 1, off: 2 };
+    var ordered = MEMBERS.map(function (m, i) { return { m: m, i: i, st: memberStatus(m.key) }; })
+      .sort(function (a, b) { return (rank[a.st] - rank[b.st]) || (a.i - b.i); });
+    ordered.forEach(function (it) {
+      var m = it.m, st = it.st;
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "badge " + (st === "on" ? "is-on" : st === "need" ? "is-need" : "is-off");
+      b.className = "badge " + (st === "on" ? "is-on" : (st === "need" ? "is-need" : "is-off"));
       if (state.selection === m.key) b.classList.add("sel");
       b.style.setProperty("--mc", m.color);
       b.dataset.key = m.key;
@@ -1183,14 +1388,21 @@
       info.className = "info";
       var nm = document.createElement("div"); nm.className = "nm"; nm.textContent = m.short;
       var dept = document.createElement("div"); dept.className = "dept";
-      var deptTxt = m.dept + (st === "need" ? " · 로그인 필요" : "");
-      if (m.key === "gemini" && hasGeminiKey() && state.connected !== true) deptTxt += " · 백업 대기";
+      var deptTxt;
+      if (st === "need" || st === "off") deptTxt = "대기 중";
+      else {
+        deptTxt = m.dept;
+        if (m.key === "gemini" && hasGeminiKey() && state.connected !== true) deptTxt += " · 백업 준비";
+      }
       dept.textContent = deptTxt;
       info.appendChild(nm); info.appendChild(dept);
       var dot = document.createElement("span"); dot.className = "st";
       b.appendChild(ava); b.appendChild(info); b.appendChild(dot);
       if (m.key === liveMgr) { var c = document.createElement("span"); c.className = "crown"; c.textContent = "👑"; b.appendChild(c); }
-      b.addEventListener("click", function () { setSelection(state.selection === m.key ? "auto" : m.key); });
+      b.addEventListener("click", function () {
+        if (st !== "on") { toast(shortName(m.key) + " 님은 아직 로그인 전이라 대기 중이에요"); return; }
+        setSelection(state.selection === m.key ? "all" : m.key);
+      });
       strip.appendChild(b);
     });
   }
@@ -1198,23 +1410,34 @@
   function renderChips() {
     document.querySelectorAll("[data-sel]").forEach(function (c) {
       var key = c.dataset.sel;
-      var on = state.selection === key;
-      c.classList.toggle("on", on);
-      var mc = MEMBER_BY_KEY[key] ? MEMBER_BY_KEY[key].color : (key === "all" ? "#2F7D62" : "#2F7D62");
-      c.style.setProperty("--mc", mc);
-      if (key !== "auto" && key !== "all" && memberStatus(key) === "need") c.classList.add("off");
-      else c.classList.remove("off");
+      c.classList.toggle("on", state.selection === key);
+      c.style.setProperty("--mc", "#2F7D62");
     });
+    var selChip = $("#chipSelected");
+    if (selChip) {
+      var sel = state.selection;
+      if (sel && sel !== "all" && MEMBER_BY_KEY[sel]) {
+        selChip.hidden = false;
+        selChip.textContent = "@" + shortName(sel) + " ✕";
+        selChip.style.setProperty("--mc", colorOf(sel));
+        selChip.classList.add("on");
+      } else {
+        selChip.hidden = true;
+        selChip.classList.remove("on");
+      }
+    }
     var cd = $("#chipDebate"), cm = $("#chipMeeting");
     if (cd) cd.classList.toggle("on", state.mode === "debate");
     if (cm) cm.classList.toggle("on", state.mode === "meeting");
   }
   function setSelection(sel) {
+    if (sel !== "all" && !MEMBER_BY_KEY[sel]) sel = "all";
     state.selection = sel;
     saveChat();
     renderChips();
     renderTeam();
-    if (sel !== "auto") toast(sel === "all" ? "@전체한테 물어볼게요" : shortName(sel) + "한테 물어볼게요");
+    if (sel !== "all") toast("@" + shortName(sel) + " 님만 답해요 · 다시 누르면 전체(기본)");
+    else toast("연결된 팀원 전체가 답해요");
   }
   function setMode(mode) {
     state.mode = (mode === "debate" || mode === "meeting") ? mode : "normal";
@@ -1224,11 +1447,10 @@
   }
   function renderHint() {
     var base;
-    if (state.mode === "meeting") base = "🗂 회의 · 1라운드 초안 → 2라운드 상호 검수 → 최종안 확정 (2~4분)";
-    else if (state.mode === "debate") base = "서로 토론 · 두 사원이 주고받고 한 줄로 정리해요 (1~2분)";
-    else base = "이름 없이 → 대리(뮤즈)가 답해요 · @전체 → 다 같이 · 🗂 회의로 2라운드 검수 · 피클 크레딧 0";
-    var tip = IS_TOUCH ? " · Enter 줄바꿈 / ↑ 버튼 전송" : " · Enter 전송 / Shift+Enter 줄바꿈";
-    $("#hintline").textContent = base + tip;
+    if (state.mode === "meeting") base = "회의: 초안 → 상호 검수 → 최종안 (2~4분)";
+    else if (state.mode === "debate") base = "토론: 두 사원이 주고받고 한 줄 정리 (1~2분)";
+    else base = "그냥 보내면 팀원 전체가 답해요 · @이름으로 한 명 지정";
+    $("#hintline").textContent = base;
   }
 
   function renderConn() {
@@ -1237,17 +1459,17 @@
     var hasKey = hasGeminiKey();
     var cls;
     if (connected) cls = "on";
-    else if (hasKey) cls = "wait";                                  // 제미나이 백업 대기
-    else cls = configured ? (state.connected === null ? "wait" : "off") : "off";
+    else if (hasKey) cls = "wait";
+    else if (configured && state.connected === null) cls = "wait";
+    else cls = "off";
     var d1 = $("#dotConn"), d2 = $("#dotConn2");
     if (d1) d1.className = "dot " + cls;
     if (d2) d2.className = "dot " + cls;
     var tag;
-    if (connected) tag = "집 PC 연결됨" + (state.health && state.health.busy ? " · 답하는 중" : "");
-    else if (configured) {
-      if (state.connected === null) tag = "집 PC 확인 중" + (hasKey ? " · 제미나이 백업 대기" : "");
-      else tag = hasKey ? "집 PC 끊김 · 제미나이 백업 대기" : "집 PC 연결 끊김";
-    } else tag = hasKey ? "제미나이 백업 API 대기" : "연결 설정 필요";
+    if (connected) tag = "PC 연결됨" + (state.health && state.health.busy ? " · 답하는 중" : "");
+    else if (!configured) tag = hasKey ? "모바일 모드" : "연결 필요";
+    else if (state.connected === null) tag = "연결 확인 중";
+    else tag = hasKey ? "모바일 모드" : "PC 연결 끊김";
     if ($("#tagConn")) $("#tagConn").textContent = tag;
     var ct = $("#connText");
     if (ct) {
@@ -1260,19 +1482,19 @@
           var s = sites[k] && sites[k].state;
           if (s === "ready" || s === "busy") ready.push(shortName(k));
         });
-        ct.textContent = "연결됨 · " + (h.host || "집 PC") + " · v" + (h.version || "?") +
-          (ext.alive ? (" · 크롬 확장 켜짐(" + (ready.join(", ") || "대기") + ")") : " · 크롬 확장 꺼짐") +
-          (hasKey ? " · 제미나이 백업 준비됨" : "");
-      } else if (configured) {
-        if (hasKey) {
-          ct.textContent = "집 PC 연결 안 됨" + (state.lastError ? " · " + state.lastError : "") + " — 집 PC가 꺼져 있어도 제미나이 무료 API 백업으로 바로 답해요.";
-        } else {
-          ct.textContent = "연결 안 됨" + (state.lastError ? " · " + state.lastError : "") + " — 집 PC가 켜져 있는지, 주소가 바뀌지 않았는지 확인해 주세요. PC가 꺼져 있다면 아래에 제미나이 무료 API 키를 넣으면 바로 답할 수 있어요.";
-        }
+        ct.textContent = "PC에 연결됐어요" + (h.host ? " (" + h.host + ")" : "") +
+          (ext.alive ? (" · 크롬 확장 켜짐" + (ready.length ? " (" + ready.join(", ") + ")" : "")) : " · 크롬 확장 꺼짐") +
+          (hasKey ? " · 백업 준비됨" : "");
+      } else if (configured && state.connected === null) {
+        ct.textContent = "연결을 확인하고 있어요…";
       } else if (hasKey) {
-        ct.textContent = "집 PC 연결 없이 제미나이 무료 API 백업으로만 답하는 중이에요. (집 PC 주소·토큰을 넣으면 다시 집 PC의 AI들이 답해요.)";
+        ct.textContent = "지금은 모바일 모드예요. PC가 꺼져 있으면 제미나이 무료 API 백업이 대신 답해요." +
+          (state.lastError ? " (" + state.lastError + ")" : "");
+      } else if (configured) {
+        ct.textContent = "PC에 연결하지 못했어요. PC가 켜져 있는지 확인해 주세요. PC를 못 켜는 상황이면 아래에 제미나이 무료 API 키를 넣으면 바로 답할 수 있어요." +
+          (state.lastError ? " (" + state.lastError + ")" : "");
       } else {
-        ct.textContent = "아직 주소와 토큰이 없어요. 피클이 보내 준 연결 링크를 열거나 아래에 직접 넣어 주세요.";
+        ct.textContent = "아직 연결 정보가 없어요. 피클이 보내 준 연결 링크를 열거나 아래에 직접 넣어 주세요.";
       }
     }
     renderEmpty();
@@ -1331,29 +1553,30 @@
     renderTyping();
     try {
       var data = await api("/ask", { method: "POST", body: b.spec, timeout: 8000 });
+      if (job._stopped) return { ok: false, error: "stopped" };
       if (data && data.ok) { job.via = data.via || null; job.state = "sent"; saveChat(); return { ok: true, data: data }; }
       var errMsg = (data && data.error) || "집 PC가 요청을 받지 못했어요";
       removeJob(job.id);
       rollbackCursor(job);
-      addSys("메시지를 접수하지 못했어요. (" + String(errMsg).slice(0, 120) + ") 잠시 뒤 다시 보내 주세요.");
+      addSys("메시지를 보내지 못했어요. " + friendlyError(errMsg), { retry: true });
       finishJobEffects(job, false);
       return { ok: false, error: errMsg };
     } catch (e) {
+      if (job._stopped) return { ok: false, error: "stopped" };
       rollbackCursor(job);
       if (isBridgeDownErr(e)) {
-        // /ask 호출 실패(502/530/네트워크/타임아웃) → 집 PC 꺼짐으로 보고 백업으로 전환
-        state.connected = false; state.health = null; state.lastError = (e && e.message) ? e.message : String(e);
+        state.connected = false; state.health = null; state.lastError = friendlyError(e);
         renderConn(); renderTeam(); renderChips();
         if (hasGeminiKey()) return runGeminiBackup(job);
         removeJob(job.id);
-        addSys(NO_PC_MSG);
+        addSys(NO_PC_MSG, { retry: true });
         finishJobEffects(job, false);
         return { ok: false, error: NO_PC_MSG };
       }
       removeJob(job.id);
-      var msg = (e && e.code === "noconfig") ? "먼저 ⚙ 설정에서 집 PC 주소·토큰을 넣어 주세요."
-        : "집 PC에 연결하지 못했어요. (" + String((e && e.message) || e).slice(0, 100) + ") 잠시 뒤 다시 보내 주세요.";
-      addSys(msg);
+      var msg = (e && e.code === "noconfig") ? "먼저 ⚙ 설정에서 연결 정보를 넣어 주세요."
+        : "메시지를 보내지 못했어요. " + friendlyError((e && e.message) || e);
+      addSys(msg, { retry: true });
       finishJobEffects(job, false);
       return { ok: false, error: msg };
     }
@@ -1387,32 +1610,33 @@
     var sent = state.jobs.filter(function (j) { return j.state === "sent"; }).slice(0, 6);
     for (var i = 0; i < sent.length; i++) {
       var job = sent[i];
-      if (!job) continue;
+      if (!job || job._stopped || job.state !== "sent") continue;
       var data;
       try { data = await api("/result?id=" + encodeURIComponent(job.id), { timeout: 5000 }); job._pollFails = 0; }
       catch (e) {
+        if (job._stopped) continue;
         // /result 호출 실패가 이어지면 집 PC가 꺼진 것으로 보고 백업 전환(또는 즉시 안내)
         if (isBridgeDownErr(e)) {
           job._pollFails = (job._pollFails || 0) + 1;
           if (job._pollFails >= 2) {
-            state.connected = false; state.health = null; state.lastError = (e && e.message) ? e.message : String(e);
+            state.connected = false; state.health = null; state.lastError = friendlyError(e);
             renderConn(); renderTeam(); renderChips();
             rollbackCursor(job);
             if (hasGeminiKey()) { await runGeminiBackup(job); }
             else {
               removeJob(job.id);
-              addSys(NO_PC_MSG);
+              addSys(NO_PC_MSG, { retry: true });
               finishJobEffects(job, false);
             }
           }
         }
         continue;
       }
-      if (!data) continue;
+      if (!data || job._stopped) continue;
       if (data.state === "unknown") {
         removeJob(job.id);
         rollbackCursor(job);
-        addSys("집 PC가 이 요청을 기억하지 못해요(브리지가 다시 켜졌을 때 생겨요). 같은 말을 한 번 더 보내 주세요.");
+        addSys("응답을 받던 중 연결이 새로 바뀌었어요. 같은 말을 한 번 더 보내 주세요.", { retry: true });
         finishJobEffects(job, false);
       } else if (data.state === "done") {
         handleResult(job, data.result || {});
@@ -1421,6 +1645,7 @@
   }
 
   function handleResult(job, result) {
+    if (!job || job._stopped) return;
     var results = result.results || [];
     var okAny = false, lastErr = result.error || "";
     results.forEach(function (r) {
@@ -1446,14 +1671,13 @@
       if (!lastErr) {
         results.forEach(function (r) { if (r && !r.ok && r.error) lastErr += " " + r.error; });
       }
-      var hint = "";
-      if (String(lastErr).indexOf("needs_login") >= 0 || String(lastErr).indexOf("로그인") >= 0) {
-        hint = " (" + shortName(job.target) + " 로그인이 필요해요 — 집 PC에서 7_AI팀_로그인_하기.bat)";
-      }
-      addSys("답을 받지 못했어요. " + (String(lastErr) || "원인을 알 수 없음").slice(0, 300) + hint);
-      if (notDelivered(lastErr)) rollbackCursor(job);
+      var raw = String(lastErr || "");
+      var needLogin = (raw.indexOf("needs_login") >= 0 || raw.indexOf("로그인") >= 0);
+      var hint = needLogin ? " (" + shortName(job.target) + " 님은 집 PC에서 한 번 로그인하면 답할 수 있어요)" : "";
+      addSys("답을 받지 못했어요. " + friendlyError(raw || "원인을 알 수 없음") + hint, needLogin ? null : { retry: true });
+      if (notDelivered(raw)) rollbackCursor(job);
     } else {
-      if (job.chain && job.chain.length) spawnChain(job.chain, job);
+      if (job.chain && job.chain.length && !job._stopped) spawnChain(job.chain, job);
     }
     finishJobEffects(job, okAny);
     saveChat();
@@ -1546,7 +1770,7 @@
 
     if (mt.round === "r1") {
       if (!okKeys.length) {
-        addSys("🗂 회의 1라운드에서 아무 답도 받지 못했어요. 집 PC 연결과 AI 로그인을 확인한 뒤 다시 열어 주세요.", { meetingId: mt.id, kind: "meeting_failed" });
+        addSys("회의 1라운드에서 아무 답도 받지 못했어요. 연결과 AI 로그인을 확인한 뒤 다시 열어 주세요.", { meetingId: mt.id, kind: "meeting_failed", retry: true });
         state.meeting = null; saveChat(); renderTyping(); return;
       }
       var active = mt.participants.filter(function (k) { return okKeys.indexOf(k) >= 0; });
@@ -1581,9 +1805,26 @@
     }
     if (mt.round === "final") {
       if (okKeys.length) addSys("✅ 회의 끝 — 최종안이 확정됐어요.", { meetingId: mt.id, kind: "meeting_done" });
-      else addSys("회의 최종안 정리를 받지 못했어요. 1·2라운드 내용은 남아 있으니 다시 회의를 열어 주세요.", { meetingId: mt.id, kind: "meeting_failed" });
+      else addSys("회의 최종안 정리를 받지 못했어요. 1·2라운드 내용은 남아 있으니 다시 열어 주세요.", { meetingId: mt.id, kind: "meeting_failed", retry: true });
       state.meeting = null; saveChat(); renderTyping();
     }
+  }
+
+  /* ---------- ⏹ 즉시 정지 ---------- */
+  function stopAll() {
+    var busy = hasActive() || state.sending || activeCtrls.length > 0;
+    state.stopEpoch = (state.stopEpoch || 0) + 1;   // 진행 중이던 send()가 뒤늦게 되살아나지 않게
+    state.jobs.forEach(function (j) { j._stopped = true; try { rollbackCursor(j); } catch (e) {} });
+    abortAllFetches();
+    state.jobs = [];        // 대기 중인 후속 체인·회의 라운드 작업도 모두 버린다
+    state.meeting = null;   // 진행 중이던 회의도 정리
+    state.sending = false;
+    var b = $("#btnSend"); if (b) b.disabled = false;
+    saveChat();
+    if (busy) addSys("응답을 멈췄어요.", { retry: true });
+    renderTyping(); renderStop(); renderChips(); renderEmpty();
+    scrollDown(true);
+    return busy;
   }
 
   /* =====================================================================
@@ -1596,7 +1837,67 @@
     tickTimer = setTimeout(tick, delay == null ? 300 : delay);
   }
 
-  async function refreshHealth(verbose, timeoutMs) {
+  /* ---------- PC 재부팅으로 터널 주소가 바뀌었을 때 ntfy 주소판으로 자동 재연결 ----------
+   * · 집 PC(start_team_bridge.py)는 새 터널 주소만 ntfy 주제에 {"u": url} 로 올리고 토큰은 올리지 않는다.
+   * · 여기서는 https://*.trycloudflare.com 주소만 골라 state.bridgeUrl 만 바꿔 쓰고, 토큰은 그대로 둔다.
+   */
+  var NTFY_TOPIC = "nahui-aiteam-4efbc3af5d4cd555";
+  var NTFY_BASE = "https://ntfy.sh";
+  var NTFY_MIN_GAP_MS = 15000;
+
+  function isTunnelUrl(u) {
+    try {
+      var x = new URL(String(u || ""));
+      if (x.protocol !== "https:") return false;
+      var host = x.hostname.toLowerCase();
+      if (!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.trycloudflare\.com$/.test(host)) return false;
+      if (x.username || x.password || x.port) return false;
+      if (x.pathname && x.pathname !== "/") return false;
+      if (x.search || x.hash) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  function extractTunnelFromNtfy(text) {
+    var best = "", bestTime = -1;
+    String(text || "").split(/\r?\n/).forEach(function (line) {
+      line = line.trim();
+      if (!line) return;
+      var ev;
+      try { ev = JSON.parse(line); } catch (e) { return; }
+      if (!ev || (ev.event && ev.event !== "message")) return;
+      var msg = ev.message, u = "";
+      if (typeof msg === "string") {
+        try { var d = JSON.parse(msg); if (d && typeof d.u === "string") u = d.u; } catch (e) {}
+        if (!u) { var mm = msg.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/i); if (mm) u = mm[0]; }
+      }
+      if (!isTunnelUrl(u)) return;
+      var t = Number(ev.time || 0) || 0;
+      if (t >= bestTime) { bestTime = t; best = String(u).replace(/\/+$/, ""); }
+    });
+    return best;
+  }
+  async function findLatestTunnelUrl() {
+    try {
+      var res = await fetch(NTFY_BASE + "/" + NTFY_TOPIC + "/json?poll=1&since=24h", { cache: "no-store", mode: "cors" });
+      if (!res.ok) return "";
+      return extractTunnelFromNtfy(await res.text());
+    } catch (e) { return ""; }
+  }
+  async function refreshBridgeFromNtfy(force) {
+    var now = Date.now();
+    if (!force && now - (state.lastNtfyAt || 0) < NTFY_MIN_GAP_MS) return false;
+    state.lastNtfyAt = now;
+    if (!state.bridgeToken) return false;
+    var url = await findLatestTunnelUrl();
+    if (!url || !isTunnelUrl(url) || url === state.bridgeUrl) return false;
+    state.bridgeUrl = url;   // 토큰은 그대로 유지
+    try { localStorage.setItem(LS_URL, url); } catch (e) {}
+    state.connected = null; state.lastHealthAt = 0;
+    return true;
+  }
+
+  async function refreshHealth(verbose, timeoutMs, opts) {
+    opts = opts || {};
     if (!state.bridgeUrl || !state.bridgeToken) { state.connected = null; renderConn(); return false; }
     try {
       var h = await api("/health", { timeout: timeoutMs || (verbose ? 9000 : 6000) });
@@ -1611,15 +1912,20 @@
           saveChat();
         }
         renderConn(); renderTeam(); renderChips();
+        if (opts.viaNtfy) toast("새 주소로 다시 연결됐어요");
         return true;
       }
-      state.connected = false; state.health = null; renderConn();
+      state.connected = false; state.health = null;
+      renderConn();
+      if (!opts.noNtfy && await refreshBridgeFromNtfy()) return refreshHealth(verbose, timeoutMs, { noNtfy: true, viaNtfy: true });
       return false;
     } catch (e) {
       state.lastHealthAt = Date.now();
       state.connected = false; state.health = null;
-      state.lastError = (e && e.message) ? e.message : String(e);
+      state.lastError = friendlyError((e && e.message) ? e.message : e);
       renderConn();
+      if (e && e.code === 401) return false;
+      if (!opts.noNtfy && await refreshBridgeFromNtfy()) return refreshHealth(verbose, timeoutMs, { noNtfy: true, viaNtfy: true });
       return false;
     }
   }
@@ -1635,7 +1941,8 @@
         await dispatchQueued();
         if (bridgeCfg) {
           var since = Date.now() - state.lastHealthAt;
-          if (since > 25000 || (hasActive() && since > 6000)) await refreshHealth(false);
+          var staleMs = state.connected === true ? 25000 : 15000;
+          if (since > staleMs || (hasActive() && since > 6000)) await refreshHealth(false);
         }
       } else {
         renderConn();
@@ -1666,18 +1973,19 @@
     if (!text) return;
     if (state.sending) return;
     var bridgeCfg = !!(state.bridgeUrl && state.bridgeToken);
-    if (!bridgeCfg && !hasGeminiKey()) { toast("먼저 ⚙ 설정에서 집 PC 연결을 해 주세요"); openSettings(); return; }
+    if (!bridgeCfg && !hasGeminiKey()) { toast("먼저 ⚙ 설정에서 연결을 해 주세요"); openSettings(); return; }
     if (text.length > 2000) text = text.slice(0, 2000);
 
     state.sending = true;
+    var myEpoch = state.stopEpoch || 0;
     var btn = $("#btnSend"); btn.disabled = true;
 
     var sel = state.selection;
-    if (sel !== "auto" && text.charAt(0) !== "@") {
-      text = (sel === "all" ? "@전체 " : "@" + shortName(sel) + " ") + text;
+    if (sel !== "all" && MEMBER_BY_KEY[sel] && text.charAt(0) !== "@") {
+      text = "@" + shortName(sel) + " " + text;
     }
     ta.value = ""; autoGrow();
-    state.selection = "auto";
+    state.selection = "all";
     var mode = state.mode;
     if (mode !== "normal") state.mode = "normal";
     renderChips(); renderTeam(); renderHint();
@@ -1685,7 +1993,7 @@
     var pm = parseMentions(text);
     var m = pushMessage("user", "나희 (사장님)", "out", text, { mentions: pm.keys, all: pm.all, mode: mode });
     appendMessageEl(m, true);
-    renderEmpty();
+    renderEmpty(); renderStop();
     var isAuto = pm.keys.length === 0 && !pm.all;
 
     try {
@@ -1694,10 +2002,11 @@
       if (bridgeCfg) {
         if (state.connected === true && (Date.now() - state.lastHealthAt) < 12000) bridgeUp = true;
         else bridgeUp = await refreshHealth(false, 3000);
+        if (state.stopEpoch !== myEpoch) return;
         renderTeam(); renderChips();
       }
       if (!bridgeUp && !hasGeminiKey()) {
-        addSys(NO_PC_MSG);
+        addSys(NO_PC_MSG, { retry: true });
       } else if (mode === "meeting") {
         startMeeting(text, pm.keys);
       } else {
@@ -1710,10 +2019,12 @@
         });
         renderTyping();
         await Promise.all(jobs.map(function (j) { return dispatchJob(j); }));
+        if (state.stopEpoch !== myEpoch) return;
       }
     } catch (e) {
-      addSys("보내는 중 문제가 생겼어요. " + String((e && e.message) || e).slice(0, 120));
+      if (state.stopEpoch === myEpoch) addSys("보내는 중 문제가 생겼어요. " + friendlyError((e && e.message) || e), { retry: true });
     }
+    if (state.stopEpoch !== myEpoch) return;   // ⏹ 정지로 이미 정리됨
     state.sending = false; btn.disabled = false;
     saveChat();
     renderTyping();
@@ -1861,6 +2172,14 @@
     }
   }
 
+  function syncViewport() {
+    // 안드로이드·아이폰 키보드가 올라오면 보이는 높이에 맞춰 앱 전체를 줄인다(#feed만 줄어들며 스크롤)
+    var vv = window.visualViewport;
+    var h = vv ? vv.height : window.innerHeight;
+    if (!h || h < 200) return;
+    document.documentElement.style.setProperty("--app-h", Math.round(h) + "px");
+  }
+
   function bindEvents() {
     $("#scrim").addEventListener("click", closeSheets);
     document.querySelectorAll("[data-close]").forEach(function (b) { b.addEventListener("click", closeSheets); });
@@ -1878,12 +2197,19 @@
     document.querySelectorAll("[data-sel]").forEach(function (c) {
       c.addEventListener("click", function () {
         var key = c.dataset.sel;
-        if (key === "auto") { state.selection = "auto"; saveChat(); renderChips(); renderTeam(); return; }
-        setSelection(state.selection === key ? "auto" : key);
+        if (key === "all") { setSelection("all"); return; }
+        setSelection(state.selection === key ? "all" : key);
       });
     });
+    var cs = $("#chipSelected");
+    if (cs) cs.addEventListener("click", function () { setSelection("all"); });
     $("#chipDebate").addEventListener("click", function () { setMode(state.mode === "debate" ? "normal" : "debate"); });
     $("#chipMeeting").addEventListener("click", function () { setMode(state.mode === "meeting" ? "normal" : "meeting"); });
+    var bs = $("#btnStop");
+    if (bs) bs.addEventListener("click", function (e) { e.preventDefault(); stopAll(); });
+    var bj = $("#btnJump");
+    if (bj) bj.addEventListener("click", function () { scrollDown(true); });
+    if (feed) feed.addEventListener("scroll", function () { if (nearBottom()) showJump(false); }, { passive: true });
 
     document.querySelectorAll(".starter").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -1895,6 +2221,9 @@
 
     var ta = $("#input");
     ta.addEventListener("input", autoGrow);
+    ta.addEventListener("focus", function () {
+      setTimeout(function () { syncViewport(); if (!hasUnreadBelow) scrollDown(true); }, 260);
+    });
     ta.addEventListener("compositionstart", function () { composing = true; });
     ta.addEventListener("compositionend", function () { composing = false; lastCompositionEnd = Date.now(); });
     ta.addEventListener("keydown", function (e) {
@@ -1911,8 +2240,14 @@
     $("#btnSend").addEventListener("click", function (e) { e.preventDefault(); send(); });
 
     document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "visible") { tick(); }
+      if (document.visibilityState === "visible") { syncViewport(); tick(); }
     });
+    window.addEventListener("resize", syncViewport);
+    window.addEventListener("orientationchange", function () { setTimeout(syncViewport, 200); });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewport);
+      window.visualViewport.addEventListener("scroll", syncViewport);
+    }
     window.addEventListener("hashchange", function () {
       if (consumeHash()) { state.connected = null; state.lastHealthAt = 0; renderConn(); refreshHealth(true).then(function () { kick(400); }); }
     });
@@ -1921,6 +2256,7 @@
 
   function boot() {
     stream = $("#stream"); typingWrap = $("#typingWrap"); feed = $("#feed");
+    syncViewport();
     loadChat();
     var hadHash = consumeHash();
     renderTeam();
@@ -1928,6 +2264,7 @@
     renderHint();
     renderStream();
     renderConn();
+    renderTyping();
     bindEvents();
     registerSW();
     if (hadHash) toast("연결 정보를 저장했어요");
@@ -1949,7 +2286,12 @@
     geminiModels: GEMINI_MODELS, hasGeminiKey: hasGeminiKey, getGeminiKey: getGeminiKey, setGeminiKey: setGeminiKey,
     geminiBackupSystem: geminiBackupSystem, geminiBackupContents: geminiBackupContents, geminiRequestBody: geminiRequestBody,
     generateWithGemini: generateWithGemini, runGeminiBackup: runGeminiBackup, backupActive: backupActive,
-    isBridgeDownErr: isBridgeDownErr, renderConn: renderConn, refreshHealth: refreshHealth
+    isBridgeDownErr: isBridgeDownErr, renderConn: renderConn, refreshHealth: refreshHealth,
+    friendlyError: friendlyError, isTunnelUrl: isTunnelUrl, extractTunnelFromNtfy: extractTunnelFromNtfy,
+    findLatestTunnelUrl: findLatestTunnelUrl, refreshBridgeFromNtfy: refreshBridgeFromNtfy,
+    stopAll: stopAll, resend: resend, pickleHandoffText: pickleHandoffText, lastOutRetry: lastOutRetry,
+    renderStop: renderStop, renderTeam: renderTeam, renderChips: renderChips, setSelection: setSelection,
+    scrollDown: scrollDown, nearBottom: nearBottom, syncViewport: syncViewport
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

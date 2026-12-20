@@ -4,8 +4,9 @@
  *    제미나이 무료 API 백업(https://generativelanguage.googleapis.com) 요청은
  *    브라우저가 네트워크로 직접 보내게 그대로 통과시킨다(캐시 금지·가로채지 않음).
  *  · v2: 제미나이 무료 API 백업 모드가 들어간 새 index.html 을 폰에 바로 반영하려고 캐시 이름을 올림.
+ *  · v6: UI/UX 개편(기본 전체 응답·⏹ 정지·다시 보내기·아래로 버튼·ntfy 자동 재연결) 반영.
  */
-var CACHE = "ai-team-pwa-v5";
+var CACHE = "ai-team-pwa-v6";
 var SHELL = [
   "./",
   "./index.html",
