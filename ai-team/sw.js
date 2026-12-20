@@ -5,7 +5,7 @@
  *    브라우저가 네트워크로 직접 보내게 그대로 통과시킨다(캐시 금지·가로채지 않음).
  *  · v2: 제미나이 무료 API 백업 모드가 들어간 새 index.html 을 폰에 바로 반영하려고 캐시 이름을 올림.
  */
-var CACHE = "ai-team-pwa-v2";
+var CACHE = "ai-team-pwa-v3";
 var SHELL = [
   "./",
   "./index.html",

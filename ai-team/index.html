@@ -494,7 +494,7 @@
   var NO_PC_MSG = "집 PC가 꺼져 있거나 잠들어 있어요. PC를 켜거나 ⚙ 설정에 제미나이 무료 API 키를 넣으면 바로 답할 수 있어요.";
   var BACKUP_NOTICE = "지금 집 PC가 꺼져 있어 제미나이(무료 API 백업)로 대신 답할게요.";
   var GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
-  var GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
+  var GEMINI_MODELS = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-3.0-flash"];
 
   function getGeminiKey() {
     var k = state.geminiKey || "";
@@ -903,12 +903,34 @@
     }
     return String(text).trim();
   }
+  async function discoverGeminiFlashModels(key) {
+    try {
+      var res = await fetch(GEMINI_API_BASE.replace(/models\/$/, "models") + "?key=" + encodeURIComponent(key));
+      if (!res.ok) return [];
+      var d = await res.json();
+      var list = (d && Array.isArray(d.models)) ? d.models : [];
+      var out = [];
+      for (var i = 0; i < list.length; i++) {
+        var m = list[i];
+        var methods = m && Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
+        if (methods.indexOf("generateContent") === -1) continue;
+        var name = String((m && m.name) || "").replace(/^models\//, "");
+        if (!name || !/gemini/i.test(name) || !/flash/i.test(name)) continue;
+        if (/lite|8b|tts|image|thinking|exp/i.test(name)) continue;
+        out.push(name);
+      }
+      out.sort().reverse();
+      return out.slice(0, 4);
+    } catch (e) { return []; }
+  }
   async function generateWithGemini(job) {
     var key = getGeminiKey();
     if (!key) { var e0 = new Error("no gemini key"); e0.code = "nokey"; throw e0; }
     var lastErr = null;
+    var tried = {};
     for (var i = 0; i < GEMINI_MODELS.length; i++) {
       var model = GEMINI_MODELS[i];
+      tried[model] = true;
       var body = geminiRequestBody(job, model);
       try {
         var t0 = Date.now();
@@ -917,6 +939,21 @@
       } catch (e) {
         lastErr = e;
         if (e && e.fatal) break;      // 키 오류는 다른 모델로 재시도해도 같은 결과
+      }
+    }
+    if (!lastErr || !lastErr.fatal) {
+      var dynamicModels = await discoverGeminiFlashModels(key);
+      for (var j = 0; j < dynamicModels.length; j++) {
+        var dm = dynamicModels[j];
+        if (tried[dm]) continue;
+        try {
+          var t1 = Date.now();
+          var text2 = await geminiCall(dm, geminiRequestBody(job, dm), key);
+          return { text: cleanReply(text2), model: dm, tookMs: Date.now() - t1 };
+        } catch (e2) {
+          lastErr = e2;
+          if (e2 && e2.fatal) break;
+        }
       }
     }
     throw lastErr || new Error("제미나이 호출 실패");
