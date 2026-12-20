@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4LMCH5Y685"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4LMCH5Y685');
+</script>
+<title>Ratele — The Daily Freelance Rate Game | Ratecraft</title>
+<meta name="description" content="Guess the fair hourly rate for today's freelance project in 6 tries. Higher or lower feedback, a new brief every day, free, no sign-up — then work out your own rate with the Ratecraft calculator.">
+<link rel="canonical" href="https://tnfhzl93-boop.github.io/freelance-rate-calculator/play/ratele/">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0f766e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ratecraft">
+<meta property="og:url" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/play/ratele/">
+<meta property="og:title" content="Ratele — The Daily Freelance Rate Game">
+<meta property="og:description" content="One freelance brief a day. Guess the fair hourly rate in 6 tries — then share your score and work out your own rate.">
+<meta property="og:image" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-ratele.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ratele daily freelance rate game — guess the hourly rate in six tries">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ratele — The Daily Freelance Rate Game">
+<meta name="twitter:description" content="Guess the fair hourly rate for today's freelance project in 6 tries. Free, no sign-up.">
+<meta name="twitter:image" content="https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-ratele.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='45' font-family='Helvetica,Arial,sans-serif' font-size='38' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/tool.css">
+<style>
+  .crumbs{font-size:13px;color:var(--muted);padding:22px 0 0}
+  .crumbs a{color:var(--muted);text-decoration:none}
+  .crumbs a:hover{color:var(--ink);text-decoration:underline}
+  .crumbs span{margin:0 6px;color:#b9bec7}
+
+  .game-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);gap:20px;margin:26px 0 8px;align-items:start}
+  @media (max-width:860px){.game-grid{grid-template-columns:1fr}}
+
+  .brief-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .brief-no{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+  .brief-badge{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:5px 11px}
+  .brief-title{font-size:clamp(22px,2.6vw,30px);line-height:1.18;letter-spacing:-.02em;margin:12px 0 8px}
+  .brief-scope{font-size:15.5px;line-height:1.55;color:#374151;margin:0 0 10px}
+  .brief-meta{font-size:13px;color:var(--muted);margin:0 0 18px}
+  .brief-meta b{color:var(--ink);font-weight:650}
+
+  .guess-label{display:block;font-size:14px;font-weight:650;margin:0 0 7px}
+  .guess-row{display:flex;gap:10px;align-items:stretch}
+  .guess-row .input-group{flex:1 1 auto}
+  .guess-row input[type=number]{font-size:22px;font-weight:750;padding:12px 12px;letter-spacing:-.01em}
+  .guess-row .btn{padding:0 22px;font-size:15px;border-radius:10px;white-space:nowrap;cursor:pointer}
+  .guess-row .btn:disabled{opacity:.45;cursor:not-allowed}
+  .hint-line{font-size:12.5px;color:var(--muted);margin:7px 0 0}
+  .err{color:#b42318;font-size:13px;margin:8px 0 0;min-height:18px}
+
+  .guesses{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .guesses li{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:#fafaf9;animation:pop .18s ease-out}
+  @keyframes pop{from{transform:scale(.98);opacity:.4}to{transform:scale(1);opacity:1}}
+  .g-num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:var(--muted);width:16px;flex:0 0 auto}
+  .g-emoji{font-size:19px;line-height:1;width:26px;text-align:center;flex:0 0 auto}
+  .g-val{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:16px;font-weight:750;min-width:64px}
+  .g-msg{font-size:13.5px;color:var(--muted);line-height:1.4;flex:1 1 auto}
+  .guesses li.exact{background:#eaf7ef;border-color:#b9e2c8}
+  .guesses li.exact .g-msg{color:#166534;font-weight:600}
+
+  .result{margin-top:18px;border-top:1px solid var(--line);padding-top:18px}
+  .result.hidden{display:none}
+  .res-k{font-size:11.5px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+  .res-answer{font-size:40px;font-weight:800;letter-spacing:-.03em;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1.05;margin:0}
+  .res-answer small{font-size:16px;font-weight:650;color:var(--muted);font-family:inherit;letter-spacing:0}
+  .res-band{font-size:14px;color:#374151;margin:8px 0 0}
+  .res-note{font-size:14px;line-height:1.55;color:var(--muted);margin:8px 0 0}
+  .res-ex{font-size:13.5px;color:#374151;background:var(--accent-soft);border-radius:9px;padding:9px 12px;margin:12px 0 0}
+  .share-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+  .share-row .btn{cursor:pointer;border-radius:9px;font-size:14px;padding:10px 14px}
+  .btn.ghost{background:#fff;color:var(--accent)}
+  .btn.ghost:hover{background:var(--accent-soft)}
+  .copied{font-size:12.5px;color:var(--accent);min-height:16px;margin-top:6px}
+
+  .side .side-title{font-size:12px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .legend{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:7px;font-size:13.5px;color:#374151}
+  .legend li{display:flex;gap:9px;align-items:baseline}
+  .legend .e{width:22px;text-align:center;flex:0 0 auto}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 14px}
+  .stat{background:#fafaf9;border:1px solid var(--line);border-radius:10px;padding:9px 10px;text-align:center}
+  .stat .n{font-size:20px;font-weight:800;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1.1}
+  .stat .l{font-size:11px;color:var(--muted);margin-top:2px}
+  .countdown{font-size:13.5px;color:var(--muted);margin:0 0 14px}
+  .countdown b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink);font-size:15px}
+  .promo{display:block;margin-top:10px;padding:12px 14px 13px;border:1px solid #cfe3df;border-left:3px solid var(--accent);border-radius:10px;background:#f4faf8;color:var(--ink);text-decoration:none}
+  .promo:hover{border-color:#9cc9c1;background:#eef7f5}
+  .promo .promo-k{display:block;font-size:10.5px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin:0 0 3px}
+  .promo .promo-title{display:block;font-size:14.5px;font-weight:750;line-height:1.3;margin:0 0 3px}
+  .promo .promo-copy{display:block;font-size:12.5px;line-height:1.45;color:var(--muted)}
+  .promo .promo-cta{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--accent)}
+  .practice-banner{font-size:12.5px;font-weight:600;color:#92400e;background:#fef3c7;border:1px solid #f3ddb4;border-radius:8px;padding:7px 10px;margin:0 0 12px}
+  .practice-banner.hidden{display:none}
+  .btn-link{appearance:none;border:0;background:none;color:var(--accent);font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:2px}
+  .btn-link:hover{color:#0b5f58}
+
+  .section{max-width:none;margin-top:34px}
+  .section h2{font-size:22px;letter-spacing:-.015em;margin:0 0 10px}
+  .section p, .section li{font-size:15.5px;line-height:1.65;color:#374151}
+  .section ol, .section ul{padding-left:22px;margin:0 0 14px}
+  .section li{margin-bottom:7px}
+  .faq{background:#fff;border:1px solid var(--line);border-radius:12px;padding:2px 18px;margin-bottom:10px}
+  .faq summary{cursor:pointer;font-weight:650;padding:15px 0;font-size:15.5px;list-style:none;display:flex;justify-content:space-between;gap:14px;align-items:center}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";font-size:20px;color:var(--muted);line-height:1}
+  .faq[open] summary::after{content:"–"}
+  .faq p{margin:0 0 16px;font-size:15px}
+  .ad-slot{margin:30px 0;min-height:96px;border:1px dashed #d7dae0;border-radius:12px;display:grid;place-items:center;color:#a2a8b1;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:#fbfbfa}
+  .hidden{display:none !important}
+  .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../../"><span class="mark">R</span> Ratecraft</a>
+    <nav class="toc" aria-label="Site">
+      <a href="../../">Rate Calculator</a>
+      <a href="../../tools/fee-calculator/">Fee Calculator</a>
+      <a href="../../tools/ai-cost-calculator/">AI Cost Calculator</a>
+      <a href="../../tools/contractor-vs-employee-calculator/">Salary ↔ Contract</a>
+      <a href="../../tools/self-employment-tax-calculator/">1099 Tax</a>
+      <a href="../../tools/invoice-generator/">Invoice Generator</a>
+      <a href="../../articles/">Guides</a>
+      <a href="../../about/">About</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> <span>/</span> <a href="../">Play</a> <span>/</span> <span>Ratele</span></nav>
+
+    <div class="hero">
+      <span class="eyebrow">Daily game · Free · No sign-up</span>
+      <h1>Ratele — the daily freelance rate game</h1>
+      <p class="lede">One real-world freelance brief a day. Guess the fair hourly rate in six tries — we tell you higher or lower and how close you are. Then share your score and work out your own rate.</p>
+      <p class="hero-meta">A planning ballpark for US clients in USD, before platform fees — not a quote. New puzzle every day at 00:00 UTC.</p>
+    </div>
+
+    <div class="game-grid">
+      <section class="card card-pad" id="game" aria-labelledby="brief-title">
+        <div class="practice-banner hidden" id="practice-banner">Practice round — random brief. Daily stats and streak are not affected.</div>
+        <div class="brief-top">
+          <span class="brief-no" id="puzzle-no">Ratele #—</span>
+          <span class="brief-badge" id="puzzle-niche">—</span>
+        </div>
+        <h2 class="brief-title" id="brief-title">Loading today's brief…</h2>
+        <p class="brief-scope" id="brief-scope"></p>
+        <p class="brief-meta" id="brief-meta"></p>
+
+        <form id="guess-form" novalidate>
+          <label class="guess-label" for="guess-input">Your guess — the fair hourly rate (USD)</label>
+          <div class="guess-row">
+            <div class="input-group">
+              <span class="prefix">$</span>
+              <input id="guess-input" name="guess" type="number" inputmode="numeric" min="10" max="1000" step="1" placeholder="e.g. 85" autocomplete="off" aria-describedby="guess-help">
+              <span class="suffix">/ hr</span>
+            </div>
+            <button class="btn" id="guess-btn" type="submit">Guess</button>
+          </div>
+          <p class="hint-line" id="guess-help">Number of tries left: <b id="tries-left">6</b> of 6. Higher or lower after every guess.</p>
+          <p class="err" id="guess-err" role="alert"></p>
+        </form>
+
+        <ol class="guesses" id="guesses" aria-live="polite"></ol>
+
+        <div class="result hidden" id="result" aria-live="polite">
+          <p class="res-k" id="res-kicker">The fair rate was</p>
+          <p class="res-answer"><span id="res-answer">$0</span><small> / hr</small></p>
+          <p class="res-band" id="res-band"></p>
+          <p class="res-note" id="res-note"></p>
+          <p class="res-ex" id="res-ex"></p>
+          <div class="share-row">
+            <button class="btn" type="button" id="copy-btn">Copy result</button>
+            <a class="btn ghost" id="x-share" href="#" target="_blank" rel="noopener">Share on X</a>
+            <button class="btn ghost" type="button" id="practice-btn">Play a random brief</button>
+          </div>
+          <p class="copied" id="copied"></p>
+        </div>
+      </section>
+
+      <aside class="card card-pad side" aria-label="How to play, stats and links">
+        <p class="side-title">How close are you?</p>
+        <ul class="legend">
+          <li><span class="e">🟩</span><span>Within 5% — solved</span></li>
+          <li><span class="e">🟨</span><span>Within 10% — close</span></li>
+          <li><span class="e">🟧</span><span>Within 20% — warm</span></li>
+          <li><span class="e">⬆️</span><span>Too low — think higher</span></li>
+          <li><span class="e">⬇️</span><span>Too high — think lower</span></li>
+        </ul>
+        <p class="side-title">Your stats</p>
+        <div class="stats">
+          <div class="stat"><div class="n" id="stat-streak">0</div><div class="l">Streak</div></div>
+          <div class="stat"><div class="n" id="stat-played">0</div><div class="l">Played</div></div>
+          <div class="stat"><div class="n" id="stat-win">0%</div><div class="l">Win rate</div></div>
+        </div>
+        <p class="countdown">Next Ratele in <b id="countdown">--:--:--</b></p>
+
+        <a class="promo" href="../../" data-cta="rate_calculator">
+          <span class="promo-k">Free tool · Ratecraft</span>
+          <span class="promo-title">Work out your own rate</span>
+          <span class="promo-copy">Income goal + costs + tax + the hours you can really bill = the rate you should quote.</span>
+          <span class="promo-cta">Open the rate calculator →</span>
+        </a>
+        <a class="promo" href="https://ratecrafttools.gumroad.com/l/2027-reset-starter-kit" data-cta="starter_kit">
+          <span class="promo-k">Free · $0+</span>
+          <span class="promo-title">The 2027 Reset Starter Kit</span>
+          <span class="promo-copy">A 5-page sample of the 106-page planner for freelancers and solo operators.</span>
+          <span class="promo-cta">Get the free kit →</span>
+        </a>
+        <a class="promo" href="https://ratecrafttools.gumroad.com/l/freelance-business-bundle" data-cta="bundle">
+          <span class="promo-k">Store · 8 kits</span>
+          <span class="promo-title">The Freelance Business Bundle</span>
+          <span class="promo-copy">Contract, onboarding, invoices, money tracker, 150 AI prompts, SOPs, outreach &amp; content kits.</span>
+          <span class="promo-cta">See the bundle →</span>
+        </a>
+      </aside>
+    </div>
+
+    <div class="ad-slot" aria-hidden="true">Ad space</div>
+
+    <section class="section" id="how-to-play">
+      <h2>How to play Ratele</h2>
+      <ol>
+        <li>Read today's freelance brief — the service, the scope and the experience level.</li>
+        <li>Guess the fair <strong>hourly rate</strong> in USD for a US client, before platform fees.</li>
+        <li>After each guess you get a direction (higher or lower) and a closeness band: 🟩 within 5% solves it, 🟨 within 10%, 🟧 within 20%.</li>
+        <li>You have six tries. Solve it in fewer tries and share your emoji grid — it never spoils the answer.</li>
+        <li>One new brief every day at 00:00 UTC. Come back tomorrow for a new puzzle and a new streak.</li>
+      </ol>
+      <p>The rate bands behind the puzzles are the planning ranges from <a href="../../articles/freelance-rates-by-niche/">Ratecraft's freelance rates by niche</a> — planning bands built from published rate surveys, marketplace listings and practitioner reports, not a statistically controlled survey and not a promise. Use them to sanity-check a number, then run your own numbers in the <a href="../../">rate calculator</a>.</p>
+    </section>
+
+    <section class="section" id="faq">
+      <h2>Ratele — frequently asked</h2>
+      <details class="faq"><summary>What is Ratele?</summary><p>Ratele is a free daily guessing game for freelancers. Each day there is one brief — a real type of freelance project with its scope and experience level — and you try to guess the fair hourly rate in six tries.</p></details>
+      <details class="faq"><summary>How is the answer worked out?</summary><p>Each brief sits inside the planning rate band for its niche and experience level (for example, mid-level UI/UX design: $80–130/hr for US clients). The answer is a round number inside that band, placed according to the scope: contained, single-deliverable work sits near the middle; complex or urgent work sits higher in the band.</p></details>
+      <details class="faq"><summary>Is the fair rate the same for every country?</summary><p>No. The answers are planning ballparks in USD for US clients, before platform fees. Rates differ by country, currency, client size and how many hours a week you can bill — the <a href="../../">rate calculator</a> builds the number from your own costs, tax and hours.</p></details>
+      <details class="faq"><summary>Do I need an account?</summary><p>No. Ratele runs entirely in your browser. Your streak and guesses are saved only on this device (localStorage) and nothing is sent to a server. Google Analytics counts page views.</p></details>
+      <details class="faq"><summary>Can I play more than once a day?</summary><p>Yes — after the daily puzzle, press “Play a random brief” for a practice round. Practice rounds do not change your streak or win rate.</p></details>
+      <details class="faq"><summary>When does the next puzzle arrive?</summary><p>A new brief appears every day at 00:00 UTC. The countdown in the sidebar shows the time left.</p></details>
+    </section>
+
+    <section class="section" id="more">
+      <h2>More free Ratecraft tools</h2>
+      <ul>
+        <li><a href="../../">Freelance hourly rate calculator</a> — income goal, costs, tax and billable hours to the rate you should quote.</li>
+        <li><a href="../../tools/fee-calculator/">Fee calculator</a> — what you keep after PayPal, Stripe, Upwork, Fiverr, Etsy or Gumroad fees.</li>
+        <li><a href="../../tools/self-employment-tax-calculator/">1099 self-employment tax calculator</a> — Schedule SE, federal income tax and quarterly payments.</li>
+        <li><a href="../../tools/invoice-generator/">Free invoice generator</a> — a clean invoice you print or save as PDF in your browser.</li>
+        <li><a href="../../articles/">Guides</a> — rates by niche, raising your rates, payment terms and more.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div>© <span id="year">2026</span> Ratecraft · Ratele — the daily freelance rate game</div>
+    <nav aria-label="Site">
+      <a href="../../">Rate Calculator</a>
+      <a href="../../tools/fee-calculator/">Fee Calculator</a>
+      <a href="../../tools/ai-cost-calculator/">AI Cost Calculator</a>
+      <a href="../../tools/contractor-vs-employee-calculator/">Salary ↔ Contract</a>
+      <a href="../../tools/self-employment-tax-calculator/">1099 Tax</a>
+      <a href="../../tools/invoice-generator/">Invoice Generator</a>
+      <a href="../../articles/">Guides</a>
+      <a href="../../about/">About</a>
+      <a href="../../privacy/">Privacy</a>
+    </nav>
+  </div>
+  <div class="wrap" style="margin-top:10px"><div>Independent estimator and game, not financial or tax advice. Figures stay in your browser. Contact: <a href="mailto:tnfhzl931@naver.com">tnfhzl931@naver.com</a>.</div></div>
+</footer>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/play/ratele/#app",
+      "name": "Ratele — The Daily Freelance Rate Game",
+      "url": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/play/ratele/",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Guess the fair hourly rate for today's freelance project in six tries. Higher or lower feedback with a closeness band, a new brief every day, free and no sign-up."
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/" },
+        { "@type": "ListItem", "position": 2, "name": "Play", "item": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/play/" },
+        { "@type": "ListItem", "position": 3, "name": "Ratele", "item": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/play/ratele/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/play/ratele/#faq",
+      "mainEntity": [
+        { "@type": "Question", "name": "What is Ratele?", "acceptedAnswer": { "@type": "Answer", "text": "Ratele is a free daily guessing game for freelancers. Each day there is one brief and you try to guess the fair hourly rate in six tries." } },
+        { "@type": "Question", "name": "How is the answer worked out?", "acceptedAnswer": { "@type": "Answer", "text": "Each brief sits inside the planning rate band for its niche and experience level (for example, mid-level UI/UX design: $80–130 per hour for US clients). The answer is a round number inside the band placed according to the scope." } },
+        { "@type": "Question", "name": "Is the fair rate the same for every country?", "acceptedAnswer": { "@type": "Answer", "text": "No. The answers are planning ballparks in USD for US clients before platform fees. The Ratecraft rate calculator builds a rate from your own costs, tax and billable hours." } },
+        { "@type": "Question", "name": "Do I need an account to play?", "acceptedAnswer": { "@type": "Answer", "text": "No. Ratele runs in your browser and your streak is saved only on your device." } }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ── rate bands by niche (from Ratecraft's freelance-rates-by-niche planning bands) ── */
+  var BANDS = {
+    "UI/UX design": { early: [50, 80], mid: [80, 130], senior: [130, 200] },
+    "Front-end / web development": { early: [50, 85], mid: [85, 140], senior: [140, 220] },
+    "Copywriting": { early: [40, 70], mid: [70, 110], senior: [110, 175] },
+    "Video editing": { early: [40, 75], mid: [75, 120], senior: [120, 200] },
+    "Marketing / SEO consulting": { early: [60, 100], mid: [100, 175], senior: [175, 300] },
+    "Commercial photography": { early: [60, 100], mid: [100, 175], senior: [175, 300] }
+  };
+
+  /* 48 briefs · level: e = early (0–2 yrs), m = mid (3–5 yrs), s = senior (6+ yrs) */
+  var BRIEFS = [
+    { t: "Landing page redesign for a bakery", n: "UI/UX design", l: "m", a: 105, s: "6-page site · mobile + desktop · 2 revision rounds · Figma handoff · 3 weeks", pos: "mid", why: "A contained, single-site project with a clear brief — the middle of the mid-level band." },
+    { t: "Mobile onboarding flow for a fitness app", n: "UI/UX design", l: "s", a: 165, s: "5 screens · sign-up to first workout · prototypes · 2 rounds · 2 weeks", pos: "mid", why: "Senior-level product thinking and a tight deadline — the middle of the senior band." },
+    { t: "Dashboard UI for a SaaS startup", n: "UI/UX design", l: "m", a: 120, s: "12 screens · data tables, charts and empty states · component notes · 4 weeks", pos: "high", why: "Lots of screens and system thinking push this brief into the upper half of the mid-level band." },
+    { t: "Logo and brand kit for a new coffee shop", n: "UI/UX design", l: "e", a: 60, s: "Logo, colour palette, type pair, social avatar and a 1-page usage sheet", pos: "mid", why: "A small, well-defined identity job — the middle of the early-career band." },
+    { t: "E-commerce checkout redesign for a fashion store", n: "UI/UX design", l: "s", a: 175, s: "3-step checkout · mobile-first · usability notes · 2 rounds · 5 weeks", pos: "high", why: "Checkout work carries revenue risk, which puts it in the upper half of the senior band." },
+    { t: "Pitch deck design for a seed-stage startup", n: "UI/UX design", l: "m", a: 95, s: "12 slides · investor narrative support · 2 rounds · 1 week", pos: "mid", why: "Short but high-stakes — a clean fit for the middle of the mid-level band." },
+    { t: "Design system and component library for a B2B tool", n: "UI/UX design", l: "s", a: 185, s: "Tokens, 30 components, documentation and a handoff session · 6 weeks", pos: "high", why: "Multi-week systems work at senior level sits above the band's midpoint." },
+    { t: "Email template set for a DTC brand", n: "UI/UX design", l: "e", a: 70, s: "5 responsive email templates · 2 rounds · 1 week", pos: "high", why: "Five templates is more than a single-deliverable job, so it lands in the upper half of the early band." },
+
+    { t: "Marketing site build (6 pages) for a law firm", n: "Front-end / web development", l: "m", a: 120, s: "6 pages · CMS setup · contact forms · responsive · 3 weeks", pos: "high", why: "A full site with a CMS leans into the upper half of the mid-level band." },
+    { t: "Shopify theme customisation for a skincare brand", n: "Front-end / web development", l: "m", a: 110, s: "Theme edits · 4 sections · product page tweaks · app setup · 2 weeks", pos: "mid", why: "Customisation on an existing theme is contained work — the middle of the mid-level band." },
+    { t: "Fix Core Web Vitals and run a performance audit", n: "Front-end / web development", l: "s", a: 170, s: "Audit report · image and script fixes · measurement before/after · 1 week", pos: "mid", why: "Specialist performance work — the middle of the senior band." },
+    { t: "Landing page with a booking form for a yoga studio", n: "Front-end / web development", l: "e", a: 65, s: "One page · booking embed · mobile-first · 1 week", pos: "mid", why: "A single-page build — the middle of the early-career band." },
+    { t: "Headless CMS migration for a publishing site", n: "Front-end / web development", l: "s", a: 190, s: "Content model, 200 articles migrated, redirects, preview setup · 6 weeks", pos: "mid", why: "Migration work with real risk — the middle of the senior band." },
+    { t: "React dashboard with charts for a logistics startup", n: "Front-end / web development", l: "m", a: 130, s: "8 views · filters · charts · API integration · 4 weeks", pos: "high", why: "An 8-view app is complex enough for the upper half of the mid-level band." },
+    { t: "WordPress speed and security clean-up", n: "Front-end / web development", l: "e", a: 70, s: "Speed test, plugin clean-up, backups, security checklist · 3 days", pos: "high", why: "A short but urgent fix-it job — the upper half of the early band." },
+    { t: "Stripe and CRM API integration for a SaaS product", n: "Front-end / web development", l: "s", a: 180, s: "Checkout, webhooks, CRM sync, tests and a handover note · 3 weeks", pos: "mid", why: "Integration work with payments — the middle of the senior band." },
+
+    { t: "Homepage copy for a B2B SaaS product", n: "Copywriting", l: "m", a: 90, s: "Hero, 3 feature blocks, social proof and a CTA · 2 rounds · 1 week", pos: "mid", why: "A focused, high-impact page — the middle of the mid-level band." },
+    { t: "Email welcome sequence (5 emails) for an online course", n: "Copywriting", l: "m", a: 85, s: "5 emails · subject lines · one offer · 1 week", pos: "mid", why: "Standard sequence length and scope — the middle of the mid-level band." },
+    { t: "Blog article (1,500 words) on personal finance", n: "Copywriting", l: "e", a: 55, s: "One researched article · SEO title and meta · 1 revision", pos: "mid", why: "A single article — the middle of the early-career band." },
+    { t: "Landing page and 5 ad variations for a fitness app launch", n: "Copywriting", l: "m", a: 100, s: "Long-form landing page · 5 short ad variants · 2 rounds · 1 week", pos: "high", why: "Page plus ad variants is more than one deliverable — the upper half of the mid band." },
+    { t: "Brand messaging and voice guide for a fintech startup", n: "Copywriting", l: "s", a: 140, s: "Positioning, messaging pillars, tone guide, examples · 3 weeks", pos: "mid", why: "Senior strategy work — the middle of the senior band." },
+    { t: "Product descriptions (20) for a homeware shop", n: "Copywriting", l: "e", a: 50, s: "20 short descriptions · SEO keywords · 1 revision round", pos: "mid", why: "Template-friendly volume work — the middle of the early band." },
+    { t: "Long-form sales page for a coaching programme", n: "Copywriting", l: "s", a: 150, s: "Research call, full sales page, 2 rounds · 2 weeks", pos: "mid", why: "A high-stakes conversion page — the middle of the senior band." },
+    { t: "Newsletter rewrite for a local council", n: "Copywriting", l: "e", a: 60, s: "4 newsletter issues edited for plain English · 1 week", pos: "high", why: "Four issues pushes this into the upper half of the early band." },
+
+    { t: "YouTube long-form edit (12 min) for a finance creator", n: "Video editing", l: "m", a: 95, s: "12-minute edit · captions · b-roll and graphics · 2 rounds · 4 days", pos: "mid", why: "A standard long-form edit — the middle of the mid-level band." },
+    { t: "5 short-form clips from a podcast episode", n: "Video editing", l: "e", a: 55, s: "5 vertical clips with captions · 60–90 seconds each · 3 days", pos: "mid", why: "A small batch of clips — the middle of the early-career band." },
+    { t: "Product launch ad (30s) with motion graphics", n: "Video editing", l: "s", a: 150, s: "30-second ad · motion graphics · sound design · 2 rounds", pos: "mid", why: "Motion graphics and sound design — the middle of the senior band." },
+    { t: "Wedding highlight film", n: "Video editing", l: "m", a: 85, s: "4-minute highlight · colour grade · music licence · 2 rounds", pos: "mid", why: "A single highlight film — the middle of the mid-level band." },
+    { t: "SaaS demo video with screen recording and captions", n: "Video editing", l: "m", a: 105, s: "2-minute demo · script polish · screen capture · captions · 2 rounds", pos: "high", why: "Script plus edit plus captions — the upper half of the mid band." },
+    { t: "Weekly Instagram Reels package (8 videos)", n: "Video editing", l: "e", a: 65, s: "8 short videos a month · captions · simple transitions", pos: "high", why: "Volume makes this worth more than a single clip — the upper half of the early band." },
+    { t: "Documentary-style brand story (3 min)", n: "Video editing", l: "s", a: 160, s: "3-minute brand film · interview edit · sound mix · 2 rounds · 3 weeks", pos: "mid", why: "Interview-led storytelling is senior work — the middle of the senior band." },
+    { t: "Course video editing (10 lessons)", n: "Video editing", l: "m", a: 90, s: "10 lessons · cuts, captions, slides sync · 2 weeks", pos: "mid", why: "Steady volume of straightforward edits — the middle of the mid-level band." },
+
+    { t: "SEO audit and 90-day roadmap for a dental practice", n: "Marketing / SEO consulting", l: "m", a: 130, s: "Technical and content audit · keyword map · 90-day roadmap · 2 calls", pos: "mid", why: "A single-site local audit with a plan — the middle of the mid-level band." },
+    { t: "Google Ads campaign setup for a home services company", n: "Marketing / SEO consulting", l: "m", a: 120, s: "Search campaign · conversions · 40 negative keywords · 2 weeks", pos: "mid", why: "Setup and monitoring — the middle of the mid-level band." },
+    { t: "Content strategy for a B2B SaaS blog", n: "Marketing / SEO consulting", l: "s", a: 210, s: "Topic clusters, editorial calendar, briefs for 12 posts · 4 weeks", pos: "mid", why: "Ongoing strategy work — the middle of the senior band." },
+    { t: "Social media audit for a fashion brand", n: "Marketing / SEO consulting", l: "e", a: 80, s: "Audit of 4 channels · competitor scan · 1-hour call · 1 page of actions", pos: "mid", why: "A one-off review — the middle of the early-career band." },
+    { t: "Landing page CRO review for an e-commerce store", n: "Marketing / SEO consulting", l: "m", a: 145, s: "Heatmap review · 15 annotated changes · test plan · 1 week", pos: "high", why: "Specific conversion analysis on a revenue page — the upper half of the mid band." },
+    { t: "Local SEO clean-up (Google Business Profile and citations)", n: "Marketing / SEO consulting", l: "e", a: 75, s: "Profile optimisation · 20 citations fixed · review request email", pos: "mid", why: "A tidy, checklist-like job — the middle of the early band." },
+    { t: "Email marketing strategy for a subscription box", n: "Marketing / SEO consulting", l: "s", a: 220, s: "Lifecycle map, 8 flows, subject-line bank, metrics plan · 4 weeks", pos: "mid", why: "Multi-flow lifecycle work — the middle of the senior band." },
+    { t: "Product launch plan for a new app (90 days)", n: "Marketing / SEO consulting", l: "m", a: 150, s: "Positioning, channel plan, 90-day calendar, measurement sheet · 3 weeks", pos: "high", why: "A full launch plan is bigger than a single audit — the upper half of the mid band." },
+
+    { t: "Product photos (30 shots) for an online skincare store", n: "Commercial photography", l: "m", a: 130, s: "Half-day studio · 30 edited product shots · web sizes", pos: "mid", why: "A contained studio session with edits — the middle of the mid-level band." },
+    { t: "Headshots for a 10-person law firm", n: "Commercial photography", l: "m", a: 120, s: "10 staff headshots · 2 looks each · retouching · 2 hours on site", pos: "mid", why: "A short on-site session — the middle of the mid-level band." },
+    { t: "Restaurant menu photography", n: "Commercial photography", l: "e", a: 80, s: "Half day on site · 12 dishes · edited for web and print", pos: "mid", why: "A small, local half-day job — the middle of the early-career band." },
+    { t: "Real estate interior series for two homes", n: "Commercial photography", l: "m", a: 140, s: "Two properties · 25 images each · lighting and edits", pos: "mid", why: "Two locations and full edits — the middle of the mid-level band." },
+    { t: "Brand campaign shoot with models (full day)", n: "Commercial photography", l: "s", a: 230, s: "Full day · art direction · model releases · 40 retouched images", pos: "mid", why: "A full production day — the middle of the senior band." },
+    { t: "Event photography for a startup conference", n: "Commercial photography", l: "e", a: 90, s: "4-hour event · 150 edited photos · 72-hour delivery", pos: "high", why: "An event day plus fast delivery — the upper half of the early band." },
+    { t: "Food and beverage photos for a coffee brand", n: "Commercial photography", l: "s", a: 200, s: "Full day · styling · 35 images · usage licence 2 years", pos: "mid", why: "Styling and a commercial licence — the middle of the senior band." },
+    { t: "E-commerce packshots (50 items)", n: "Commercial photography", l: "m", a: 150, s: "Lightbox setup · 50 items · white background · edited for web", pos: "high", why: "Fifty items is a big batch — the upper half of the mid band." }
+  ];
+
+  var LEVEL_LABEL = { e: "Early career (0–2 yrs)", m: "Mid-level (3–5 yrs)", s: "Senior (6+ yrs)" };
+  var LEVEL_KEY = { e: "early", m: "mid", s: "senior" };
+  var MAX_TRIES = 6;
+  var STORAGE_KEY = "ratele_v1";
+  var SITE_URL = "https://tnfhzl93-boop.github.io/freelance-rate-calculator/play/ratele/";
+  var START_UTC = Date.UTC(2026, 11, 20); /* Ratele #001 */
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = {
+    practice: false,
+    brief: null,
+    briefIndex: 0,
+    guesses: [],
+    done: false,
+    won: false
+  };
+
+  function loadStore() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { stats: { played: 0, wins: 0, streak: 0, best: 0, lastDay: null, dist: [0, 0, 0, 0, 0, 0] }, today: null };
+  }
+  function saveStore(s) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  var store = loadStore();
+
+  function dayIndex() { return Math.floor((Date.now() - START_UTC) / 86400000); }
+  function pad3(n) { n = String(n); while (n.length < 3) n = "0" + n; return n; }
+  function dailyIndex() { var i = ((dayIndex() % BRIEFS.length) + BRIEFS.length) % BRIEFS.length; return i; }
+  function bandFor(b) { return BANDS[b.n][LEVEL_KEY[b.l]]; }
+
+  function money(n) { return "$" + Number(n).toFixed(0); }
+
+  function classify(guess, answer) {
+    var pct = Math.abs(guess - answer) / answer;
+    if (pct <= 0.05) return "exact";
+    if (pct <= 0.10) return "close";
+    if (pct <= 0.20) return "warm";
+    return guess < answer ? "low" : "high";
+  }
+  function emojiFor(cls, guess, answer) {
+    if (cls === "exact") return "🟩";
+    if (cls === "close") return "🟨";
+    if (cls === "warm") return "🟧";
+    return guess < answer ? "⬆️" : "⬇️";
+  }
+  function msgFor(cls, guess, answer) {
+    if (cls === "exact") return "Spot on! Within 5% of the fair rate.";
+    if (cls === "close") return guess < answer ? "Close — slightly low. Try a little higher." : "Close — slightly high. Try a little lower.";
+    if (cls === "warm") return guess < answer ? "Warm — too low. Think higher." : "Warm — too high. Think lower.";
+    return guess < answer ? "Too low — think much higher." : "Too high — think lower.";
+  }
+
+  function renderHeader() {
+    var no = state.practice ? "Practice round" : "Ratele #" + pad3(dayIndex() + 1);
+    $("puzzle-no").textContent = no;
+    $("puzzle-niche").textContent = state.brief.n;
+    $("brief-title").textContent = state.brief.t;
+    $("brief-scope").textContent = state.brief.s;
+    $("brief-meta").innerHTML = "<b>" + LEVEL_LABEL[state.brief.l] + "</b> · US clients · USD · before platform fees";
+  }
+
+  function renderGuesses() {
+    var ol = $("guesses");
+    ol.innerHTML = "";
+    state.guesses.forEach(function (g, i) {
+      var li = document.createElement("li");
+      if (g.cls === "exact") li.className = "exact";
+      li.innerHTML = '<span class="g-num">' + (i + 1) + '</span>' +
+        '<span class="g-emoji" aria-hidden="true">' + g.emoji + '</span>' +
+        '<span class="g-val">' + money(g.value) + '</span>' +
+        '<span class="g-msg">' + msgFor(g.cls, g.value, state.brief.a) + '</span>';
+      ol.appendChild(li);
+    });
+    $("tries-left").textContent = state.done ? 0 : (MAX_TRIES - state.guesses.length);
+  }
+
+  function renderStats() {
+    var s = store.stats;
+    $("stat-streak").textContent = s.streak;
+    $("stat-played").textContent = s.played;
+    $("stat-win").textContent = s.played ? Math.round(100 * s.wins / s.played) + "%" : "0%";
+  }
+
+  function shareText() {
+    var emojis = state.guesses.map(function (g) { return g.emoji; }).join(" ");
+    var label = state.practice ? "Ratele · practice" : "Ratele #" + pad3(dayIndex() + 1);
+    var score = state.won ? (state.guesses.length + "/" + MAX_TRIES) : "X/" + MAX_TRIES;
+    return label + " — " + score + "\n" + emojis + "\n" + SITE_URL;
+  }
+
+  function finish(won) {
+    state.done = true;
+    state.won = won;
+    var b = state.brief;
+    var band = bandFor(b);
+    $("guess-btn").disabled = true;
+    $("guess-input").disabled = true;
+    $("result").classList.remove("hidden");
+    $("res-kicker").textContent = won ? "Solved — the fair rate was" : "The fair rate was";
+    $("res-answer").textContent = money(b.a);
+    $("res-band").innerHTML = "Level band for " + b.n + " (" + LEVEL_LABEL[b.l].toLowerCase() + "): <b>" + money(band[0]) + "–" + money(band[1]) + " / hr</b>";
+    $("res-note").textContent = b.why;
+    $("res-ex").textContent = "A 40-hour project at this rate is about " + money(b.a * 40) + ". Your own rate depends on your costs, tax and billable hours — run the calculator.";
+
+    var txt = shareText();
+    $("x-share").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(txt);
+
+    if (!state.practice) {
+      var s = store.stats;
+      var today = dayIndex();
+      if (!store.today || store.today.day !== today) {
+        s.played += 1;
+        if (won) {
+          s.wins += 1;
+          s.streak = (s.lastDay === today - 1) ? s.streak + 1 : 1;
+          if (s.streak > s.best) s.best = s.streak;
+          s.dist[Math.min(state.guesses.length, MAX_TRIES) - 1] += 1;
+        } else {
+          s.streak = 0;
+        }
+        s.lastDay = today;
+        store.today = { day: today, guesses: state.guesses, done: true, won: won };
+        saveStore(store);
+      }
+      renderStats();
+    }
+    try { gtag("event", won ? "ratele_win" : "ratele_lose", { puzzle: state.practice ? "practice" : dayIndex() + 1, tries: state.guesses.length }); } catch (e) {}
+    $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function submitGuess(e) {
+    if (e) e.preventDefault();
+    if (state.done) return;
+    var err = $("guess-err");
+    err.textContent = "";
+    var raw = $("guess-input").value.trim();
+    var v = Number(raw);
+    if (raw === "" || !isFinite(v)) { err.textContent = "Type a number — the hourly rate you'd guess."; return; }
+    if (v < 10 || v > 1000) { err.textContent = "Keep it between $10 and $1,000 an hour."; return; }
+    v = Math.round(v);
+    var answer = state.brief.a;
+    var cls = classify(v, answer);
+    var g = { value: v, cls: cls, emoji: emojiFor(cls, v, answer) };
+    state.guesses.push(g);
+    $("guess-input").value = "";
+    renderGuesses();
+    try { gtag("event", "ratele_guess", { guess_no: state.guesses.length, band: cls }); } catch (e2) {}
+    if (cls === "exact") {
+      finish(true);
+    } else if (state.guesses.length >= MAX_TRIES) {
+      finish(false);
+    } else {
+      $("guess-input").focus();
+    }
+  }
+
+  function startBrief(index, practice) {
+    state.practice = !!practice;
+    state.briefIndex = index;
+    state.brief = BRIEFS[index];
+    state.guesses = [];
+    state.done = false;
+    state.won = false;
+    $("guess-btn").disabled = false;
+    $("guess-input").disabled = false;
+    $("guess-input").value = "";
+    $("guess-input").max = 1000;
+    $("guess-err").textContent = "";
+    $("result").classList.add("hidden");
+    $("copied").textContent = "";
+    $("practice-banner").classList.toggle("hidden", !state.practice);
+    renderHeader();
+    renderGuesses();
+    $("guess-input").focus({ preventScroll: true });
+  }
+
+  function restoreToday() {
+    var today = dayIndex();
+    var saved = store.today;
+    if (saved && saved.day === today && saved.guesses && saved.guesses.length) {
+      state.practice = false;
+      state.briefIndex = dailyIndex();
+      state.brief = BRIEFS[state.briefIndex];
+      state.guesses = saved.guesses;
+      state.done = !!saved.done;
+      state.won = !!saved.won;
+      renderHeader();
+      renderGuesses();
+      if (state.done) {
+        $("guess-btn").disabled = true;
+        $("guess-input").disabled = true;
+        var b = state.brief, band = bandFor(b);
+        $("result").classList.remove("hidden");
+        $("res-kicker").textContent = state.won ? "Solved — the fair rate was" : "The fair rate was";
+        $("res-answer").textContent = money(b.a);
+        $("res-band").innerHTML = "Level band for " + b.n + " (" + LEVEL_LABEL[b.l].toLowerCase() + "): <b>" + money(band[0]) + "–" + money(band[1]) + " / hr</b>";
+        $("res-note").textContent = b.why;
+        $("res-ex").textContent = "A 40-hour project at this rate is about " + money(b.a * 40) + ". Your own rate depends on your costs, tax and billable hours — run the calculator.";
+        $("x-share").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText());
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function tickCountdown() {
+    var now = new Date();
+    var next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+    var s = Math.max(0, Math.floor((next - now.getTime()) / 1000));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    var two = function (n) { return n < 10 ? "0" + n : "" + n; };
+    var el = $("countdown");
+    if (el) el.textContent = two(h) + ":" + two(m) + ":" + two(sec);
+  }
+
+  function copyResult() {
+    var txt = shareText();
+    var done = function () { $("copied").textContent = "Copied! Paste it anywhere — no spoilers."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt, done); });
+    } else {
+      fallbackCopy(txt, done);
+    }
+    try { gtag("event", "ratele_share_click", { method: "copy" }); } catch (e) {}
+  }
+  function fallbackCopy(txt, cb) {
+    var ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position = "fixed"; ta.style.top = "-1000px";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+
+  function init() {
+    $("year").textContent = new Date().getFullYear();
+    $("guess-form").addEventListener("submit", submitGuess);
+    $("copy-btn").addEventListener("click", copyResult);
+    $("x-share").addEventListener("click", function () { try { gtag("event", "ratele_share_click", { method: "x" }); } catch (e) {} });
+    $("practice-btn").addEventListener("click", function () {
+      var idx = dailyIndex();
+      while (BRIEFS.length > 1 && idx === state.briefIndex) idx = Math.floor(Math.random() * BRIEFS.length);
+      startBrief(idx, true);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cta]"), function (a) {
+      a.addEventListener("click", function () { try { gtag("event", "ratele_cta_click", { cta: a.getAttribute("data-cta") }); } catch (e) {} });
+    });
+    renderStats();
+    tickCountdown();
+    setInterval(tickCountdown, 1000);
+    if (!restoreToday()) {
+      startBrief(dailyIndex(), false);
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body>
+</html>
