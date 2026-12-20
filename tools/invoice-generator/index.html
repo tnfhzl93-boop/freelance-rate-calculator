@@ -155,6 +155,10 @@
     #print-root .inv-summary{break-inside:avoid}
     #print-root .inv-top,#print-root .inv-billto,#print-root .inv-items thead{break-inside:avoid}
   }
+  .next-step{display:block;margin-top:14px;padding:11px 13px;border:1px solid #cfe3df;border-radius:10px;background:#fff;text-decoration:none;color:var(--ink);transition:border-color .15s}
+  .next-step:hover{border-color:#9cc9c1}
+  .next-step .next-k{display:block;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+  .next-step .next-t{display:block;font-size:13.5px;font-weight:650;line-height:1.35;margin-top:2px}
 </style>
 </head>
 <body>
@@ -361,6 +365,11 @@
           <p class="note" id="print-note" style="margin-top:11px">In the print dialog choose <strong>Save as PDF</strong> (or <strong>Microsoft Print to PDF</strong>) as the destination. Turn off "Headers and footers" for a clean page. Nothing is uploaded — the invoice exists only in this tab.</p>
         </div>
 
+        <a class="next-step" href="../fee-calculator/?amt=1000" data-next-step="invoice-generator">
+          <span class="next-k">Getting paid?</span>
+          <span class="next-t">See what you actually keep after PayPal, Stripe, Etsy, Upwork, Fiverr or Gumroad fees →</span>
+        </a>
+
         <div class="promo-stack">
           <a class="promo promo-free" href="https://ratecrafttools.gumroad.com/l/2027-reset-starter-kit" target="_blank" rel="sponsored noopener" data-starter-link="invoice-generator-result">
             <span class="promo-k">Free download · $0+</span>
@@ -377,6 +386,27 @@
       <span class="q-h">Short answer</span>
       To make an invoice: add your name and contact details, your client's name and address, a sequential invoice number, the issue and due dates, and one line per service with quantity and unit price. Add tax or a discount if they apply, put your payment terms and bank details in the notes, then press <strong>Download / Print PDF</strong> and pick <strong>Save as PDF</strong>. This generator adds everything up as you type and keeps every figure in your browser — no account, no upload, no stored copy.
     </div>
+
+    <section id="fees" class="prose">
+      <h2>What you keep from a $1,000 invoice</h2>
+      <p>An invoice is what the client pays — not what reaches you. If the money comes through PayPal, Stripe, Gumroad, Etsy, Upwork or Fiverr, the platform takes its cut before the rest arrives. Here is the same $1,000 invoice at each standard US rate (December 2026); tap a platform to open its numbers in the <a href="../fee-calculator/">fee calculator</a>, including what to charge so the $1,000 still lands.</p>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr><th>Platform</th><th>Fee on $1,000</th><th>You keep</th><th>Effective fee</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="../fee-calculator/?plat=paypal&amp;mode=forward&amp;amt=1000">PayPal Checkout</a></td><td>$35.39</td><td><strong>$964.61</strong></td><td>3.54%</td></tr>
+            <tr><td><a href="../fee-calculator/?plat=stripe&amp;mode=forward&amp;amt=1000">Stripe (domestic card)</a></td><td>$29.30</td><td><strong>$970.70</strong></td><td>2.93%</td></tr>
+            <tr><td><a href="../fee-calculator/?plat=gumroad&amp;mode=forward&amp;amt=1000">Gumroad (direct)</a></td><td>$129.80</td><td><strong>$870.20</strong></td><td>12.98%</td></tr>
+            <tr><td><a href="../fee-calculator/?plat=etsy&amp;mode=forward&amp;amt=1000">Etsy (incl. listing)</a></td><td>$95.45</td><td><strong>$904.55</strong></td><td>9.55%</td></tr>
+            <tr><td><a href="../fee-calculator/?plat=upwork&amp;mode=forward&amp;amt=1000">Upwork (10% service fee)</a></td><td>$100.00</td><td><strong>$900.00</strong></td><td>10%</td></tr>
+            <tr><td><a href="../fee-calculator/?plat=fiverr&amp;mode=forward&amp;amt=1000">Fiverr</a></td><td>$200.00</td><td><strong>$800.00</strong></td><td>20%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="src-note">Standard US list rates, December 2026, no optional extras. Effective fee = total fees ÷ the invoice. Add the fee into your price before you send the invoice, not after — the <a href="../fee-calculator/?amt=1000">fee calculator</a> works out both directions.</p>
+    </section>
 
     <section id="how" class="prose">
       <h2>How to make an invoice that gets paid</h2>

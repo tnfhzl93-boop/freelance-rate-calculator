@@ -12,7 +12,7 @@
   gtag('config', 'G-4LMCH5Y685');
 </script>
 <title>Freelance &amp; Payment Fee Calculator — PayPal, Stripe, Etsy, Upwork, Fiverr, Gumroad | Ratecraft</title>
-<meta name="description" content="Work out what a platform fee really costs you — forward (what you keep from an invoice) and reverse (what to charge to keep a target amount). PayPal, Stripe, Etsy, Upwork, Fiverr and Gumroad side by side, with invoice wording you can paste to the client. No sign-up, nothing stored.">
+<meta name="description" content="Client pays $1,000 — how much do you actually keep? From a $1,000 invoice PayPal leaves $964.61, Stripe $970.70, Fiverr $800. See all six platforms, what you keep, and what to charge so a target amount lands. Free, no sign-up.">
 <link rel="canonical" href="https://tnfhzl93-boop.github.io/freelance-rate-calculator/tools/fee-calculator/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#0f766e">
@@ -57,6 +57,11 @@
   .net-badge.cur{box-shadow:0 0 0 2px rgba(15,118,110,.35)}
   #invoice .quote-controls{grid-template-columns:1fr 1fr}
   #invoice .quote-text{max-width:none}
+  .amt-chips{margin-top:10px}
+  .next-step{display:block;margin-top:14px;padding:11px 13px;border:1px solid #cfe3df;border-radius:10px;background:#fff;text-decoration:none;color:var(--ink);transition:border-color .15s}
+  .next-step:hover{border-color:#9cc9c1}
+  .next-step .next-k{display:block;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+  .next-step .next-t{display:block;font-size:13.5px;font-weight:650;line-height:1.35;margin-top:2px}
 </style>
 </head>
 <body>
@@ -84,7 +89,7 @@
     <div class="hero">
       <span class="eyebrow">Free tool · No sign-up</span>
       <h1>Freelance &amp; payment fee calculator</h1>
-      <p class="lede">A 20% platform cut is not 20% of your income. Work the fee through either way — what you keep from an invoice, or what to charge so a target amount actually lands in your account — see the same job on six platforms at once, then copy the wording that explains the total to your client.</p>
+      <p class="lede">A client pays $1,000 — how much of it do you actually keep? A 20% platform cut is not 20% of your income. Work the fee through either way — what you keep from an invoice, or what to charge so a target amount actually lands in your account — see the same job on six platforms at once, then copy the wording that explains the total to your client.</p>
       <p class="hero-meta">USD, US account rates. Fees re-checked 14 December 2026 against each provider's own pricing page. Nothing you type is sent anywhere.</p>
     </div>
 
@@ -118,6 +123,12 @@
               <input type="number" id="amount" name="amount" inputmode="decimal" min="0" step="10" value="1000">
             </div>
             <p class="hint" id="amount-hint">The invoice total the client pays, before the platform takes anything.</p>
+            <div class="chips amt-chips" id="amt-chips" role="group" aria-label="Quick amounts">
+              <button type="button" class="chip" data-amt="500" aria-pressed="false">$500</button>
+              <button type="button" class="chip" data-amt="1000" aria-pressed="true">$1,000</button>
+              <button type="button" class="chip" data-amt="2500" aria-pressed="false">$2,500</button>
+              <button type="button" class="chip" data-amt="5000" aria-pressed="false">$5,000</button>
+            </div>
           </div>
         </div>
 
@@ -280,6 +291,11 @@
 
         <p class="note" id="out-note">Fees are estimates from published US rates. Your invoice may also carry tax the platform collects, which is not your money and is not modelled here.</p>
 
+        <a class="next-step" href="../invoice-generator/" data-next-step="fee-calculator">
+          <span class="next-k">Next step</span>
+          <span class="next-t">Have the number? Build the invoice in the free generator →</span>
+        </a>
+
         <div class="promo-stack">
           <a class="promo promo-free" href="https://ratecrafttools.gumroad.com/l/2027-reset-starter-kit" target="_blank" rel="sponsored noopener" data-starter-link="fee-calculator-result">
             <span class="promo-k">Free download · $0+</span>
@@ -334,6 +350,27 @@
         </table>
       </div>
       <p class="src-note">Effective fee rate = total fees ÷ the amount charged. It is the number to quote when someone asks what a platform "costs".</p>
+    </section>
+
+    <section id="keep-1000" class="prose">
+      <h2>What you keep from a $1,000 invoice</h2>
+      <p>Every platform below takes its standard rate from the same $1,000 invoice. The last column is the invoice that still leaves you $1,000 after that fee — tap a row to open it in the calculator above.</p>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead>
+            <tr><th>Platform</th><th>Fee on $1,000</th><th>You keep</th><th>Effective fee</th><th>To net $1,000, charge</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="?plat=paypal&amp;mode=forward&amp;amt=1000">PayPal Checkout</a></td><td>$35.39</td><td><strong>$964.61</strong></td><td>3.54%</td><td><a href="?plat=paypal&amp;mode=reverse&amp;amt=1000">$1,036.67</a></td></tr>
+            <tr><td><a href="?plat=stripe&amp;mode=forward&amp;amt=1000">Stripe (domestic card)</a></td><td>$29.30</td><td><strong>$970.70</strong></td><td>2.93%</td><td><a href="?plat=stripe&amp;mode=reverse&amp;amt=1000">$1,030.18</a></td></tr>
+            <tr><td><a href="?plat=gumroad&amp;mode=forward&amp;amt=1000">Gumroad (direct)</a></td><td>$129.80</td><td><strong>$870.20</strong></td><td>12.98%</td><td><a href="?plat=gumroad&amp;mode=reverse&amp;amt=1000">$1,149.02</a></td></tr>
+            <tr><td><a href="?plat=etsy&amp;mode=forward&amp;amt=1000">Etsy (incl. listing)</a></td><td>$95.45</td><td><strong>$904.55</strong></td><td>9.55%</td><td><a href="?plat=etsy&amp;mode=reverse&amp;amt=1000">$1,105.47</a></td></tr>
+            <tr><td><a href="?plat=upwork&amp;mode=forward&amp;amt=1000">Upwork (10% service fee)</a></td><td>$100.00</td><td><strong>$900.00</strong></td><td>10%</td><td><a href="?plat=upwork&amp;mode=reverse&amp;amt=1000">$1,111.11</a></td></tr>
+            <tr><td><a href="?plat=fiverr&amp;mode=forward&amp;amt=1000">Fiverr</a></td><td>$200.00</td><td><strong>$800.00</strong></td><td>20%</td><td><a href="?plat=fiverr&amp;mode=reverse&amp;amt=1000">$1,250.00</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="src-note">Standard US rates, December 2026, no optional extras: PayPal Checkout 3.49% + $0.49, Stripe 2.9% + $0.30, Gumroad 10% + $0.50 plus 2.9% + $0.30, Etsy 6.5% + 3% + $0.25 + $0.20 listing, Upwork 10%, Fiverr 20%. Effective fee = total fees ÷ the invoice. Rates change — check the provider's page before relying on a number.</p>
     </section>
 
     <section id="how" class="prose">
@@ -423,6 +460,10 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
 
       <details class="faq"><summary>How do I word an invoice so the client understands the platform fee?</summary>
         <p>Say the total and what sits inside it in the same sentence: "The invoice for the landing page is $1,036.67, which includes $36.67 in card processing fees, so the full $1,000 of the work reaches me." Then offer the cheaper rail where one exists — a bank transfer, which carries no card fee, or PayPal's ACH invoice at 1% capped at $10 — and leave the choice with them. On a marketplace the sentence changes: the price already has the 20% inside it, and the buyer's own service fee is charged by the platform on top, so name that fee as theirs rather than yours. The wording box above writes both versions from your numbers.</p>
+      </details>
+
+      <details class="faq"><summary>How much do you keep from a $1,000 invoice?</summary>
+        <p>At standard US rates, a $1,000 invoice leaves <strong>$964.61</strong> through PayPal Checkout (3.49% + $0.49), <strong>$970.70</strong> through Stripe (2.9% + $0.30), <strong>$870.20</strong> through Gumroad (10% + $0.50 plus 2.9% + $0.30), <strong>$904.55</strong> through Etsy (6.5% + 3% + $0.25 + $0.20 listing), <strong>$900.00</strong> on Upwork at 10%, and <strong>$800.00</strong> on Fiverr at 20%. To have $1,000 still land after the fee, charge $1,036.67 on PayPal, $1,030.18 on Stripe, $1,149.02 on Gumroad, $1,105.47 on Etsy, $1,111.11 on Upwork at 10% — or $1,250.00 on Fiverr.</p>
       </details>
 
       <details class="faq"><summary>Should I raise my price or absorb the fee?</summary>
@@ -577,6 +618,11 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
           "@type": "Question",
           "name": "How do I word an invoice so the client understands the platform fee?",
           "acceptedAnswer": { "@type": "Answer", "text": "State the total and what is inside it in one sentence, then offer a cheaper payment rail where one exists. On a marketplace, say that the fee is already inside the price and that the buyer's service fee is charged by the platform on top." }
+        },
+        {
+          "@type": "Question",
+          "name": "How much do you keep from a $1,000 invoice?",
+          "acceptedAnswer": { "@type": "Answer", "text": "At standard US rates a $1,000 invoice leaves $964.61 through PayPal Checkout, $970.70 through Stripe, $870.20 through Gumroad, $904.55 through Etsy, $900.00 on Upwork at 10% and $800.00 on Fiverr at 20%. To keep $1,000 after the fee you would charge $1,036.67 on PayPal, $1,030.18 on Stripe, $1,149.02 on Gumroad, $1,105.47 on Etsy, $1,111.11 on Upwork and $1,250.00 on Fiverr." }
         }
       ]
     }
@@ -655,7 +701,8 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
     invCopy: document.getElementById("copy-invoice-btn"),
     invLineCopy: document.getElementById("copy-line-btn"),
     invStatus: document.getElementById("invoice-status"),
-    copyLinkBtn: document.getElementById("copy-link-btn")
+    copyLinkBtn: document.getElementById("copy-link-btn"),
+    amtChips: document.getElementById("amt-chips")
   };
 
   function num(node, fallback) {
@@ -979,9 +1026,20 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
     lastInvoice = el.invText.textContent;
   }
 
+  function syncAmtChips() {
+    if (!el.amtChips) return;
+    var cur = Math.round(num(el.amount, -1) * 100) / 100;
+    var chips = el.amtChips.querySelectorAll(".chip");
+    for (var i = 0; i < chips.length; i++) {
+      var v = parseFloat(chips[i].getAttribute("data-amt"));
+      chips[i].setAttribute("aria-pressed", String(isFinite(cur) && cur === v));
+    }
+  }
+
   function compute() {
     var lines = linesFor(state.plat);
     var amount = num(el.amount, 0);
+    syncAmtChips();
     var gross, net, br;
 
     if (state.mode === "forward") {
@@ -1207,6 +1265,15 @@ markup &nbsp;— raise your price by rate ÷ (1 − rate) to stay whole
     if (!btn) return;
     setPlatform(btn.getAttribute("data-plat"));
   });
+
+  if (el.amtChips) {
+    el.amtChips.addEventListener("click", function (e) {
+      var btn = e.target.closest ? e.target.closest(".chip") : null;
+      if (!btn) return;
+      el.amount.value = btn.getAttribute("data-amt");
+      compute();
+    });
+  }
 
   el.tabF.addEventListener("click", function () { setMode("forward"); });
   el.tabR.addEventListener("click", function () { setMode("reverse"); });
