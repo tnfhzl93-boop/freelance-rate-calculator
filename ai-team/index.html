@@ -1774,6 +1774,11 @@
       }
       var raw = String(lastErr || "");
       var needLogin = (raw.indexOf("needs_login") >= 0 || raw.indexOf("로그인") >= 0);
+      if (!needLogin && !job._stopped && hasGeminiKey() && !job.backup) {
+        rollbackCursor(job);
+        await runGeminiBackup(job);
+        return;
+      }
       var hint = needLogin ? " (" + shortName(job.target) + " 님은 집 PC에서 한 번 로그인하면 답할 수 있어요)" : "";
       addSys("답을 받지 못했어요. " + friendlyError(raw || "원인을 알 수 없음") + hint, needLogin ? null : { retry: true });
       if (notDelivered(raw)) rollbackCursor(job);
