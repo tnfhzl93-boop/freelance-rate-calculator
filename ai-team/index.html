@@ -501,7 +501,7 @@
   var NO_PC_MSG = "집 PC가 꺼져 있거나 잠들어 있어요. PC를 켜거나 ⚙ 설정에 제미나이 무료 API 키를 넣으면 바로 답할 수 있어요.";
   var BACKUP_NOTICE = "지금 집 PC가 꺼져 있어 제미나이(무료 API 백업)로 대신 답할게요.";
   var GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
-  var GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+  var GEMINI_MODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
 
   function getGeminiKey() {
     var k = state.geminiKey || "";
@@ -890,7 +890,7 @@
     var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
     var init = { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(body), cache: "no-store", mode: "cors" };
     if (ctrl) init.signal = ctrl.signal;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeoutMs || 30000);
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeoutMs || 12000);
     var res, txt;
     try {
       res = await fetch(url, init);
@@ -965,12 +965,14 @@
     }
     if (!lastErr || !lastErr.fatal) {
       var dynamicModels = await discoverGeminiFlashModels(key);
-      for (var j = 0; j < dynamicModels.length; j++) {
+      var extraTries = 0;
+      for (var j = 0; j < dynamicModels.length && extraTries < 2; j++) {
         var dm = dynamicModels[j];
         if (tried[dm]) continue;
+        extraTries++;
         try {
           var t1 = Date.now();
-          var text2 = await geminiCall(dm, geminiRequestBody(job, dm), key);
+          var text2 = await geminiCall(dm, geminiRequestBody(job, dm), key, 12000);
           return { text: cleanReply(text2), model: dm, tookMs: Date.now() - t1 };
         } catch (e2) {
           lastErr = e2;
