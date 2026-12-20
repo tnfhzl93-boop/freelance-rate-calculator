@@ -174,10 +174,10 @@
     font-family:inherit; font-size:11.5px; font-weight:800; padding:6px 13px; border-radius:999px; border:none;
     background:var(--accent); color:var(--accent-ink); box-shadow:0 4px 14px rgba(0,0,0,.18)}
 
-  /* ---------- 모바일 키보드: 앱 전체가 화면 높이에 맞춰지고 #feed만 스크롤 ---------- */
+  /* ---------- 모바일 키보드: 앱 전체가 보이는 높이(--app-h)에 맞춰지고 #feed만 스크롤 ---------- */
   html,body{height:100%; overflow:hidden; overscroll-behavior:none}
   body{height:100dvh}
-  .app{height:var(--app-h, 100dvh); min-height:0; overflow:hidden}
+  .app{flex:0 0 auto; height:var(--app-h, 100dvh); max-height:var(--app-h, 100dvh); min-height:0; overflow:hidden}
   header.top{position:relative; flex:0 0 auto}
   .teamstrip{flex:0 0 auto}
   main{overscroll-behavior:contain; -webkit-overflow-scrolling:touch}
