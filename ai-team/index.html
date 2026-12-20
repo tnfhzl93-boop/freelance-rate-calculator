@@ -249,7 +249,7 @@
 
     <div class="empty" id="emptyCard" hidden>
       <h2>여기서 말 걸면 돼요</h2>
-      <p>그냥 보내면 <b>지금 연결된 팀원 전체</b>가 함께 답해요. 한 명만 부르고 싶으면 위 <b>사원 배지</b>를 탭하거나 <b>@제미나이</b>처럼 이름을 불러 주세요. <b>🗂 회의</b>를 켜고 보내면 <b>1라운드 초안 → 2라운드 상호 검수 → 최종안 확정</b>까지 자동으로 진행돼요. 피클 크레딧은 안 써요 — 집 PC의 무료 AI가 답하고, PC가 꺼져 있으면 모바일 모드의 무료 API 백업이 대신 답해요.</p>
+      <p>그냥 보내면 <b>피클</b>이 기본으로 받고, 질문 내용에 따라 <b>뮤즈(글·기획·카피)</b>·<b>제미나이(분석·리서치·기술)</b> 담당자에게 배정돼요. 전원에게 한꺼번에 듣고 싶으면 <b>전체</b> 칩이나 <b>@전체</b>를, 특정 사원만 부르려면 위 <b>사원 배지</b>를 탭하거나 <b>@제미나이</b>처럼 이름을 불러 주세요. <b>🗂 회의</b>를 켜고 보내면 <b>1라운드 초안 → 2라운드 상호 검수 → 최종안 확정</b>까지 자동으로 진행돼요. 피클 크레딧은 안 써요 — 집 PC의 무료 AI가 답하고, PC가 꺼져 있으면 모바일 모드의 무료 API 백업이 대신 답해요.</p>
       <div class="starters">
         <button class="starter" data-fill="@제미나이 이번 주에 할 만한 수익 아이템 3개만 짧게">@제미나이 이번 주 수익 아이템 3개</button>
         <button class="starter" data-fill="12월 남은 기간 뭐에 집중할까? 다들 어떻게 생각해?">12월 마무리, 다들 생각은?</button>
@@ -263,7 +263,8 @@
 
   <div class="composer">
     <div class="chips" id="chips">
-      <button class="chip" data-sel="all">전체(기본)</button>
+      <button class="chip" data-sel="auto">자동(피클·담당)</button>
+      <button class="chip" data-sel="all">전체</button>
       <button class="chip" id="chipSelected" hidden></button>
       <span class="chipsep"></span>
       <button class="chip meet" id="chipDebate">💬 토론</button>
@@ -420,6 +421,10 @@
     "새 정보 줄줄이 늘어놓지 말고, 짧게. 이름표 붙이지 마."
   );
 
+  var AUTO_TEAM = (
+    "지금은 사장님 질문이 여러 영역에 걸쳐 있어서 피클(총괄)과 담당자에게 함께 배정됐어. " +
+    "네 담당 영역 관점에서 2~3줄로 핵심만 답해. 다른 사원이 이미 한 말은 반복하지 말고 네 영역만 보태."
+  );
   var SYSTEM_ALL = (
     "지금은 사장님이 @전체로 다 같이 부른 상황이야. 한 사람당 1~2줄만 아주 짧게, " +
     "앞사람이 이미 한 말은 반복하지 말고 보태기만 해."
@@ -455,7 +460,7 @@
     bridgeToken: localStorage.getItem(LS_TOKEN) || "",
     geminiKey: localStorage.getItem(LS_GEMINI) || "",
     messages: [], seq: 0, cursor: {}, jobs: [], meeting: null,
-    selection: "all", mode: "normal", turn: 0,
+    selection: "auto", mode: "normal", turn: 0,
     roster: null, manager: DEFAULT_MANAGER,
     health: null, connected: null, lastHealthAt: 0, lastError: "",
     syncing: false, sending: false, stopEpoch: 0, lastNtfyAt: 0, retryShownFor: 0
@@ -473,7 +478,9 @@
       if (Array.isArray(d.jobs)) state.jobs = d.jobs;
       state.meeting = d.meeting || null;
       var sel = d.selection;
-      state.selection = (sel && sel !== "auto" && (sel === "all" || MEMBER_BY_KEY[sel])) ? sel : "all";
+      if (sel === "auto" || MEMBER_BY_KEY[sel]) state.selection = sel;
+      else if (sel === "all" && d.selVer >= 2) state.selection = "all";
+      else state.selection = "auto";   // 예전 저장값(기본=전체)은 새 기본인 자동으로 옮긴다
       state.mode = (d.mode === "debate" || d.mode === "meeting") ? d.mode : "normal";
       state.turn = parseInt(d.turn, 10) || 0;
       state.roster = d.roster || null;
@@ -486,7 +493,7 @@
       var msgs = state.messages.length > 400 ? state.messages.slice(-400) : state.messages;
       localStorage.setItem(LS_STATE, JSON.stringify({
         messages: msgs, seq: state.seq, cursor: state.cursor, jobs: state.jobs,
-        meeting: state.meeting, selection: state.selection, mode: state.mode,
+        meeting: state.meeting, selection: state.selection, selVer: 2, mode: state.mode,
         turn: state.turn, roster: state.roster, manager: state.manager
       }));
     } catch (e) { /* 저장 공간 부족 등은 조용히 넘어감 */ }
@@ -721,6 +728,80 @@
     for (var i = 0; i < keys.length; i++) if (t.indexOf(keys[i]) >= 0) return true;
     return false;
   }
+  /* ---------- 자동 배정: 피클 기본 + 질문 영역별 담당자 ----------
+   * 기본(자동)은 피클이 받는다. 질문에 뚜렷한 영역 키워드가 있으면 그 담당자에게 보내고,
+   * 여러 영역이 겹치거나 실행(발행·예약·확인 등)이 함께 있으면 피클 + 주 담당자(2명)만 답한다.
+   * 클로드·GPT처럼 로그인 전인 사원의 영역은 연결된 사원(제미나이/피클/뮤즈)으로 대체한다. */
+  var AREA_KEYWORDS = {
+    muse: [
+      "기획", "카피", "카피라이팅", "글쓰기", "글써", "글쓰", "글작성", "글감", "원고", "문구",
+      "헤드라인", "제목", "썸네일", "후기", "체험단", "블로그", "포스팅", "포스트", "콘텐츠",
+      "마케팅", "디자인", "seo", "sns", "쇼츠", "릴스", "인스타", "유튜브", "클립", "스토리",
+      "브랜딩", "홍보", "주제", "콘셉트", "컨셉", "캡션", "해시태그", "표현"
+    ],
+    gemini: [
+      "전략", "분석", "시장조사", "시장", "리서치", "조사", "수익모델", "수익", "매출", "데이터",
+      "통계", "계산", "코드", "기술", "자동화", "설계", "트렌드", "동향", "환율", "달러",
+      "가격", "단가", "비용", "견적", "마진", "세금", "수수료", "경쟁", "수요", "팩트", "지표",
+      "수치", "예측", "비교", "api", "개발", "프로그래밍", "버그", "오류", "앱", "사이트", "웹툴",
+      "스크립트", "최적화", "검색량", "키워드검색"
+    ],
+    claude: ["구조설계", "아키텍처", "빈틈", "리스크", "코드리뷰", "문장검토", "설계검토", "검토해", "검토좀", "리뷰해"],
+    chatgpt: ["수익화", "팩트체크", "현실성", "부업", "돈되는", "과장", "사실확인", "검증해"]
+  };
+  var PICKLE_KEYWORDS = [
+    "일정", "스케줄", "캘린더", "예약", "발행", "업로드", "올려", "보내", "신청", "취소", "결제",
+    "주문", "배송", "확인", "요청", "알림", "리마인드", "챙겨", "실행", "진행", "세팅", "설정",
+    "연결", "할일", "뭐하지", "뭐해야", "뭐할까", "언제", "몇시", "정리해", "정리좀", "시작"
+  ];
+  var AREA_FALLBACK = {
+    pickle: ["pickle", "muse", "gemini"],
+    muse: ["muse", "pickle", "gemini"],
+    gemini: ["gemini", "pickle", "muse"],
+    claude: ["gemini", "pickle", "muse"],     // 클로드 로그인 전 → 제미나이(구조·분석)가 대신
+    chatgpt: ["gemini", "pickle", "muse"]     // GPT 로그인 전 → 제미나이(수익 전략·팩트)가 대신
+  };
+
+  function resolveAssignee(key, live) {
+    var order = AREA_FALLBACK[key] || [key, "pickle", "gemini", "muse"];
+    for (var i = 0; i < order.length; i++) if (live.indexOf(order[i]) >= 0) return order[i];
+    return live[0] || "pickle";
+  }
+  function areaScore(words, t) {
+    var hits = 0, first = -1;
+    for (var i = 0; i < words.length; i++) {
+      var ix = t.indexOf(words[i]);
+      if (ix >= 0) { hits++; if (first < 0 || ix < first) first = ix; }
+    }
+    return { hits: hits, first: first };
+  }
+  function pickAutoTargets(text, live) {
+    var t = String(text || "").toLowerCase().replace(/\s+/g, "");
+    var owners = [], scores = {};
+    ["muse", "gemini", "claude", "chatgpt"].forEach(function (k) {
+      var s = areaScore(AREA_KEYWORDS[k], t);
+      if (s.hits > 0) { owners.push(k); scores[k] = s; }
+    });
+    if (!owners.length) return [resolveAssignee("pickle", live)];
+
+    // 로그인 안 된 사원의 영역은 지금 연결된 사원으로 바꿔서 담당을 정리한다
+    var resolved = [], best = {};
+    owners.forEach(function (k) {
+      var r = resolveAssignee(k, live);
+      if (resolved.indexOf(r) < 0) resolved.push(r);
+      var s = scores[k];
+      if (!best[r] || s.hits > best[r].hits || (s.hits === best[r].hits && s.first < best[r].first)) best[r] = s;
+    });
+    var specialists = resolved.filter(function (k) { return k !== "pickle"; });
+    if (!specialists.length) return ["pickle"];
+    specialists.sort(function (a, b) { return (best[b].hits - best[a].hits) || (best[a].first - best[b].first); });
+
+    var execHit = false;
+    for (var i = 0; i < PICKLE_KEYWORDS.length; i++) if (t.indexOf(PICKLE_KEYWORDS[i]) >= 0) { execHit = true; break; }
+    var complex = (specialists.length >= 2 || execHit) && live.indexOf("pickle") >= 0;
+    if (complex) return ["pickle", specialists[0]];
+    return [specialists[0]];
+  }
   function recentAiSenders(n) {
     var out = [];
     for (var i = state.messages.length - 1; i >= 0 && out.length < n; i--) {
@@ -777,18 +858,22 @@
         route: { mode: "debate", targets: [first], stage: null, chain: chain }, chain: chain }];
     }
 
-    var targets;
+    var targets, autoComplex = false;
     if (mentions.length) {
       targets = mentions.slice();
       targets.forEach(function (k) { if (live.indexOf(k) < 0) live = live.concat([k]); });
-    } else if (brief) {
-      // "ㅇㅇ", "응" 같은 추임새에는 한 명만 가볍게 받아친다
-      targets = [pickResponder()];
-    } else {
-      // 기본: 이름을 부르지 않으면 지금 연결된 팀원 전체가 함께 답한다
+    } else if (allFlag) {
+      // @전체 멘션 또는 '전체' 칩 → 지금 연결된 사원 전원
       targets = live.slice();
+    } else if (brief) {
+      // "ㅇㅇ", "응" 같은 추임새에는 피클이 한 명만 가볍게 받아친다
+      targets = [resolveAssignee("pickle", live)];
+    } else {
+      // 기본(자동): 피클이 기본, 질문 영역에 따라 담당자만 배정 (피클 단독 · 담당자 1명 · 복합이면 피클+담당자 2명)
+      targets = pickAutoTargets(text, live);
+      autoComplex = targets.length > 1;
     }
-    var groupAsk = !brief && targets.length > 1;
+    var groupAsk = !brief && !autoComplex && targets.length > 1;
 
     var asks = [];
     targets.forEach(function (k) {
@@ -799,6 +884,9 @@
         sysText = SYSTEM_BRIEF.replace("{name}", shortName(k)).replace("{persona}", PERSONA[k] || "")
           .replace("{role}", role).replace("{roster}", roster);
         instr = INSTR_BRIEF;
+      } else if (autoComplex) {
+        sysText = memberSystem(k, live, AUTO_TEAM);
+        instr = AUTO_TEAM;
       } else if (groupAsk) {
         sysText = memberSystem(k, live, SYSTEM_ALL);
         instr = SYSTEM_ALL;
@@ -858,13 +946,23 @@
     });
     return out.slice(-limit);
   }
-  function buildSpec(target, system, instruction) {
+  function buildSpec(target, system, instruction, job) {
     var d = threadDelta(target);
     var ctx = threadContext(d.firstId, 10);
     var runnerTarget = target;
     if (target === "pickle") {
+      // 피클은 전용 사이트가 없어 연결된 웹 AI 탭을 빌려 피클 페르소나로 답한다.
+      // 같은 순간 다른 사원에게도 배정된 복합 질문이면 그 사원 탭을 피해 빈 탭으로 보낸다(동시에 답하게).
       var avail = onlineKeys().filter(function (k) { return k !== "pickle"; });
-      runnerTarget = avail.indexOf("muse") >= 0 ? "muse" : (avail[0] || "muse");
+      var avoid = {};
+      state.jobs.forEach(function (j) {
+        if (!j || (job && j.id === job.id)) return;
+        if (j.state !== "queued" && j.state !== "sending" && j.state !== "sent") return;
+        if (j.target && j.target !== "pickle") avoid[j.target] = true;
+      });
+      var free = avail.filter(function (k) { return !avoid[k]; });
+      var pool = free.length ? free : avail;
+      runnerTarget = pool.indexOf("muse") >= 0 ? "muse" : (pool[0] || "muse");
     }
     var spec = {
       target: runnerTarget,
@@ -1401,7 +1499,7 @@
       if (m.key === liveMgr) { var c = document.createElement("span"); c.className = "crown"; c.textContent = "👑"; b.appendChild(c); }
       b.addEventListener("click", function () {
         if (st !== "on") { toast(shortName(m.key) + " 님은 아직 로그인 전이라 대기 중이에요"); return; }
-        setSelection(state.selection === m.key ? "all" : m.key);
+        setSelection(state.selection === m.key ? "auto" : m.key);
       });
       strip.appendChild(b);
     });
@@ -1411,7 +1509,7 @@
     document.querySelectorAll("[data-sel]").forEach(function (c) {
       var key = c.dataset.sel;
       c.classList.toggle("on", state.selection === key);
-      c.style.setProperty("--mc", "#2F7D62");
+      c.style.setProperty("--mc", key === "auto" ? "#2F7D62" : (key === "all" ? "#6D5BE3" : colorOf(key)));
     });
     var selChip = $("#chipSelected");
     if (selChip) {
@@ -1431,13 +1529,14 @@
     if (cm) cm.classList.toggle("on", state.mode === "meeting");
   }
   function setSelection(sel) {
-    if (sel !== "all" && !MEMBER_BY_KEY[sel]) sel = "all";
+    if (sel !== "auto" && sel !== "all" && !MEMBER_BY_KEY[sel]) sel = "auto";
     state.selection = sel;
     saveChat();
     renderChips();
     renderTeam();
-    if (sel !== "all") toast("@" + shortName(sel) + " 님만 답해요 · 다시 누르면 전체(기본)");
-    else toast("연결된 팀원 전체가 답해요");
+    if (sel === "auto") toast("자동: 피클이 질문에 맞춰 담당자를 배정해요");
+    else if (sel === "all") toast("연결된 팀원 전체가 답해요 · 다시 누르면 자동");
+    else toast("@" + shortName(sel) + " 님만 답해요 · 다시 누르면 자동");
   }
   function setMode(mode) {
     state.mode = (mode === "debate" || mode === "meeting") ? mode : "normal";
@@ -1449,7 +1548,7 @@
     var base;
     if (state.mode === "meeting") base = "회의: 초안 → 상호 검수 → 최종안 (2~4분)";
     else if (state.mode === "debate") base = "토론: 두 사원이 주고받고 한 줄 정리 (1~2분)";
-    else base = "그냥 보내면 팀원 전체가 답해요 · @이름으로 한 명 지정";
+    else base = "기본: 피클이 질문에 맞춰 담당자 배정 · @이름/@전체로 지정";
     $("#hintline").textContent = base;
   }
 
@@ -1542,7 +1641,7 @@
     if (!job || job.state !== "queued") return { ok: false, error: "already" };
     // 집 PC가 꺼져 있거나 아직 확인 전이고 제미나이 백업 키가 있으면 무료 API로 바로 답한다
     if (backupActive()) return runGeminiBackup(job);
-    var b = buildSpec(job.target, job.system, job.instruction);
+    var b = buildSpec(job.target, job.system, job.instruction, job);
     b.spec.id = job.id;
     job.state = "sending";
     job.sentAt = Date.now();
@@ -1652,6 +1751,8 @@
       if (!r) return;
       if (!r.ok || !r.reply) { if (r.error && !lastErr) lastErr = r.error; return; }
       var key = r.target || job.target;
+      // 피클은 빌린 웹 AI 탭(뮤즈·제미나이 등)이 대신 답하므로, 피클에게 보낸 답은 피클 이름으로 보여 준다
+      if (job.target === "pickle" && key !== "pickle") key = "pickle";
       var text = cleanReply(r.reply);
       if (!text) return;
       okAny = true;
@@ -1981,20 +2082,21 @@
     var btn = $("#btnSend"); btn.disabled = true;
 
     var sel = state.selection;
-    if (sel !== "all" && MEMBER_BY_KEY[sel] && text.charAt(0) !== "@") {
+    var forceAll = (sel === "all");
+    if (sel !== "auto" && sel !== "all" && MEMBER_BY_KEY[sel] && text.charAt(0) !== "@") {
       text = "@" + shortName(sel) + " " + text;
     }
     ta.value = ""; autoGrow();
-    state.selection = "all";
+    state.selection = "auto";
     var mode = state.mode;
     if (mode !== "normal") state.mode = "normal";
     renderChips(); renderTeam(); renderHint();
 
     var pm = parseMentions(text);
-    var m = pushMessage("user", "나희 (사장님)", "out", text, { mentions: pm.keys, all: pm.all, mode: mode });
+    var m = pushMessage("user", "나희 (사장님)", "out", text, { mentions: pm.keys, all: pm.all || forceAll, mode: mode });
     appendMessageEl(m, true);
     renderEmpty(); renderStop();
-    var isAuto = pm.keys.length === 0 && !pm.all;
+    var isAuto = pm.keys.length === 0 && !pm.all && !forceAll;
 
     try {
       // 보내기 전에 집 PC가 살아 있는지 빠르게 확인 — 꺼져 있으면 기다리지 않고 백업/안내로 바로
@@ -2010,7 +2112,7 @@
       } else if (mode === "meeting") {
         startMeeting(text, pm.keys);
       } else {
-        var asks = buildAsks(text, mode, pm.keys, pm.all);
+        var asks = buildAsks(text, mode, pm.keys, pm.all || forceAll);
         var jobs = asks.map(function (a) {
           return makeJob({
             target: a.target, kind: "ask", mode: a.route.mode, stage: a.route.stage, auto: isAuto,
@@ -2197,12 +2299,12 @@
     document.querySelectorAll("[data-sel]").forEach(function (c) {
       c.addEventListener("click", function () {
         var key = c.dataset.sel;
-        if (key === "all") { setSelection("all"); return; }
-        setSelection(state.selection === key ? "all" : key);
+        if (key === "auto" || key === "all") { setSelection(key); return; }
+        setSelection(state.selection === key ? "auto" : key);
       });
     });
     var cs = $("#chipSelected");
-    if (cs) cs.addEventListener("click", function () { setSelection("all"); });
+    if (cs) cs.addEventListener("click", function () { setSelection("auto"); });
     $("#chipDebate").addEventListener("click", function () { setMode(state.mode === "debate" ? "normal" : "debate"); });
     $("#chipMeeting").addEventListener("click", function () { setMode(state.mode === "meeting" ? "normal" : "meeting"); });
     var bs = $("#btnStop");
@@ -2278,6 +2380,7 @@
   // 시험용 손잡이 (화면 동작에는 쓰이지 않음)
   window.__AITEAM__ = {
     state: state, cleanReply: cleanReply, parseMentions: parseMentions, buildAsks: buildAsks,
+    pickAutoTargets: pickAutoTargets, resolveAssignee: resolveAssignee,
     memberSystem: memberSystem, threadDelta: threadDelta, threadContext: threadContext,
     buildSpec: buildSpec, isInterjection: isInterjection, wantsGroup: wantsGroup,
     meetingR1Instr: meetingR1Instr, meetingR2Instr: meetingR2Instr, meetingFinalInstr: meetingFinalInstr,
