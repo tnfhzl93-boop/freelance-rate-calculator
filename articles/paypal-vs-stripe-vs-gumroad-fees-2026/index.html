@@ -43,7 +43,7 @@
       "description": "Published 2026 rates for PayPal, Stripe, Gumroad and Etsy, what each leaves you on a $10 to $5,000 invoice, the exact break-even between them, and what to charge instead.",
       "image": "https://tnfhzl93-boop.github.io/freelance-rate-calculator/assets/og-fee.png",
       "datePublished": "2026-12-14",
-      "dateModified": "2026-12-14",
+      "dateModified": "2026-12-22",
       "author": {
         "@type": "Organization",
         "name": "Ratecraft",
@@ -120,8 +120,8 @@
 
 <article>
   <div class="jumpbox">
-    <p><strong>Put your own invoice through all four.</strong> The fee calculator does the forward and reverse maths, with the invoice wording to match.</p>
-    <a class="btn ghost" href="../../tools/fee-calculator/?plat=paypal&amp;mode=forward&amp;amt=1000">Open the fee calculator</a>
+    <p><strong>How much of a $1,000 invoice actually reaches your bank on each rail?</strong> Enter your own amount in the fee calculator for the forward and reverse maths, with the invoice wording to match.</p>
+    <a class="btn ghost" href="../../tools/fee-calculator/?plat=paypal&amp;mode=forward&amp;amt=1000">Check a $1,000 invoice</a>
   </div>
 
 <nav class="toc-box" aria-label="In this guide"><p>In this guide</p><ol><li><a href="#the-short-answer">The short answer</a></li><li><a href="#the-same-invoice-on-four-rails">The same invoice on four rails</a></li><li><a href="#the-fixed-fee-decides-small-orders">The fixed fee decides small orders</a></li><li><a href="#international-cards-and-currency">International cards and currency</a></li><li><a href="#gumroads-real-rate-is-129">Gumroad's real rate is 12.9%</a></li><li><a href="#etsy-is-a-marketplace-not-a-processor">Etsy is a marketplace, not a processor</a></li><li><a href="#what-to-charge-instead">What to charge instead</a></li><li><a href="#frequently-asked">Frequently asked</a></li></ol></nav>
@@ -158,6 +158,8 @@
 
   <p>Two things fall out of that table. First, the effective rate settles near the headline rate as the invoice grows, because the fixed fee stops mattering. Second, nobody's effective rate is the number on their pricing page: Stripe's 2.9% is 2.9% only on a $5,000 invoice, and 5.9% on a $10 one.</p>
 
+  <p><a href="../../tools/fee-calculator/?plat=paypal&amp;mode=forward&amp;amt=1000">How much of your $1,000 invoice actually hits your bank after PayPal, Stripe, Etsy or Gumroad takes their cut? Try the Fee Calculator →</a></p>
+
   <h2 id="the-fixed-fee-decides-small-orders">The fixed fee decides small orders</h2>
   <p>The fixed fee is the part that punishes small transactions, and it is the part people leave out of their mental model. At $5, Stripe's 30 cents is a 6% charge on its own before the percentage starts. At $1 it is 30%.</p>
 
@@ -168,6 +170,8 @@
     <li>Gumroad direct: 12.9% + $0.80 = <strong>$1.83</strong>, 22.9%.</li>
   </ul>
   <p>If your average order is under about $15, the processor choice is worth more than any pricing tweak you will make this year. Above $200 it is background noise, and the platform's discoverability matters far more than two-tenths of a point.</p>
+
+  <p><a href="../../tools/fee-calculator/?plat=stripe&amp;mode=forward&amp;amt=10">On a $10 order, what does Stripe's 30-cent fixed fee actually cost you? Run a small order through the Fee Calculator →</a></p>
 
   <h2 id="international-cards-and-currency">International cards and currency</h2>
   <p>Both processors add 1.5% when the card is issued abroad. Stripe adds another 1% when the charge has to be converted into your payout currency, so a foreign card paid in a foreign currency costs 5.4% + $0.30 — nearly double the domestic rate, and easily missed when a client says “I'll pay from London”.</p>
@@ -222,7 +226,7 @@
 
   <p>Notice that the markup is not the fee. On Gumroad, keeping $1,000 means charging $1,149 — a 14.9% markup for a 12.9% fee, and if you had simply added 12.9% you would have landed $17 short. On a 20% marketplace like Fiverr the gap is wider: $1,250 to keep $1,000, a 25% markup for a 20% cut.</p>
 
-  <p>The <a href="../../tools/fee-calculator/?plat=stripe&amp;mode=reverse&amp;amt=1000">fee calculator</a> does that division for whichever rail you pick, and writes the sentence that explains the difference to the client without sounding like a surcharge. If you are still working out what a job should cost before the fee enters the conversation, start with <a href="../../">your hourly rate</a> and gross it up afterwards.</p>
+  <p><a href="../../tools/fee-calculator/?plat=stripe&amp;mode=reverse&amp;amt=1000">What should you charge to keep $1,000 after Stripe's 2.9% + $0.30?</a> The fee calculator does that division for whichever rail you pick, and writes the sentence that explains the difference to the client without sounding like a surcharge. If you are still working out what a job should cost before the fee enters the conversation, start with <a href="../../">your hourly rate</a> and gross it up afterwards. Once the amount is settled, put it on a clean PDF with the free <a href="../../tools/invoice-generator/">Invoice Generator</a>.</p>
 
   <h2 id="frequently-asked">Frequently asked</h2>
   <details class="faq"><summary>Is Stripe always cheaper than PayPal?</summary>
